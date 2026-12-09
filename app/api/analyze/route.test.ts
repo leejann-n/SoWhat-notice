@@ -223,6 +223,19 @@ describe("분석 중 오류 (스트림 마지막 줄)", () => {
     expect(create).toHaveBeenCalledTimes(1);
   });
 
+  it("글자 읽기가 max_tokens에서 잘리면 TEXT_TOO_LONG, 재시도·추출하지 않는다", async () => {
+    create.mockResolvedValue({ ...said("가".repeat(100)), stop_reason: "max_tokens" });
+    const all = await events(await POST(request({ images: [image()] })));
+    expect(all.map((e) => e.stage)).toEqual(["read", "error"]);
+    expect(all[1]).toEqual({
+      stage: "error",
+      status: 422,
+      code: "TEXT_TOO_LONG",
+      message: "이미지에 글자가 너무 많아요. 나눠서 캡처해 던져 보세요",
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
   it("받아 적은 글자가 50자 미만이면 422 NO_TEXT_FOUND", async () => {
     create.mockResolvedValue(said("가".repeat(49)));
     const all = await events(await POST(request({ images: [image()] })));

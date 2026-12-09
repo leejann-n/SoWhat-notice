@@ -147,7 +147,7 @@ async function analyze(input: Input, signal: AbortSignal, emit: (event: AnalyzeE
 
 function errorCode(error: unknown, deadline: AbortSignal): AnalyzeErrorCode {
   if (error instanceof RequestError) return error.code;
-  if (error instanceof AiTruncatedError) return "TOO_MANY_ITEMS";
+  if (error instanceof AiTruncatedError) return error.code;
   if (deadline.aborted || error instanceof AiTimeoutError) return "AI_TIMEOUT";
   return "AI_FAILED";
 }

@@ -5,8 +5,8 @@ import { buildUserMessage, SYSTEM_PROMPT, TRANSCRIBE_PROMPT } from "./prompt";
 import type { ImageType } from "./protocol";
 import { aiResultSchema, type AiResult } from "./schema";
 
-const EXTRACT_MAX_TOKENS = 4000; // D21
-const TRANSCRIBE_MAX_TOKENS = 2000; // 이미지 한 장당
+const EXTRACT_MAX_TOKENS = 4000; // D22
+const TRANSCRIBE_MAX_TOKENS = 4000; // 이미지 한 장당 (D23)
 export const TIMEOUT_MS = 45_000;
 const TOOL_NAME = "save_items";
 
@@ -19,8 +19,12 @@ export class AiError extends Error {
 /** 응답이 약속한 모양이 아니다 (도구 미호출·형식 오류·잘림·거절) */
 export class AiSchemaError extends AiError {}
 export class AiTimeoutError extends AiError {}
-/** 추출 결과가 응답 상한에서 잘렸다. 다시 해도 같아서 재시도하지 않는다 */
-export class AiTruncatedError extends AiError {}
+/** 응답이 상한에서 잘렸다. 다시 해도 같아서 재시도하지 않는다 */
+export class AiTruncatedError extends AiError {
+  constructor(readonly code: "TOO_MANY_ITEMS" | "TEXT_TOO_LONG") {
+    super(`stop_reason: max_tokens (${code})`);
+  }
+}
 
 export interface ImageInput {
   data: string; // base64
@@ -100,7 +104,7 @@ export async function extract(
     },
     signal,
   );
-  if (message.stop_reason === "max_tokens") throw new AiTruncatedError("추출 결과가 잘렸어요");
+  if (message.stop_reason === "max_tokens") throw new AiTruncatedError("TOO_MANY_ITEMS");
   const call = message.content.find((b) => b.type === "tool_use" && b.name === TOOL_NAME);
   if (call?.type !== "tool_use") throw new AiSchemaError("save_items를 부르지 않았어요");
   const parsed = aiResultSchema.safeParse(call.input);
@@ -129,7 +133,7 @@ export async function transcribe(images: ImageInput[], signal?: AbortSignal): Pr
         signal,
       );
       // 일부만 읽은 글자로 분석하지 않는다
-      if (message.stop_reason === "max_tokens") throw new AiSchemaError("stop_reason: max_tokens");
+      if (message.stop_reason === "max_tokens") throw new AiTruncatedError("TEXT_TOO_LONG");
       return message.content
         .map((b) => (b.type === "text" ? b.text : ""))
         .join("")

@@ -125,7 +125,7 @@ describe("transcribe", () => {
     expect(await transcribe(images)).toBe("첫 장\n---\n둘째 장");
 
     const [body] = create.mock.calls[0];
-    expect(body.max_tokens).toBe(2000);
+    expect(body.max_tokens).toBe(4000);
     expect(body.system).toContain("요약하거나 고치지 않고");
     expect(body.messages[0].content[0]).toEqual({
       type: "image",
@@ -138,8 +138,10 @@ describe("transcribe", () => {
     expect(await transcribe(images)).toBe("둘째 장");
   });
 
-  it("잘린 결과는 일부만 쓰지 않고 실패로 본다", async () => {
-    create.mockResolvedValue(textReply("앞부분", { stop_reason: "max_tokens" }));
-    await expect(transcribe(images)).rejects.toBeInstanceOf(AiSchemaError);
+  it("한 장이라도 잘리면 일부만 쓰지 않고 AiTruncatedError", async () => {
+    create
+      .mockResolvedValueOnce(textReply("첫 장"))
+      .mockResolvedValueOnce(textReply("앞부분", { stop_reason: "max_tokens" }));
+    await expect(transcribe(images)).rejects.toBeInstanceOf(AiTruncatedError);
   });
 });
