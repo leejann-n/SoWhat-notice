@@ -121,6 +121,29 @@ describe("optional 항목", () => {
   });
 });
 
+describe("optional 항목의 날짜", () => {
+  const optionalSubmit: GoldItem = { ...submit, optional: true, due_time: "14:00" };
+
+  it("optional과 짝지어진 결과도 날짜가 있으면 날짜 정확도에 넣는다", () => {
+    const wrong = scoreNotice(
+      answer([optionalSubmit]),
+      ok([item("deadline", submit.text, submit.quote, due("2026-12-15", "14:30"))]),
+    );
+    expect(wrong).toMatchObject({ dateTotal: 1, dateCorrect: 0, hit: 0, tp: 0, goldRequired: 0 });
+    expect(wrong.dateErrors).toHaveLength(1);
+
+    const right = scoreNotice(
+      answer([optionalSubmit]),
+      ok([item("deadline", submit.text, submit.quote, due("2026-12-15", "14:00"))]),
+    );
+    expect(right).toMatchObject({ dateTotal: 1, dateCorrect: 1, typeTotal: 0 });
+  });
+
+  it("짝이 없는 optional은 날짜를 채점하지 않는다", () => {
+    expect(scoreNotice(answer([optionalSubmit]), ok([]))).toMatchObject({ dateTotal: 0 });
+  });
+});
+
 describe("유형 정확도", () => {
   it("유형만 틀린 항목은 재현율에서 놓침, 유형 정확도에서 오답이다", () => {
     const score = scoreNotice(

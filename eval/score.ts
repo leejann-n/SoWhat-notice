@@ -165,10 +165,21 @@ export function scoreNotice(answer: Answer, outcome: Outcome): NoticeScore {
     reviewMisses: [],
   };
 
+  const gradeDate = (gold: GoldItem, predicted: Item) => {
+    if (!gold.due_date || !(gold.type === "deadline" || predicted.due)) return;
+    score.dateTotal += 1;
+    const expected = dueText(gold.due_date, gold.due_time);
+    const actual = dueText(predicted.due?.date, predicted.due?.time);
+    if (expected === actual) score.dateCorrect += 1;
+    else score.dateErrors.push({ text: gold.text, expected, actual });
+  };
+
   for (const g of indexes) {
     const gold = golds[g];
     const p = matched.get(g);
     if (gold.optional) {
+      // 짝지어진 결과의 날짜는 optional이어도 채점한다 (재현율·정밀도·유형에는 넣지 않는다)
+      if (p !== undefined) gradeDate(gold, items[p]);
       // 같은 예측이 loose로만 맞아도(유형이 달라도) 감점하지 않는다
       if (p !== undefined || [...loose.values()].includes(g)) score.predCounted -= 1;
       continue;
@@ -182,13 +193,7 @@ export function scoreNotice(answer: Answer, outcome: Outcome): NoticeScore {
     score.typeTotal += 1;
     score.typeCorrect += 1;
 
-    if (gold.due_date && (gold.type === "deadline" || predicted.due)) {
-      score.dateTotal += 1;
-      const expected = dueText(gold.due_date, gold.due_time);
-      const actual = dueText(predicted.due?.date, predicted.due?.time);
-      if (expected === actual) score.dateCorrect += 1;
-      else score.dateErrors.push({ text: gold.text, expected, actual });
-    }
+    gradeDate(gold, predicted);
 
     if (gold.expectReview && !predicted.needsReview) {
       score.reviewMisses.push(gold.text);
