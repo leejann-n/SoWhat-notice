@@ -15,6 +15,11 @@ interface ItemCardProps {
   now?: Date;
   onToggle?: (id: string) => void;
   onOpen?: (id: string) => void;
+  /**
+   * 유형 라벨을 눈에 보이게 할지. 유형별 그룹 제목 아래(결과 화면)에서는 false로 쓴다.
+   * false여도 화면 낭독기에는 유형이 글자(sr-only)로 읽힌다
+   */
+  showTypeLabel?: boolean;
 }
 
 function dueText(due: NonNullable<Item["due"]>): string {
@@ -23,7 +28,7 @@ function dueText(due: NonNullable<Item["due"]>): string {
 }
 
 /** 체크박스 | 문장 + 보조 정보 | 도장. 놓치면·금지는 체크박스 대신 유형 라벨 */
-export function ItemCard({ item, now = new Date(), onToggle, onOpen }: ItemCardProps) {
+export function ItemCard({ item, now = new Date(), onToggle, onOpen, showTypeLabel = true }: ItemCardProps) {
   const meta = TYPE_META[item.type];
   const checkable = item.type === "deadline" || item.type === "todo";
   const stamp = item.due ? getDday(item.due, now) : null;
@@ -31,6 +36,7 @@ export function ItemCard({ item, now = new Date(), onToggle, onOpen }: ItemCardP
 
   const sentence = (
     <span className={clsx("text-[15px] font-semibold break-keep", item.done && "text-muted line-through")}>
+      {!showTypeLabel && <span className="sr-only">{meta.label} </span>}
       {item.text}
     </span>
   );
@@ -60,7 +66,7 @@ export function ItemCard({ item, now = new Date(), onToggle, onOpen }: ItemCardP
           />
         </span>
       ) : (
-        <TypeLabel type={item.type} className="mt-0.5" />
+        showTypeLabel && <TypeLabel type={item.type} className="mt-0.5" />
       )}
 
       <div className="min-w-0 flex-1">
@@ -76,7 +82,7 @@ export function ItemCard({ item, now = new Date(), onToggle, onOpen }: ItemCardP
           <p>{sentence}</p>
         )}
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-          {checkable && <TypeLabel type={item.type} />}
+          {checkable && showTypeLabel && <TypeLabel type={item.type} />}
           {sub && <p className="text-[13px] break-keep text-ink-2">{sub}</p>}
           {item.needsReview && (
             <span className="rounded-full border border-risk px-2 py-0.5 text-[13px] font-semibold text-risk">

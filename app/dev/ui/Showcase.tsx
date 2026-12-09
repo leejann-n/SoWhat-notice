@@ -191,6 +191,32 @@ export function Showcase() {
                 <ItemCard key={item.id} item={item} now={NOW} onToggle={toggle} onOpen={() => {}} />
               ))}
             </div>
+            <h3 className="mt-6 mb-1 text-[15px] font-bold">showTypeLabel={"{false}"} — 유형별 그룹 제목 아래</h3>
+            <p className="mb-3 text-[13px] text-muted">
+              그룹 제목이 유형을 알려 주므로 카드의 라벨은 숨겨요. 화면 낭독기에는 유형이 글자로 읽혀요.
+            </p>
+            <div data-testid="ui-itemcard-grouped" className="grid gap-4 md:grid-cols-2">
+              {(["deadline", "todo", "risk", "dont"] as const).map((type) => (
+                <div key={type} className="space-y-2">
+                  <h4 className="flex items-center gap-1.5 text-[13px] font-bold text-ink-2">
+                    <TypeLabel type={type} />
+                    <span className="text-muted">{items.filter((i) => i.type === type).length}개</span>
+                  </h4>
+                  {items
+                    .filter((i) => i.type === type)
+                    .slice(0, 1)
+                    .map((item) => (
+                      <ItemCard
+                        key={item.id}
+                        item={item}
+                        now={NOW}
+                        onToggle={toggle}
+                        showTypeLabel={false}
+                      />
+                    ))}
+                </div>
+              ))}
+            </div>
           </Section>
         </div>
 

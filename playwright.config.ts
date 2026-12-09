@@ -1,15 +1,38 @@
 import { defineConfig } from "@playwright/test";
 
+// 기본 E2E는 빌드한 앱(next build && next start)으로 돌린다. 배포와 같은 모습을 보기 위해서다.
+// /dev/ui 쇼케이스는 개발 환경에서만 열리므로 개발 서버를 쓰는 별도 프로젝트로 분리한다 (D32).
+const APP_PORT = 3000;
+const DEV_PORT = 3100;
+const SHOWCASE = /ui-showcase\.spec\.ts/;
+
+const desktop = { viewport: { width: 1280, height: 800 } };
+const mobile = { viewport: { width: 390, height: 844 } };
+
 export default defineConfig({
   testDir: "./e2e",
-  use: { baseURL: "http://localhost:3000" },
+  workers: 1, // 서버 두 대가 막 떴을 때 첫 요청이 몰리면 느려져서 하나씩 돌린다
   projects: [
-    { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
-    { name: "mobile", use: { viewport: { width: 390, height: 844 } } },
+    // 빌드한 앱
+    { name: "desktop", testIgnore: SHOWCASE, use: { ...desktop, baseURL: `http://localhost:${APP_PORT}` } },
+    { name: "mobile", testIgnore: SHOWCASE, use: { ...mobile, baseURL: `http://localhost:${APP_PORT}` } },
+    // 개발 서버 (쇼케이스만)
+    { name: "showcase-desktop", testMatch: SHOWCASE, use: { ...desktop, baseURL: `http://localhost:${DEV_PORT}` } },
+    { name: "showcase-mobile", testMatch: SHOWCASE, use: { ...mobile, baseURL: `http://localhost:${DEV_PORT}` } },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: `npm run build && npm run start -- -p ${APP_PORT}`,
+      url: `http://localhost:${APP_PORT}`,
+      reuseExistingServer: false, // 개발 서버가 떠 있어도 그걸 빌드한 앱으로 착각하지 않는다
+      timeout: 300_000,
+    },
+    {
+      // 빌드가 끝나 앱이 뜬 뒤에 개발 서버를 시작한다 (같은 .next를 동시에 쓰지 않게)
+      command: `node e2e/dev-after-app.mjs http://localhost:${APP_PORT} ${DEV_PORT}`,
+      url: `http://localhost:${DEV_PORT}`,
+      reuseExistingServer: false,
+      timeout: 420_000,
+    },
+  ],
 });

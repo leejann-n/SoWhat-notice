@@ -89,4 +89,39 @@ describe("ItemCard", () => {
     expect(onOpen).toHaveBeenCalledTimes(2);
     expect(onOpen).toHaveBeenCalledWith("a");
   });
+
+  describe("showTypeLabel (그룹 제목 아래에서는 false)", () => {
+    it("기본값은 true라서 유형 라벨이 눈에 보인다", () => {
+      const { container } = render(<ItemCard item={deadline} now={NOW} />);
+      expect(container.querySelector("[data-type]")).toBeInTheDocument();
+      expect(container.querySelector(".sr-only")).toBeNull();
+    });
+
+    it.each([
+      ["deadline", "마감", deadline],
+      ["todo", "할 일", base],
+      ["risk", "놓치면", { ...base, type: "risk" as const }],
+      ["dont", "금지", { ...base, type: "dont" as const }],
+    ])("false면 %s 라벨을 숨기고 화면 낭독기용 글자로만 읽힌다", (_, label, item) => {
+      const { container } = render(<ItemCard item={item} now={NOW} showTypeLabel={false} />);
+      expect(container.querySelector("[data-type]")).toBeNull();
+      const hidden = screen.getByText(label);
+      expect(hidden).toHaveClass("sr-only");
+      // 유형 색 선은 그대로 남는다
+      expect(container.firstElementChild!.className).toMatch(/border-l-(deadline|todo|risk|dont)/);
+    });
+
+    it("false여도 체크박스·도장·확인 필요는 그대로다", () => {
+      render(<ItemCard item={{ ...deadline, needsReview: true }} now={NOW} showTypeLabel={false} />);
+      expect(screen.getByRole("checkbox", { name: "PRD 문서 제출하기 완료" })).toBeInTheDocument();
+      expect(screen.getByText("D-2")).toBeInTheDocument();
+      expect(screen.getByText("확인 필요")).toBeInTheDocument();
+    });
+
+    it("false인 놓치면·금지 카드는 체크박스가 없고 낭독 글자가 문장 앞에 온다", () => {
+      render(<ItemCard item={{ ...base, type: "risk", text: "미제출 시 불이익" }} now={NOW} showTypeLabel={false} />);
+      expect(screen.queryByRole("checkbox")).toBeNull();
+      expect(screen.getByText("놓치면").parentElement).toHaveTextContent("놓치면 미제출 시 불이익");
+    });
+  });
 });
