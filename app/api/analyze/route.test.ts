@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("정상 분석", () => {
-  it("예시 A → 단계 순서대로, 7개 항목", async () => {
+  it("예시 A → 단계 순서대로, 6개 항목", async () => {
     const response = await POST(request({ text: EXAMPLE_NOTICE }));
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("application/x-ndjson");
@@ -68,9 +68,9 @@ describe("정상 분석", () => {
     expect(done.result.isNotice).toBe(true);
     expect(done.result.title).toBe("프로젝트 문서 제출 안내");
     expect(done.result.items.map((i) => i.type)).toEqual([
-      "deadline", "todo", "todo", "todo", "todo", "risk", "dont",
+      "deadline", "todo", "todo", "todo", "todo", "dont",
     ]);
-    expect(new Set(done.result.items.map((i) => i.id)).size).toBe(7);
+    expect(new Set(done.result.items.map((i) => i.id)).size).toBe(6);
     for (const item of done.result.items) {
       const { start, end, quote } = item.evidence!;
       expect(done.result.rawText.slice(start, end)).toBe(quote);
@@ -106,6 +106,7 @@ describe("정상 분석", () => {
     expect(JSON.parse(logs[0])).toEqual({
       event: "analyze",
       ok: true,
+      via: "primary",
       chars: EXAMPLE_NOTICE.length,
       images: 0,
       ms: expect.any(Number),
@@ -175,27 +176,34 @@ describe("분석 중 오류 (스트림 마지막 줄)", () => {
   };
   const run = async () => events(await POST(request({ text: EXAMPLE_NOTICE })));
 
-  it("첫 번째만 실패하면 재시도해 성공한다", async () => {
+  it("첫 번째만 실패하면 대체 모델로 성공한다", async () => {
     create.mockRejectedValueOnce(new Error("boom"));
     expect((await run()).at(-1)?.stage).toBe("done");
     expect(create).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(logs[0])).toMatchObject({ ok: true, via: "fallback" });
   });
 
-  it("2회 연속 실패 → 502 AI_FAILED", async () => {
+  it("모든 경로가 실패하면 502 AI_FAILED", async () => {
     create.mockRejectedValue(new Error("boom"));
     expect((await run()).at(-1)).toEqual(failed);
-    expect(create).toHaveBeenCalledTimes(2);
+    expect(create).toHaveBeenCalledTimes(2); // 기본 모델 → 대체 모델
     expect(JSON.parse(logs[0])).toMatchObject({ ok: false, code: "AI_FAILED" });
   });
 
-  it("save_items를 부르지 않으면 스키마 실패로 재시도한다", async () => {
+  it("save_items를 부르지 않으면 재요청 → 대체 모델 순으로 시도한다", async () => {
     create.mockResolvedValueOnce(said("네")).mockResolvedValueOnce(ok);
     expect((await run()).at(-1)?.stage).toBe("done");
+    expect(JSON.parse(logs[0])).toMatchObject({ ok: true, via: "followup" });
 
     create.mockReset();
     create.mockResolvedValue(said("네"));
     expect((await run()).at(-1)).toEqual(failed);
-    expect(create).toHaveBeenCalledTimes(2);
+    expect(create).toHaveBeenCalledTimes(3);
+  });
+
+  it("정상이면 로그 경로는 primary", async () => {
+    await run();
+    expect(JSON.parse(logs[0])).toMatchObject({ ok: true, via: "primary" });
   });
 
   it("45초를 넘기면 504 AI_TIMEOUT, 재시도하지 않는다", async () => {

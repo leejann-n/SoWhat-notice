@@ -7,6 +7,7 @@ import {
   AiTimeoutError,
   AiTruncatedError,
   extract,
+  extractWithFallback,
   transcribe,
 } from "./client";
 import { EXAMPLE_OUTPUT, SYSTEM_PROMPT } from "./prompt";
@@ -44,7 +45,7 @@ describe("extract", () => {
     create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT));
     const result = await extract("원문", "2026-12-09");
 
-    expect(result.items).toHaveLength(7);
+    expect(result.items).toHaveLength(6);
     const [body] = create.mock.calls[0];
     expect(body).toMatchObject({
       model: "claude-sonnet-5-5",
@@ -150,5 +151,108 @@ describe("transcribe", () => {
       .mockResolvedValueOnce(textReply("첫 장"))
       .mockResolvedValueOnce(textReply("앞부분", { stop_reason: "max_tokens" }));
     await expect(transcribe(images)).rejects.toBeInstanceOf(AiTruncatedError);
+  });
+});
+
+describe("extractWithFallback (FR-12 보강)", () => {
+  const run = (signal?: AbortSignal) => extractWithFallback("원문", "2026-12-09", signal);
+  const models = () => create.mock.calls.map(([body]) => body.model);
+
+  it("처음에 성공하면 한 번만 부르고 경로는 primary", async () => {
+    create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT));
+    const { result, via } = await run();
+    expect(result.items).toHaveLength(6);
+    expect(via).toBe("primary");
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("save_items를 안 부르면 같은 대화에 저장을 부탁하는 재요청을 한다", async () => {
+    create.mockResolvedValueOnce(textReply("정리해 드릴게요")).mockResolvedValueOnce(
+      toolReply(EXAMPLE_OUTPUT),
+    );
+    const { via } = await run();
+    expect(via).toBe("followup");
+    expect(models()).toEqual(["claude-sonnet-5-5", "claude-sonnet-5-5"]);
+
+    const [first] = create.mock.calls[0];
+    const [second] = create.mock.calls[1];
+    expect(second.messages.slice(0, first.messages.length)).toEqual(first.messages);
+    expect(second.messages.at(-1)).toEqual({
+      role: "user",
+      content: "save_items 도구로 결과를 저장해 줘",
+    });
+    expect(second.messages.at(-2)).toEqual({
+      role: "assistant",
+      content: [{ type: "text", text: "정리해 드릴게요" }],
+    });
+    expect(second.tools).toEqual(first.tools);
+  });
+
+  it("모델이 아무 글도 안 냈으면 assistant 턴 없이 부탁만 이어 보낸다", async () => {
+    create.mockResolvedValueOnce({ stop_reason: "end_turn", content: [] }).mockResolvedValueOnce(
+      toolReply(EXAMPLE_OUTPUT),
+    );
+    expect((await run()).via).toBe("followup");
+    expect(create.mock.calls[1][0].messages.map((m: { role: string }) => m.role)).toEqual([
+      "user",
+      "user",
+    ]);
+  });
+
+  it("재요청도 실패하면 대체 모델(기본 claude-haiku-5-5)로 한 번 부른다", async () => {
+    create
+      .mockResolvedValueOnce(textReply("네"))
+      .mockResolvedValueOnce(textReply("네"))
+      .mockResolvedValueOnce(toolReply(EXAMPLE_OUTPUT));
+    const { via } = await run();
+    expect(via).toBe("fallback");
+    expect(models()).toEqual(["claude-sonnet-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]);
+    // 대체 모델은 처음 질문부터 새로 시작하고, 그 모델의 thinking 설정을 쓴다
+    const [body] = create.mock.calls[2];
+    expect(body.messages).toEqual(create.mock.calls[0][0].messages);
+    expect(body.thinking).toEqual({ type: "disabled" });
+  });
+
+  it("ANTHROPIC_FALLBACK_MODEL로 대체 모델을 바꾼다", async () => {
+    vi.stubEnv("ANTHROPIC_FALLBACK_MODEL", "claude-other");
+    create.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce(toolReply(EXAMPLE_OUTPUT));
+    expect((await run()).via).toBe("fallback");
+    expect(models()).toEqual(["claude-sonnet-5-5", "claude-other"]);
+  });
+
+  it("호출 오류·형식 오류·거절은 재요청 없이 바로 대체 모델로 간다", async () => {
+    for (const first of [
+      Promise.reject(new Error("boom")),
+      Promise.resolve(toolReply({ is_notice: "yes" })),
+      Promise.resolve(textReply("", { stop_reason: "refusal" })),
+    ]) {
+      create.mockReset();
+      create.mockReturnValueOnce(first).mockResolvedValueOnce(toolReply(EXAMPLE_OUTPUT));
+      expect((await run()).via).toBe("fallback");
+      expect(create).toHaveBeenCalledTimes(2);
+    }
+  });
+
+  it("전부 실패하면 마지막 오류를 던진다 (모두 3번까지만)", async () => {
+    create.mockResolvedValue(textReply("네"));
+    await expect(run()).rejects.toBeInstanceOf(AiSchemaError);
+    expect(create).toHaveBeenCalledTimes(3);
+  });
+
+  it("시간 초과·잘림은 다시 시도하지 않는다", async () => {
+    create.mockRejectedValueOnce(new Anthropic.APIConnectionTimeoutError());
+    await expect(run()).rejects.toBeInstanceOf(AiTimeoutError);
+    expect(create).toHaveBeenCalledTimes(1);
+
+    create.mockReset();
+    create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT, { stop_reason: "max_tokens" }));
+    await expect(run()).rejects.toBeInstanceOf(AiTruncatedError);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("중단 신호가 켜져 있으면 대체 모델을 부르지 않는다", async () => {
+    create.mockRejectedValue(new Error("aborted"));
+    await expect(run(AbortSignal.abort())).rejects.toBeInstanceOf(AiTimeoutError);
+    expect(create).toHaveBeenCalledTimes(1);
   });
 });

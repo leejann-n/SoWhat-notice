@@ -77,7 +77,7 @@ describe("runEval", () => {
     );
     expect(saved.summary).toMatchObject({ recall: 1, isNoticeAccuracy: 1 });
     expect(saved.unreviewed).toEqual(["01", "02"]);
-    expect(saved.notices[0].items).toHaveLength(7);
+    expect(saved.notices[0].items).toHaveLength(6);
     expect(readFileSync(join(dir, "latest-errors.md"), "utf8")).toContain("틀린 항목");
     expect(log.join("\n")).toContain("재현율");
   });

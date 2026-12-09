@@ -14,7 +14,7 @@ import { scoreNotice, summarize } from "./score";
 /** 키·권한·모델 이름 문제. 남은 공지도 똑같이 실패하므로 멈춘다 */
 const FATAL_STATUS = [400, 401, 403, 404];
 
-type Analysis = ({ ok: true } & AnalyzeResult) | { ok: false; code: string; upstream?: number };
+type Analysis = ({ ok: true; via?: string } & AnalyzeResult) | { ok: false; code: string; upstream?: number };
 
 let calls = 0;
 
@@ -30,9 +30,12 @@ async function analyze(target: EvalCase): Promise<Analysis> {
 
   // 라우트가 남기는 로그에서 AI 응답 상태를 읽고, 화면에는 찍지 않는다
   let upstream: number | undefined;
+  let via: string | undefined;
   const info = console.info;
   console.info = (line: string) => {
-    upstream = (JSON.parse(line) as { upstream?: number }).upstream;
+    const entry = JSON.parse(line) as { upstream?: number; via?: string };
+    upstream = entry.upstream;
+    via = entry.via;
   };
   try {
     // IP를 호출마다 바꿔 서비스의 호출 제한에 걸리지 않게 한다
@@ -48,7 +51,7 @@ async function analyze(target: EvalCase): Promise<Analysis> {
     }
     const lines = (await response.text()).trim().split("\n");
     const last = JSON.parse(lines[lines.length - 1]) as AnalyzeEvent;
-    if (last.stage === "done") return { ok: true, ...last.result };
+    if (last.stage === "done") return { ok: true, via, ...last.result };
     if (last.stage === "error") return { ok: false, code: last.code, upstream };
     return { ok: false, code: "NO_RESULT" };
   } finally {
@@ -81,7 +84,11 @@ export async function runEval({ cases, model, outDir, now, print }: RunOptions) 
   const unreviewed = cases.filter((c) => !c.answer.reviewed).map((c) => c.id);
   if (unreviewed.length) print(`주의: 아직 검토하지 않은 정답 ${unreviewed.length}건`);
 
-  const notices: (NoticeReport & { rawText?: string; items?: AnalyzeResult["items"] })[] = [];
+  const notices: (NoticeReport & {
+    via?: string;
+    rawText?: string;
+    items?: AnalyzeResult["items"];
+  })[] = [];
   try {
     // 응답 시간을 재야 해서 하나씩 돌린다
     for (const target of cases) {
@@ -99,9 +106,10 @@ export async function runEval({ cases, model, outDir, now, print }: RunOptions) 
         file: target.file,
         ms,
         score,
-        ...(result.ok && { rawText: result.rawText, items: result.items }),
+        ...(result.ok && { via: result.via, rawText: result.rawText, items: result.items }),
       });
-      print(`${target.id} ${result.ok ? "완료" : result.code} (${(ms / 1000).toFixed(1)}초)`);
+      const path = result.ok && result.via && result.via !== "primary" ? ` [${result.via}]` : "";
+      print(`${target.id} ${result.ok ? "완료" : result.code}${path} (${(ms / 1000).toFixed(1)}초)`);
     }
   } finally {
     if (previous === undefined) delete process.env.ANTHROPIC_MODEL;

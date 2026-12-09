@@ -3,9 +3,10 @@ import { nanoid } from "nanoid";
 import {
   AiTimeoutError,
   AiTruncatedError,
-  extract,
+  extractWithFallback,
   TIMEOUT_MS,
   transcribe,
+  type ExtractVia,
   type ImageInput,
 } from "@/lib/ai/client";
 import {
@@ -105,7 +106,7 @@ function errorResponse(code: AnalyzeErrorCode, message: string, retryAfter?: num
   });
 }
 
-/** AI 오류·스키마 실패는 한 번만 다시 시도한다. 시간이 다 됐으면 그만둔다 (FR-12) */
+/** 글자 읽기는 AI 오류·스키마 실패를 한 번만 다시 시도한다. 시간이 다 됐으면 그만둔다 (FR-12) */
 async function withRetry<T>(signal: AbortSignal, call: () => Promise<T>): Promise<T> {
   try {
     return await call();
@@ -122,7 +123,11 @@ const toImageInput = async (file: File): Promise<ImageInput> => ({
   mediaType: file.type as ImageType,
 });
 
-async function analyze(input: Input, signal: AbortSignal, emit: (event: AnalyzeEvent) => void) {
+async function analyze(
+  input: Input,
+  signal: AbortSignal,
+  emit: (event: AnalyzeEvent) => void,
+): Promise<{ chars: number; via: ExtractVia }> {
   emit({ stage: "read" });
   let rawText: string;
   if ("text" in input) {
@@ -136,13 +141,14 @@ async function analyze(input: Input, signal: AbortSignal, emit: (event: AnalyzeE
   }
 
   emit({ stage: "extract" });
-  const ai = await withRetry(signal, () => extract(rawText, input.noticeDate, signal));
+  // 재시도는 extractWithFallback 안에서 한다 (재요청 → 대체 모델)
+  const { result: ai, via } = await extractWithFallback(rawText, input.noticeDate, signal);
 
   emit({ stage: "verify" });
   const items = postProcess(ai, rawText, input.noticeDate, () => nanoid(10));
   const title = truncate(ai.title.trim(), MAX_TITLE).value;
   emit({ stage: "done", result: { rawText, title, items, isNotice: ai.is_notice } });
-  return rawText.length;
+  return { chars: rawText.length, via };
 }
 
 function errorCode(error: unknown, deadline: AbortSignal): AnalyzeErrorCode {
@@ -177,8 +183,10 @@ function stream(input: Input, requestSignal: AbortSignal): Response {
         images: "images" in input ? input.images.length : 0,
       };
       try {
-        entry.chars = await analyze(input, signal, emit);
-        log({ ok: true, ...entry, ms: Date.now() - started });
+        const { chars, via } = await analyze(input, signal, emit);
+        entry.chars = chars;
+        // via: 어떤 경로로 성공했는지 (primary · followup · fallback)
+        log({ ok: true, via, ...entry, ms: Date.now() - started });
       } catch (error) {
         const code = errorCode(error, deadline);
         emit({ stage: "error", code, ...ANALYZE_ERRORS[code] });
