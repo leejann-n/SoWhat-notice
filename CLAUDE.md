@@ -79,6 +79,7 @@ docs/                    # PRD, DESIGN, PROGRESS
 - 기능 하나를 끝낼 때마다: 테스트 통과 확인 → `docs/PROGRESS.md`에 FR 번호와 상태 기록 → 커밋.
 - 커밋 메시지: `feat(FR-10): 근거 검증 함수 추가`처럼 `type(FR-xx): 설명` 형식. type은 feat, fix, test, refactor, docs, chore, style.
 - 막히면 같은 시도를 반복하지 말고, 무엇을 시도했고 왜 실패했는지 정리해서 묻는다.
+- 4개 명령이 모두 통과하고 커밋에 .env·.env.local·키 형식 문자열이 없으면 확인 없이 main에 푸시한다. 강제 푸시는 하지 않는다.
 
 ## 8. 우선순위
 Must(FR 대부분) → 배포 가능한 v1.0 → Should(챗봇·로그인·캘린더 동기화·PDF/Word·공유) → Could(알림·PWA).
