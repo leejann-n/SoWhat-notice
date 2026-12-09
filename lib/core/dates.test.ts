@@ -171,3 +171,11 @@ describe("formatMonthDay", () => {
     expect(formatMonthDay("2027-01-05")).toBe("1/5(화)");
   });
 });
+
+describe("formatDue", () => {
+  it("날짜와 시각을 12/10(목) 19:00 모양으로", async () => {
+    const { formatDue } = await import("./dates");
+    expect(formatDue({ date: "2026-12-10", time: "19:00" })).toBe("12/10(목) 19:00");
+    expect(formatDue({ date: "2026-12-10" })).toBe("12/10(목)");
+  });
+});

@@ -15,6 +15,8 @@ export interface OverlayProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
+  /** 대화 상자에 덧붙일 클래스(예: 바텀 시트 높이) */
+  className?: string;
 }
 
 /** BottomSheet·SidePanel의 공통 동작: ESC·바깥 클릭으로 닫기, 포커스 가두기와 되돌리기, 스크롤 잠금 */
@@ -23,6 +25,7 @@ export function Overlay({
   onClose,
   title,
   children,
+  className,
   variant,
 }: OverlayProps & { variant: "bottom" | "side" }) {
   const dialog = useRef<HTMLDivElement>(null);
@@ -118,6 +121,7 @@ export function Overlay({
             ? "animate-sheet inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl"
             : "animate-panel top-0 right-0 h-full w-[380px] max-w-full border-l border-line",
           drag === null && "transition-transform",
+          className,
         )}
       >
         {variant === "bottom" && (

@@ -1,13 +1,15 @@
 import clsx from "clsx";
-import { Check } from "lucide-react";
-import { weekdayOf } from "@/lib/core/dates";
+import { Check, Pencil, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { formatDue } from "@/lib/core/dates";
 import { getDday } from "@/lib/core/dday";
 import type { Item } from "@/lib/core/types";
 import { Stamp } from "./Stamp";
 import { focusRing, TYPE_META } from "./styles";
 import { TypeLabel } from "./TypeLabel";
 
-export type ItemCardData = Pick<Item, "id" | "type" | "text" | "detail" | "due" | "done" | "needsReview">;
+export type ItemCardData = Pick<Item, "id" | "type" | "text" | "detail" | "due" | "done" | "needsReview"> &
+  Partial<Pick<Item, "origin">>;
 
 interface ItemCardProps {
   item: ItemCardData;
@@ -20,19 +22,40 @@ interface ItemCardProps {
    * false여도 화면 낭독기에는 유형이 글자(sr-only)로 읽힌다
    */
   showTypeLabel?: boolean;
+  /** 있으면 ✎ 버튼을 보여 준다 (결과 화면, FR-16) */
+  onEdit?: (id: string) => void;
+  /** 있으면 ✕ 버튼을 보여 준다 */
+  onDelete?: (id: string) => void;
+  /** 있으면 "확인 필요"가 버튼이 되어 눌러서 이유를 볼 수 있다 */
+  onReview?: (id: string) => void;
+  /** "확인 필요" 이유가 펼쳐져 있는지 (aria-expanded) */
+  reviewOpen?: boolean;
+  /** 카드 아래에 붙는 내용(확인 필요 이유, "근거를 찾지 못했어요" 등) */
+  children?: ReactNode;
 }
 
-function dueText(due: NonNullable<Item["due"]>): string {
-  const [, month, day] = due.date.split("-").map(Number);
-  return `${month}/${day}(${weekdayOf(due.date)})${due.time ? ` ${due.time}` : ""}`;
-}
+const iconButton = clsx(
+  "grid size-8 place-items-center rounded-full text-ink-2 hover:bg-canvas hover:text-ink",
+  focusRing,
+);
 
 /** 체크박스 | 문장 + 보조 정보 | 도장. 놓치면·금지는 체크박스 대신 유형 라벨 */
-export function ItemCard({ item, now = new Date(), onToggle, onOpen, showTypeLabel = true }: ItemCardProps) {
+export function ItemCard({
+  item,
+  now = new Date(),
+  onToggle,
+  onOpen,
+  showTypeLabel = true,
+  onEdit,
+  onDelete,
+  onReview,
+  reviewOpen = false,
+  children,
+}: ItemCardProps) {
   const meta = TYPE_META[item.type];
   const checkable = item.type === "deadline" || item.type === "todo";
   const stamp = item.due ? getDday(item.due, now) : null;
-  const sub = [item.due && dueText(item.due), item.detail].filter(Boolean).join(" · ");
+  const sub = [item.due && formatDue(item.due), item.detail].filter(Boolean).join(" · ");
 
   const sentence = (
     <span className={clsx("text-[15px] font-semibold break-keep", item.done && "text-muted line-through")}>
@@ -43,8 +66,13 @@ export function ItemCard({ item, now = new Date(), onToggle, onOpen, showTypeLab
 
   return (
     <article
+      // 카드 아무 데나 눌러도 열린다. 체크박스·✎·✕·확인 필요는 data-no-open이라 제외
+      onClick={(event) => {
+        if (onOpen && !(event.target as HTMLElement).closest("[data-no-open]")) onOpen(item.id);
+      }}
       className={clsx(
-        "flex items-start gap-3 rounded-[10px] border border-line border-l-4 bg-surface p-3.5 shadow-[0_3px_10px_rgba(0,0,0,0.04)]",
+        "flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[10px] border border-line border-l-4 bg-surface p-3.5 shadow-[0_3px_10px_rgba(0,0,0,0.04)]",
+        onOpen && "cursor-pointer",
         meta.line,
       )}
     >
@@ -54,6 +82,7 @@ export function ItemCard({ item, now = new Date(), onToggle, onOpen, showTypeLab
             type="checkbox"
             checked={item.done}
             onChange={() => onToggle?.(item.id)}
+            data-no-open
             aria-label={`${item.text} 완료`}
             className={clsx(
               "peer size-6 cursor-pointer appearance-none rounded-md border-[1.5px] border-line-2 bg-surface checked:border-ink checked:bg-ink",
@@ -73,7 +102,6 @@ export function ItemCard({ item, now = new Date(), onToggle, onOpen, showTypeLab
         {onOpen ? (
           <button
             type="button"
-            onClick={() => onOpen(item.id)}
             className={clsx("block rounded-sm text-left", focusRing)}
           >
             {sentence}
@@ -84,15 +112,64 @@ export function ItemCard({ item, now = new Date(), onToggle, onOpen, showTypeLab
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
           {checkable && showTypeLabel && <TypeLabel type={item.type} />}
           {sub && <p className="text-[13px] break-keep text-ink-2">{sub}</p>}
-          {item.needsReview && (
-            <span className="rounded-full border border-risk px-2 py-0.5 text-[13px] font-semibold text-risk">
-              확인 필요
-            </span>
+          {item.origin === "user" && (
+            <span className="rounded-full border border-line-2 px-2 py-0.5 text-[13px] text-ink-2">직접 추가</span>
           )}
+          {item.needsReview &&
+            (onReview ? (
+              <button
+                type="button"
+                data-no-open
+                aria-expanded={reviewOpen}
+                onClick={() => onReview(item.id)}
+                className={clsx(
+                  "rounded-full border border-risk px-2 py-0.5 text-[13px] font-semibold text-risk hover:bg-risk-s",
+                  focusRing,
+                )}
+              >
+                확인 필요
+              </button>
+            ) : (
+              <span className="rounded-full border border-risk px-2 py-0.5 text-[13px] font-semibold text-risk">
+                확인 필요
+              </span>
+            ))}
         </div>
       </div>
 
-      {stamp && <Stamp kind={stamp.kind} label={stamp.label} time={stamp.time} pop={item.done} />}
+      {(stamp || onEdit || onDelete) && (
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          {stamp && <Stamp kind={stamp.kind} label={stamp.label} time={stamp.time} pop={item.done} />}
+          {(onEdit || onDelete) && (
+            <div className="-mr-1.5 flex">
+              {onEdit && (
+                <button
+                  type="button"
+                  data-no-open
+                  aria-label={`${item.text} 수정`}
+                  onClick={() => onEdit(item.id)}
+                  className={iconButton}
+                >
+                  <Pencil aria-hidden="true" className="size-4" />
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  data-no-open
+                  aria-label={`${item.text} 삭제`}
+                  onClick={() => onDelete(item.id)}
+                  className={iconButton}
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {children && <div className="basis-full">{children}</div>}
     </article>
   );
 }

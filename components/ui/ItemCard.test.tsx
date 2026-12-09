@@ -124,4 +124,32 @@ describe("ItemCard", () => {
       expect(screen.getByText("놓치면").parentElement).toHaveTextContent("놓치면 미제출 시 불이익");
     });
   });
+  describe("결과 화면용 동작", () => {
+    it("카드 아무 데나 누르면 열리지만 체크박스·✎·✕·확인 필요는 열지 않는다", async () => {
+      const user = userEvent.setup();
+      const handlers = { onOpen: vi.fn(), onToggle: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onReview: vi.fn() };
+      render(<ItemCard item={{ ...deadline, needsReview: true }} now={NOW} {...handlers} />);
+      await user.click(screen.getByText(/질문게시판/));
+      expect(handlers.onOpen).toHaveBeenCalledTimes(1);
+      await user.click(screen.getByRole("checkbox"));
+      await user.click(screen.getByRole("button", { name: "PRD 문서 제출하기 수정" }));
+      await user.click(screen.getByRole("button", { name: "PRD 문서 제출하기 삭제" }));
+      await user.click(screen.getByRole("button", { name: "확인 필요" }));
+      expect(handlers.onOpen).toHaveBeenCalledTimes(1);
+      expect(handlers.onToggle).toHaveBeenCalledWith("a");
+      expect(handlers.onEdit).toHaveBeenCalledWith("a");
+      expect(handlers.onDelete).toHaveBeenCalledWith("a");
+      expect(handlers.onReview).toHaveBeenCalledWith("a");
+    });
+
+    it("직접 추가 항목에는 라벨이 붙고, children은 카드 아래에 나온다", () => {
+      render(
+        <ItemCard item={{ ...base, origin: "user" }} now={NOW}>
+          <p>덧붙임</p>
+        </ItemCard>,
+      );
+      expect(screen.getByText("직접 추가")).toBeInTheDocument();
+      expect(screen.getByText("덧붙임")).toBeInTheDocument();
+    });
+  });
 });

@@ -96,6 +96,11 @@ export function formatMonthDay(date: string): string {
   return `${month}/${day}(${weekdayOf(date)})`;
 }
 
+/** 마감 일시 → '12/10(목) 19:00' */
+export function formatDue(due: { date: string; time?: string }): string {
+  return `${formatMonthDay(due.date)}${due.time ? ` ${due.time}` : ""}`;
+}
+
 export function weekdayOf(date: string): string {
   return WEEKDAYS[getISODay(toSeoulDate(date)) - 1];
 }

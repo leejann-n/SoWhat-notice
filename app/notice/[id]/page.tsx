@@ -1,3 +1,9 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import { NoticeResult } from "@/components/notice/NoticeResult";
+
 export default function NoticePage() {
-  return <main className="p-6">결과</main>;
+  const { id } = useParams<{ id: string }>();
+  return <NoticeResult id={id} />;
 }
