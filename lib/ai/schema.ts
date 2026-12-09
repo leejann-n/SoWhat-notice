@@ -4,7 +4,10 @@ import { z } from "zod";
 
 const memoSchema = z.object({
   links: z.array(z.object({ url: z.string(), label: z.string() })).default([]),
-  facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+  // raw: 날짜·시각 값일 때의 원문 표현 (D8)
+  facts: z
+    .array(z.object({ label: z.string(), value: z.string(), raw: z.string().nullish() }))
+    .default([]),
 });
 
 export const aiItemSchema = z.object({

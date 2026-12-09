@@ -2,6 +2,13 @@
 
 export type ItemType = "deadline" | "todo" | "risk" | "dont";
 
+export type ReviewReason =
+  | "low_confidence"
+  | "evidence_not_found"
+  | "date_invalid"
+  | "truncated"
+  | "type_corrected";
+
 export interface Due {
   date: string; // 'YYYY-MM-DD'
   time?: string; // 'HH:mm'
@@ -28,6 +35,7 @@ export interface Item {
   due?: Due;
   evidence: Evidence | null;
   needsReview: boolean; // true면 '확인 필요' 배지
+  reviewReasons: ReviewReason[]; // 확인이 필요한 이유 (D11)
   origin: "ai" | "user";
   done: boolean;
   calendarEventId?: string; // 구글 캘린더에 등록된 일정 ID (마감만)

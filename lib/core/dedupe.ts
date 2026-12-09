@@ -1,7 +1,8 @@
 // FR-07 중복 합치기
 import type { Item } from "./types";
 
-const THRESHOLD = 0.85;
+const SIMILAR = 0.85;
+const SIMILAR_WITH_SAME_EVIDENCE = 0.5; // 한 문장에 할 일이 둘일 수 있다(D9)
 
 const letters = (text: string) => [...text.replace(/[\s\p{P}]/gu, "")];
 
@@ -30,7 +31,7 @@ function isDuplicate(a: Item, b: Item): boolean {
     b.evidence !== null &&
     a.evidence.start === b.evidence.start &&
     a.evidence.end === b.evidence.end;
-  return sameEvidence || similarity(a.text, b.text) >= THRESHOLD;
+  return similarity(a.text, b.text) >= (sameEvidence ? SIMILAR_WITH_SAME_EVIDENCE : SIMILAR);
 }
 
 function unique<T>(values: T[], key: (value: T) => string, max: number): T[] {
@@ -39,12 +40,17 @@ function unique<T>(values: T[], key: (value: T) => string, max: number): T[] {
 
 /** 먼저 나온 항목을 남기고, 비어 있는 값만 채운다 */
 function merge(a: Item, b: Item): Item {
+  const evidence = a.evidence ?? b.evidence;
+  const reviewReasons = [...new Set([...a.reviewReasons, ...b.reviewReasons])].filter(
+    (reason) => !(evidence && reason === "evidence_not_found"),
+  );
   return {
     ...a,
     detail: a.detail ?? b.detail,
     due: a.due ?? b.due,
-    evidence: a.evidence ?? b.evidence,
-    needsReview: a.needsReview || b.needsReview,
+    evidence,
+    needsReview: reviewReasons.length > 0,
+    reviewReasons,
     memo: {
       ...a.memo,
       links: unique([...a.memo.links, ...b.memo.links], (l) => l.url, 3),

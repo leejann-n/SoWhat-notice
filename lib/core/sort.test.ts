@@ -17,6 +17,7 @@ const entry = (
     due: opts.date ? { date: opts.date, time: opts.time, raw: "" } : undefined,
     evidence: null,
     needsReview: false,
+    reviewReasons: [],
     origin: "ai",
     done: opts.done ?? false,
     memo: { links: [], facts: [] },

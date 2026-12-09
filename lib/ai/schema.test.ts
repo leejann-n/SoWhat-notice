@@ -9,6 +9,11 @@ describe("aiResultSchema", () => {
     expect(aiResultSchema.parse(result()).items[0].memo).toEqual({ links: [], facts: [] });
   });
 
+  it("핵심 정보의 raw(원문 표현)를 받는다", () => {
+    const facts = [{ label: "일시", value: "12/10(목) 19:00", raw: "내일 오후 7시" }];
+    expect(aiResultSchema.parse(result({ memo: { links: [], facts } })).items[0].memo.facts).toEqual(facts);
+  });
+
   it("선택 값이 null이어도 받는다", () => {
     const parsed = aiResultSchema.safeParse(result({ detail: null, due_raw: null, due_date: null, due_time: null }));
     expect(parsed.success).toBe(true);

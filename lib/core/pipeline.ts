@@ -5,7 +5,7 @@ import { isTime, parseTime, validateDue } from "./dates";
 import { dedupe } from "./dedupe";
 import { findEvidence } from "./evidence";
 import { verifyFacts, verifyLinks } from "./links";
-import { needsReview, truncate } from "./review";
+import { getReviewReasons, truncate } from "./review";
 import type { Due, Item, ItemType } from "./types";
 
 const MAX_ITEMS = 20;
@@ -33,6 +33,13 @@ function toItem(ai: AiItem, rawText: string, noticeDate: string, id: string): It
   const text = truncate(ai.text, MAX_TEXT);
   const detail = ai.detail ? truncate(ai.detail, MAX_DETAIL) : undefined;
   const dropsDate = ai.type === "risk" || ai.type === "dont";
+  const reviewReasons = getReviewReasons({
+    lowConfidence: ai.confidence === "low",
+    noEvidence: evidence === null,
+    invalidDate: invalid && !dropsDate,
+    truncated: text.truncated || Boolean(detail?.truncated),
+    typeCorrected: classified.corrected,
+  });
 
   return {
     id,
@@ -41,18 +48,13 @@ function toItem(ai: AiItem, rawText: string, noticeDate: string, id: string): It
     ...(detail && { detail: detail.value }),
     ...(classified.due && { due: classified.due }),
     evidence,
-    needsReview: needsReview({
-      lowConfidence: ai.confidence === "low",
-      noEvidence: evidence === null,
-      invalidDate: invalid && !dropsDate,
-      truncated: text.truncated || Boolean(detail?.truncated),
-      typeCorrected: classified.corrected,
-    }),
+    needsReview: reviewReasons.length > 0,
+    reviewReasons,
     origin: "ai",
     done: false,
     memo: {
       links: verifyLinks(ai.memo.links, rawText),
-      facts: verifyFacts(ai.memo.facts, rawText),
+      facts: verifyFacts(ai.memo.facts, rawText, noticeDate),
     },
   };
 }

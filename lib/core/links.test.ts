@@ -3,6 +3,7 @@ import { verifyFacts, verifyLinks } from "./links";
 
 const raw =
   "3층 세미나실에서 특강이 열립니다. 구글폼 (https://forms.gle/sowhat-demo)으로 신청해 주세요. 30석 선착순이며 참가비는 10,000원, PPT, PDF 등으로 제출. 안내: https://ex.com/a?q=1. 끝";
+const NOTICE = "2026-12-09"; // 수요일
 const link = (url: string, label = "신청") => ({ url, label });
 
 describe("verifyLinks (FR-35)", () => {
@@ -48,29 +49,70 @@ describe("verifyFacts (FR-35)", () => {
   it.each(["3층 세미나실", "30석 · 선착순", "10000원", "10,000원", "PPT 또는 PDF", "ppt", "구글폼"])(
     "숫자·고유명사가 원문에 있으면 통과: %s",
     (value) => {
-      expect(verifyFacts([fact(value)], raw)).toEqual([fact(value)]);
+      expect(verifyFacts([fact(value)], raw, NOTICE)).toEqual([fact(value)]);
     },
   );
 
   it.each(["4층 세미나실", "3층 대강당", "50석", "0석", "Zoom", "PPT 또는 HWP", " ", "·"])(
     "원문에 없으면 제외: %j",
     (value) => {
-      expect(verifyFacts([fact(value)], raw)).toEqual([]);
+      expect(verifyFacts([fact(value)], raw, NOTICE)).toEqual([]);
     },
   );
 
   it("40자를 넘는 값은 제외", () => {
     const long = "선착순 ".repeat(11).trim();
-    expect(verifyFacts([fact(long)], raw)).toEqual([]);
+    expect(verifyFacts([fact(long)], raw, NOTICE)).toEqual([]);
   });
 
   it("D2: 추천 이름과 10자 이내 이름은 그대로, 그 밖은 '기타'", () => {
     const labels = ["신청 방법", "드레스코드", "아주아주아주긴이름입니다", "  "];
-    const out = verifyFacts(labels.map((l) => fact("구글폼", l)), raw);
+    const out = verifyFacts(labels.map((l) => fact("구글폼", l)), raw, NOTICE);
     expect(out.map((f) => f.label)).toEqual(["신청 방법", "드레스코드", "기타", "기타"]);
   });
 
   it("최대 6개", () => {
-    expect(verifyFacts(Array.from({ length: 8 }, () => fact("구글폼")), raw)).toHaveLength(6);
+    expect(verifyFacts(Array.from({ length: 8 }, () => fact("구글폼")), raw, NOTICE)).toHaveLength(6);
   });
+});
+
+describe("verifyFacts: 날짜·시각 값 (D8)", () => {
+  const text = "내일 오후 7시 특강. 신청은 오늘 밤 11시까지. 후기는 다음 주 금요일까지. 발표 12월 21일(월) 15:00, 3시 모임, 19:00 입장";
+  const check = (value: string, raw?: string) => verifyFacts([{ label: "일시", value, raw }], text, NOTICE);
+
+  it.each([
+    ["12/10(목) 19:00", "내일 오후 7시"],
+    ["12/10 19:00", "내일 오후 7시"],
+    ["12/10(목)", "내일 오후 7시"],
+    ["19:00", "내일 오후 7시"],
+    ["12월 10일(목) 오후 7시", "내일 오후 7시"],
+    ["2026-12-10 19:00", "내일 오후 7시"],
+    ["12/9(수) 23:00", "오늘 밤 11시"],
+    ["12/18(금)", "다음 주 금요일"],
+    ["12/21(월) 15:00", "12월 21일(월) 15:00"],
+  ])("다시 계산해 일치하면 통과하고 value를 보여 준다: %s ← %s", (value, raw) => {
+    expect(check(value, raw)).toEqual([{ label: "일시", value }]);
+  });
+
+  it.each<[value: string, raw: string | undefined, reason: string]>([
+    ["12/11(금) 19:00", "내일 오후 7시", "날짜가 다름"],
+    ["12/10(금) 19:00", "내일 오후 7시", "요일이 다름"],
+    ["12/10(목) 20:00", "내일 오후 7시", "시각이 다름"],
+    ["2027-12-10 19:00", "내일 오후 7시", "연도가 다름"],
+    ["12/10(목) 19:00", "모레 오후 7시", "raw가 원문에 없음"],
+    ["12/10(목) 19:00", undefined, "raw가 없음"],
+    ["12/10(목)", "3시 모임", "raw에서 날짜를 계산할 수 없음"],
+    ["15:00", "3시 모임", "오전·오후를 알 수 없음"],
+    ["2/21", "2월 21일", "raw가 다른 숫자의 일부"],
+    ["12/21(월) 16:00", "12월 21일(월) 15:00", "원문 시각과 다름"],
+  ])("제외: %s ← %s (%s)", (value, raw) => {
+    expect(check(value, raw)).toEqual([]);
+  });
+
+  it.each(["내일 7시", "오늘까지", "다음 주 금요일", "3일 후"])(
+    "상대 표현 값은 원문에 있어도 제외(나중에 틀린 말이 됨): %s",
+    (value) => {
+      expect(verifyFacts([{ label: "일시", value }], value, NOTICE)).toEqual([]);
+    },
+  );
 });

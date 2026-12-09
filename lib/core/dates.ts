@@ -65,12 +65,16 @@ export function resolveRelative(expr: string, noticeDate: string): string | null
   return toIso(addDays(notice, last.offset));
 }
 
+export function weekdayOf(date: string): string {
+  return WEEKDAYS[getISODay(toSeoulDate(date)) - 1];
+}
+
 function weekdayMatches(raw: string, date: string): boolean {
   const written = [
     ...raw.matchAll(/[(（]\s*([월화수목금토일])(?:요일)?\s*[)）]|([월화수목금토일])요일/g),
   ].at(-1);
   if (!written) return true;
-  return WEEKDAYS[getISODay(toSeoulDate(date)) - 1] === (written[1] ?? written[2]);
+  return weekdayOf(date) === (written[1] ?? written[2]);
 }
 
 export interface DueCheck {

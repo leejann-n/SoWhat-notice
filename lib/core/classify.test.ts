@@ -4,8 +4,8 @@ import { classify } from "./classify";
 const due = { date: "2026-12-10", raw: "내일" };
 
 describe("classify (FR-08)", () => {
-  it("일시 있는 todo → deadline", () => {
-    expect(classify("todo", due)).toEqual({ type: "deadline", due, corrected: true });
+  it("일시 있는 todo → deadline은 표시 없이 조용히 고친다", () => {
+    expect(classify("todo", due)).toEqual({ type: "deadline", due, corrected: false });
   });
 
   it("일시 없는 deadline → todo + 보정 표시", () => {

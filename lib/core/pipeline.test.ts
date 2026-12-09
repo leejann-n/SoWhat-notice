@@ -127,14 +127,18 @@ describe("postProcess: 보정과 확인 필요", () => {
     expect(postProcess(many, rawA, NOTICE)).toHaveLength(20);
   });
 
-  it("일시 있는 todo → deadline + 확인 필요, 시각은 코드가 계산", () => {
+  it("일시 있는 todo → deadline은 조용히 고치고, 시각은 코드가 계산", () => {
     const item = one({ due_raw: "내일 오후 3시", due_date: "2026-12-11", due_time: "03:00" });
-    expect(item).toMatchObject({ type: "deadline", needsReview: true });
+    expect(item).toMatchObject({ type: "deadline", needsReview: false, reviewReasons: [] });
     expect(item.due).toEqual({ date: "2026-12-10", time: "15:00", raw: "내일 오후 3시" });
   });
 
   it("일시 없는 deadline → todo + 확인 필요", () => {
-    expect(one({ type: "deadline" })).toMatchObject({ type: "todo", needsReview: true });
+    expect(one({ type: "deadline" })).toMatchObject({
+      type: "todo",
+      needsReview: true,
+      reviewReasons: ["type_corrected"],
+    });
   });
 
   it("'12월 9일(목)'은 값을 두고 확인 필요", () => {
@@ -159,12 +163,13 @@ describe("postProcess: 보정과 확인 필요", () => {
   });
 
   it.each([
-    ["low 확신", { confidence: "low" }],
-    ["근거 실패", { quote: "원문에 없는 문장" }],
-    ["text 60자 초과", { text: "가".repeat(61) }],
-    ["detail 100자 초과", { detail: "가".repeat(101) }],
-  ])("%s → 확인 필요", (_, over) => {
-    expect(one(over).needsReview).toBe(true);
+    ["low 확신", { confidence: "low" }, "low_confidence"],
+    ["근거 실패", { quote: "원문에 없는 문장" }, "evidence_not_found"],
+    ["날짜 실패", { type: "deadline", due_raw: "12월 9일(목)", due_date: "2026-12-09" }, "date_invalid"],
+    ["text 60자 초과", { text: "가".repeat(61) }, "truncated"],
+    ["detail 100자 초과", { detail: "가".repeat(101) }, "truncated"],
+  ])("%s → 확인 필요와 이유", (_, over, reason) => {
+    expect(one(over)).toMatchObject({ needsReview: true, reviewReasons: [reason] });
   });
 
   it("긴 글은 자르고, 근거 실패는 null", () => {
@@ -185,5 +190,65 @@ describe("postProcess: 보정과 확인 필요", () => {
       },
     });
     expect(item.memo.links).toEqual([]);
+  });
+});
+
+describe("postProcess: 한 문장에 할 일 두 개 (D9)", () => {
+  it("예시 A의 디자인 설명 / PPT·PDF 제출은 같은 문장을 인용해도 합치지 않는다", () => {
+    const sentence = "디자인, 테마 등은 링크를 첨부하거나 직접 그려서 설명하고 PPT, PDF 등으로 제출합니다.";
+    const sameQuote = {
+      ...responseA,
+      items: responseA.items.map((i) =>
+        i.text.startsWith("PPT") || i.text.startsWith("디자인") ? { ...i, quote: sentence } : i,
+      ),
+    };
+    const items = postProcess(sameQuote, rawA, NOTICE);
+    expect(items).toHaveLength(6);
+    expect(items.filter((i) => i.evidence?.quote === sentence).map((i) => i.text)).toEqual([
+      "PPT 또는 PDF로 제출하기",
+      "디자인·테마는 링크나 그림으로 설명하기",
+    ]);
+  });
+});
+
+describe("postProcess: 예시 B (FR-35 확인)", () => {
+  // PRD 17.1 예시 B
+  const rawB = normalizeText(`[공지] 12월 오프라인 특강 안내
+내일 오후 7시, 3층 세미나실에서 'AI 서비스 기획' 특강이 열립니다. 참석하실 분은 오늘 밤 11시까지 구글폼 (https://forms.gle/sowhat-demo)으로 신청해 주세요. 노트북과 충전기를 꼭 챙겨 오세요. 30석 선착순이며, 신청 후 불참하면 다음 특강 신청이 제한됩니다. 강의 중 녹음과 촬영은 금지입니다. 특강 후기는 다음 주 금요일까지 게시판에 올려 주세요.`);
+
+  it("'특강 신청' 메모에 구글폼 링크 1개와 장소·일시·정원·신청 방법 4개", () => {
+    const response = aiResultSchema.parse({
+      is_notice: true,
+      title: "12월 오프라인 특강 안내",
+      items: [
+        {
+          type: "deadline",
+          text: "특강 신청 (구글폼)",
+          due_raw: "오늘 밤 11시",
+          due_date: "2026-12-09",
+          due_time: "23:00",
+          quote: "참석하실 분은 오늘 밤 11시까지 구글폼 (https://forms.gle/sowhat-demo)으로 신청해 주세요.",
+          confidence: "high",
+          memo: {
+            links: [{ url: "https://forms.gle/sowhat-demo", label: "특강 신청 구글폼" }],
+            facts: [
+              { label: "장소", value: "3층 세미나실" },
+              { label: "일시", value: "12/10(목) 19:00", raw: "내일 오후 7시" },
+              { label: "정원", value: "30석 · 선착순" },
+              { label: "신청 방법", value: "구글폼" },
+            ],
+          },
+        },
+      ],
+    });
+    const [item] = postProcess(response, rawB, NOTICE);
+    expect(item.due).toEqual({ date: "2026-12-09", time: "23:00", raw: "오늘 밤 11시" });
+    expect(item.memo.links).toEqual([{ url: "https://forms.gle/sowhat-demo", label: "특강 신청 구글폼" }]);
+    expect(item.memo.facts).toEqual([
+      { label: "장소", value: "3층 세미나실" },
+      { label: "일시", value: "12/10(목) 19:00" },
+      { label: "정원", value: "30석 · 선착순" },
+      { label: "신청 방법", value: "구글폼" },
+    ]);
   });
 });
