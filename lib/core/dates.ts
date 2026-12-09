@@ -7,6 +7,10 @@ const WEEKDAYS = "월화수목금토일"; // getISODay: 월=1 … 일=7
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTH_DAY = /(\d{1,2})\s*월\s*(\d{1,2})\s*일|(?<![\d/])(\d{1,2})\/(\d{1,2})(?![\d/])/;
 const WRITTEN_YEAR = /\d{4}\s*[년.\-/]|\d{2}\s*년/;
+// 일·월·연도를 숫자로 적은 흔적 ("15일", "12.15", "12월 중")
+const OTHER_DATE_CLUE = /\d+\s*(?:일|월|년)|\d+\s*[.\-]\s*\d+/;
+// 앞에 "주"·"달"이 붙지 않은 요일 ("다음 주 금요일", "매주 금요일"은 제외)
+const BARE_WEEKDAY = /(?<![주달]\s*(?:중\s*)?)([월화수목금토일])요일/g;
 
 function toSeoulDate(date: string): TZDate {
   const [year, month, day] = date.split("-").map(Number);
@@ -38,8 +42,29 @@ export function dueKey(due: { date: string; time?: string }): string {
   return `${due.date} ${due.time ?? "23:59"}`;
 }
 
-/** 오늘·내일·모레·N일 후·이번/다음 주 X요일. 그 밖의 표현은 null */
+/** 요일만 있으면 공지 날짜 이후(당일 포함) 가장 가까운 그 요일 (D16) */
+function resolveWeekdayOnly(expr: string, noticeDate: string): string | null {
+  if (MONTH_DAY.test(expr) || OTHER_DATE_CLUE.test(expr) || resolvePhrase(expr, noticeDate)) {
+    return null;
+  }
+  const last = [...expr.matchAll(BARE_WEEKDAY)].at(-1);
+  if (!last) return null;
+  const notice = toSeoulDate(noticeDate);
+  const offset = (WEEKDAYS.indexOf(last[1]) + 1 - getISODay(notice) + 7) % 7;
+  return toIso(addDays(notice, offset));
+}
+
+/** 코드가 직접 계산하는 표현. 그 밖은 null */
 export function resolveRelative(expr: string, noticeDate: string): string | null {
+  return resolvePhrase(expr, noticeDate) ?? resolveWeekdayOnly(expr, noticeDate);
+}
+
+export function isWeekdayOnly(expr: string, noticeDate: string): boolean {
+  return resolveWeekdayOnly(expr, noticeDate) !== null;
+}
+
+/** 오늘·내일·모레·N일 후·이번/다음 주 X요일 */
+function resolvePhrase(expr: string, noticeDate: string): string | null {
   if (MONTH_DAY.test(expr)) return null; // 날짜가 직접 적혀 있으면 그 값이 우선
 
   const notice = toSeoulDate(noticeDate);
@@ -80,6 +105,7 @@ function weekdayMatches(raw: string, date: string): boolean {
 export interface DueCheck {
   date: string | null; // 검증에 실패해도 알 수 있는 값은 남긴다
   valid: boolean;
+  ambiguous?: true; // 요일만 보고 짐작한 날짜
 }
 
 export function validateDue(
@@ -107,7 +133,7 @@ export function validateDue(
 
   const diff = daysBetween(noticeDate, date);
   const valid = isRealDate(date) && weekdayMatches(dueRaw, date) && diff >= -7 && diff <= 365;
-  return { date, valid };
+  return { date, valid, ...(isWeekdayOnly(dueRaw, noticeDate) && { ambiguous: true as const }) };
 }
 
 const TIME =

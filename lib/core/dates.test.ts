@@ -37,12 +37,44 @@ describe("resolveRelative", () => {
     expect(resolveRelative("다음 주 월요일", "2026-12-13")).toBe("2026-12-14");
   });
 
-  it.each(["12월 15일", "금요일", "다다음 주 화요일", "추후 공지", "12월 15일(화) 오늘", "12월 3일 후 발표"])(
+  it.each(["12월 15일", "다다음 주 화요일", "추후 공지", "12월 15일(화) 오늘", "12월 3일 후 발표"])(
     "코드가 계산하지 않는 표현은 null: %s",
     (expr) => {
       expect(resolveRelative(expr, NOTICE)).toBeNull();
     },
   );
+});
+
+describe("요일만 있는 날짜 (D16)", () => {
+  it.each([
+    ["금요일", "2026-12-11"],
+    ["수요일", "2026-12-09"], // 공지 당일
+    ["월요일", "2026-12-14"],
+    ["금요일까지 제출해 주세요", "2026-12-11"],
+    ["수요일 오후 3시", "2026-12-09"],
+    ["월요일부터 금요일까지", "2026-12-11"],
+  ])("%s → %s (짐작 표시)", (expr, date) => {
+    expect(resolveRelative(expr, NOTICE)).toBe(date);
+    expect(validateDue(expr, "2026-01-01", NOTICE)).toEqual({ date, valid: true, ambiguous: true });
+  });
+
+  it.each([
+    "다다음 주 화요일",
+    "지난주 금요일",
+    "매주 금요일",
+    "다음 주 중 금요일",
+    "다음 달 금요일",
+    "15일 수요일",
+    "12.15 화요일",
+    "12월 중 금요일",
+  ])("다른 날짜 단서가 있으면 요일만으로 짐작하지 않는다: %s", (expr) => {
+    expect(resolveRelative(expr, NOTICE)).toBeNull();
+  });
+
+  it("이번·다음 주나 직접 적은 날짜는 짐작이 아니다", () => {
+    expect(validateDue("다음 주 화요일", undefined, NOTICE)).toEqual({ date: "2026-12-15", valid: true });
+    expect(validateDue("12월 11일 금요일", undefined, NOTICE)).toEqual({ date: "2026-12-11", valid: true });
+  });
 });
 
 describe("validateDue (FR-09)", () => {

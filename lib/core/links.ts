@@ -1,5 +1,5 @@
 // FR-35 할 일 메모의 링크·핵심 정보 검증
-import { parseTime, validateDue, weekdayOf } from "./dates";
+import { isWeekdayOnly, parseTime, validateDue, weekdayOf } from "./dates";
 import { findEvidence } from "./evidence";
 import type { Memo } from "./types";
 
@@ -69,11 +69,16 @@ function matchDateValue(value: string): RegExpMatchArray | null {
   return match && (match[2] || match[5]) ? match : null;
 }
 
-/** 원문 표현이 원문에 있는지. 더 긴 숫자의 뒷부분("12월" 속 "2월")은 아니다 */
-function isQuoted(raw: string, rawText: string): boolean {
+/**
+ * 원문 표현이 원문에 있는지. 잘라 와서 뜻이 달라지면 아니다:
+ * 더 긴 숫자의 뒷부분("12월" 속 "2월"), "다음 주 금요일" 속 "금요일"
+ */
+function isQuoted(raw: string, rawText: string, noticeDate: string): boolean {
   const found = findEvidence(rawText, raw);
   if (!found) return false;
-  return !(/^\d/.test(found.quote) && /\d/.test(rawText[found.start - 1] ?? ""));
+  const before = rawText.slice(0, found.start);
+  if (/^\d/.test(found.quote) && /\d$/.test(before)) return false;
+  return !(isWeekdayOnly(raw, noticeDate) && /[주달]\s*(?:중\s*)?$/.test(before));
 }
 
 /** 원문 표현으로 다시 계산한 날짜·시각이 값과 같아야 한다(D8) */
@@ -102,7 +107,7 @@ export function verifyFacts(
     if ([...value].length > MAX_VALUE) return false;
     const dateValue = matchDateValue(value);
     if (dateValue) {
-      return Boolean(raw) && isQuoted(raw!, rawText) && isSameDateTime(dateValue, raw!, noticeDate);
+      return Boolean(raw) && isQuoted(raw!, rawText, noticeDate) && isSameDateTime(dateValue, raw!, noticeDate);
     }
     // "내일" 같은 말은 며칠 뒤에 보면 틀린다
     return !RELATIVE.test(value) && isGrounded(value, rawText);

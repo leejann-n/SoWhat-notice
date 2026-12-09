@@ -76,6 +76,30 @@ describe("verifyFacts (FR-35)", () => {
   });
 });
 
+describe("verifyFacts: 요일만 있는 일시 (D16)", () => {
+  const check = (value: string, raw: string, text: string) =>
+    verifyFacts([{ label: "일시", value, raw }], text, NOTICE);
+
+  it.each([
+    ["12/11(금)", "금요일"],
+    ["12/9(수) 15:00", "수요일 오후 3시"],
+    ["12/14(월)", "월요일"],
+  ])("공지 날짜 이후 가장 가까운 요일이면 통과: %s ← %s", (value, raw) => {
+    expect(check(value, raw, `${raw}까지 내 주세요`)).toEqual([{ label: "일시", value }]);
+  });
+
+  it("다른 주의 요일이면 제외", () => {
+    expect(check("12/18(금)", "금요일", "금요일까지")).toEqual([]);
+  });
+
+  it.each(["다음 주 금요일까지", "매주 금요일", "다음 주 중 금요일"])(
+    "원문에서 '주'가 붙은 요일을 잘라 온 raw는 제외: %s",
+    (text) => {
+      expect(check("12/11(금)", "금요일", text)).toEqual([]);
+    },
+  );
+});
+
 describe("verifyFacts: 날짜·시각 값 (D8)", () => {
   const text = "내일 오후 7시 특강. 신청은 오늘 밤 11시까지. 후기는 다음 주 금요일까지. 발표 12월 21일(월) 15:00, 3시 모임, 19:00 입장";
   const check = (value: string, raw?: string) => verifyFacts([{ label: "일시", value, raw }], text, NOTICE);

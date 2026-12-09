@@ -152,6 +152,21 @@ describe("postProcess: 보정과 확인 필요", () => {
     expect(item.needsReview).toBe(false);
   });
 
+  it("요일만 있으면 날짜를 짐작하고 date_ambiguous", () => {
+    const item = one({ type: "deadline", due_raw: "금요일까지", due_date: "2026-12-18" });
+    expect(item.due).toEqual({ date: "2026-12-11", raw: "금요일까지" });
+    expect(item).toMatchObject({ needsReview: true, reviewReasons: ["date_ambiguous"] });
+  });
+
+  it("짐작한 날짜라도 시각이 틀린 형식이면 date_invalid만", () => {
+    const item = one({ type: "deadline", due_raw: "금요일", due_time: "25:00" });
+    expect(item.reviewReasons).toEqual(["date_invalid"]);
+  });
+
+  it("risk의 요일은 버리고 표시하지 않는다", () => {
+    expect(one({ type: "risk", due_raw: "금요일" })).toMatchObject({ needsReview: false, reviewReasons: [] });
+  });
+
   it("AI 시각이 틀린 형식이면 시각을 비우고 확인 필요", () => {
     const item = one({ type: "deadline", due_raw: "내일", due_time: "25:00" });
     expect(item.due).toEqual({ date: "2026-12-10", raw: "내일" });

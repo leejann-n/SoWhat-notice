@@ -13,21 +13,28 @@ const MAX_TEXT = 60;
 const MAX_DETAIL = 100;
 const TYPE_ORDER: Record<ItemType, number> = { deadline: 0, todo: 1, risk: 2, dont: 3 };
 
-function resolveDue(ai: AiItem, noticeDate: string): { due?: Due; invalid: boolean } {
+interface ResolvedDue {
+  due?: Due;
+  invalid: boolean;
+  ambiguous?: boolean;
+}
+
+function resolveDue(ai: AiItem, noticeDate: string): ResolvedDue {
   const raw = ai.due_raw ?? "";
   if (!raw && !ai.due_date && !ai.due_time) return { invalid: false };
 
-  const { date, valid } = validateDue(raw, ai.due_date ?? undefined, noticeDate);
+  const { date, valid, ambiguous } = validateDue(raw, ai.due_date ?? undefined, noticeDate);
   if (!date) return { invalid: true };
 
   const aiTime = ai.due_time ?? undefined;
   const time = parseTime(raw) ?? (aiTime && isTime(aiTime) ? aiTime : undefined);
   const badTime = !time && Boolean(aiTime);
-  return { due: { date, ...(time && { time }), raw }, invalid: !valid || badTime };
+  const invalid = !valid || badTime;
+  return { due: { date, ...(time && { time }), raw }, invalid, ambiguous: ambiguous && !invalid };
 }
 
 function toItem(ai: AiItem, rawText: string, noticeDate: string, id: string): Item {
-  const { due, invalid } = resolveDue(ai, noticeDate);
+  const { due, invalid, ambiguous } = resolveDue(ai, noticeDate);
   const classified = classify(ai.type, due);
   const evidence = findEvidence(rawText, ai.quote);
   const text = truncate(ai.text, MAX_TEXT);
@@ -37,6 +44,7 @@ function toItem(ai: AiItem, rawText: string, noticeDate: string, id: string): It
     lowConfidence: ai.confidence === "low",
     noEvidence: evidence === null,
     invalidDate: invalid && !dropsDate,
+    ambiguousDate: Boolean(ambiguous) && !dropsDate,
     truncated: text.truncated || Boolean(detail?.truncated),
     typeCorrected: classified.corrected,
   });

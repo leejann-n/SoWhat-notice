@@ -6,6 +6,7 @@ export type ReviewReason =
   | "low_confidence"
   | "evidence_not_found"
   | "date_invalid"
+  | "date_ambiguous"
   | "truncated"
   | "type_corrected";
 
