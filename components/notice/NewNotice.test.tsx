@@ -32,12 +32,22 @@ const streamOf = (events: AnalyzeEvent[]) =>
 
 const long = "가".repeat(30);
 
+function setReducedMotion(reduced: boolean) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: reduced && query.includes("prefers-reduced-motion"),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   push.mockReset();
   resize.mockReset();
   resize.mockImplementation(async (file: File) => new File([file], file.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" }));
   sessionStorage.clear();
+  setReducedMotion(true); // 단계 최소 표시 시간은 따로 시험한다
   let n = 0;
   URL.createObjectURL = vi.fn(() => `blob:fake-${++n}`);
   URL.revokeObjectURL = vi.fn();
@@ -261,6 +271,35 @@ describe("분석 중 (FR-13)", () => {
     expect(steps()).toEqual(["done", "active", "todo"]);
     await act(async () => stream.send({ stage: "verify" }));
     expect(steps()).toEqual(["done", "done", "active"]);
+  });
+
+  it("완료가 먼저 와도 남은 단계를 0.4초씩 보여 준 뒤 이동한다", async () => {
+    setReducedMotion(false);
+    vi.useFakeTimers();
+    fetchMock.mockResolvedValue(streamOf([{ stage: "read" }, { stage: "extract" }, { stage: "verify" }, { stage: "done", result }]));
+    render(<NewNotice />);
+    // user-event는 가짜 타이머에서 멈추므로 fireEvent를 쓴다
+    fireEvent.change(textbox(), { target: { value: long } });
+    fireEvent.click(submit());
+    const steps = () => screen.getAllByRole("listitem").map((li) => li.dataset.state);
+
+    await act(async () => void (await vi.advanceTimersByTimeAsync(300)));
+    expect(steps()).toEqual(["done", "active", "todo"]);
+    expect(push).not.toHaveBeenCalled();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(150))); // 450ms
+    expect(steps()).toEqual(["done", "done", "active"]);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(300))); // 750ms
+    expect(push).not.toHaveBeenCalled();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(100))); // 850ms
+    expect(push).toHaveBeenCalledOnce();
+  });
+
+  it("동작 줄이기가 켜져 있으면 기다리지 않고 바로 이동한다", async () => {
+    fetchMock.mockResolvedValue(streamOf([{ stage: "read" }, { stage: "extract" }, { stage: "verify" }, { stage: "done", result }]));
+    render(<NewNotice />);
+    await userEvent.type(textbox(), long);
+    await userEvent.click(submit());
+    await waitFor(() => expect(push).toHaveBeenCalledOnce(), { timeout: 300 });
   });
 
   it("끝나면 결과를 임시로 들고 /notice/[임시 id]로 이동한다", async () => {

@@ -282,3 +282,28 @@ describe("postProcess: 예시 B (FR-35 확인)", () => {
     ]);
   });
 });
+
+// 예시 B "다음 주 금요일"은 코드가 직접 계산하는 표현이라 AI가 날짜·시각을 어떻게 적어도 확인 필요가 붙지 않는다
+describe("코드가 계산하는 상대 날짜는 확인 필요가 되지 않는다 (예시 B 후기)", () => {
+  const raw = normalizeText("특강 후기는 다음 주 금요일까지 게시판에 올려 주세요.");
+  const quote = "특강 후기는 다음 주 금요일까지 게시판에 올려 주세요.";
+  const variants: [string, Record<string, unknown>][] = [
+    ["날짜·시각 없음", {}],
+    ["정확한 날짜", { due_date: "2026-12-18" }],
+    ["틀린 날짜", { due_date: "2026-12-11" }],
+    ["23:59를 붙임", { due_date: "2026-12-18", due_time: "23:59" }],
+    ["00:00을 붙임", { due_date: "2026-12-18", due_time: "00:00" }],
+    ["까지 포함한 표현", { due_raw: "다음 주 금요일까지", due_date: "2026-12-18" }],
+  ];
+  it.each(variants)("%s", (_name, extra) => {
+    const ai = aiResultSchema.parse({
+      is_notice: true,
+      title: "특강",
+      items: [{ type: "deadline", text: "특강 후기 올리기", due_raw: "다음 주 금요일", quote, confidence: "high", memo: { links: [], facts: [] }, ...extra }],
+    });
+    const [item] = postProcess(ai, raw, NOTICE);
+    expect(item.reviewReasons).toEqual([]);
+    expect(item.due).toMatchObject({ date: "2026-12-18" });
+    expect(item.due?.time).toBeUndefined();
+  });
+});

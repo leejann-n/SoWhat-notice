@@ -8,6 +8,7 @@ import { IMAGE_MAX_COUNT, TEXT_MAX, TEXT_MIN } from "@/lib/ai/protocol";
 import { AnalyzeCancelled, analyze, type AnalyzeInput, type Stage } from "@/lib/client/analyze";
 import { addImages } from "@/lib/client/imageRules";
 import { savePending } from "@/lib/client/pending";
+import { createStagePacer, type StagePacer } from "@/lib/client/stagePacer";
 import { resizeImage } from "@/lib/client/resizeImage";
 import { todayInSeoul } from "@/lib/core/dates";
 import { EXAMPLE_B } from "@/lib/examples";
@@ -40,6 +41,7 @@ export function NewNotice() {
 
   const textarea = useRef<HTMLTextAreaElement>(null);
   const running = useRef<AbortController | null>(null);
+  const pacer = useRef<StagePacer | null>(null);
 
   const trimmed = text.trim().length;
   const canSubmit =
@@ -51,7 +53,13 @@ export function NewNotice() {
   }, [phase, mode]);
 
   // 분석 중에 화면을 떠나면 요청을 멈춘다
-  useEffect(() => () => running.current?.abort(), []);
+  useEffect(
+    () => () => {
+      running.current?.abort();
+      pacer.current?.stop();
+    },
+    [],
+  );
 
   function addFiles(files: File[]) {
     const { accepted, messages } = addImages(images.length, files);
@@ -79,7 +87,15 @@ export function NewNotice() {
     if (!canSubmit) return;
     const controller = new AbortController();
     running.current?.abort();
+    pacer.current?.stop();
     running.current = controller;
+    // 단계는 최소 0.4초씩 보여 준다. 동작 줄이기면 바로 (FR-13)
+    const paced = createStagePacer({
+      textInput: mode === "text",
+      reduced: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+      onChange: setStage,
+    });
+    pacer.current = paced;
     setError(null);
     setStage("read");
     setPhase("analyzing");
@@ -99,10 +115,13 @@ export function NewNotice() {
         input = { images: resized, noticeDate };
       }
 
-      const result = await analyze(input, { signal: controller.signal, onStage: setStage });
+      const result = await analyze(input, { signal: controller.signal, onStage: paced.push });
+      await paced.finish();
+      if (controller.signal.aborted) return;
       const id = savePending({ result, noticeDate, source: mode === "text" ? "text" : "image" });
       router.push(`/notice/${id}`); // 저장은 결과 화면에서 한다
     } catch (failure) {
+      paced.stop();
       if (failure instanceof AnalyzeCancelled || controller.signal.aborted) return;
       setError(failure instanceof Error ? failure.message : "문제가 생겼어요. 잠시 후 다시 시도해 주세요");
       setPhase("input");
@@ -111,6 +130,7 @@ export function NewNotice() {
 
   function cancel() {
     running.current?.abort();
+    pacer.current?.stop();
     setPhase("input");
   }
 
