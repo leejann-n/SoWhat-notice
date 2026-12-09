@@ -70,7 +70,7 @@ const SAVE_ITEMS: Anthropic.Tool = {
 const DEFAULT_FALLBACK_MODEL = "claude-haiku-5-5";
 const SAVE_REQUEST = "save_items 도구로 결과를 저장해 줘";
 
-async function send(
+export async function send(
   params: Omit<Anthropic.MessageCreateParamsNonStreaming, "model">,
   signal?: AbortSignal,
   model = process.env.ANTHROPIC_MODEL,
