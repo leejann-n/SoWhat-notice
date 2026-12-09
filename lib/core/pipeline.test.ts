@@ -1,0 +1,189 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { aiResultSchema } from "../ai/schema";
+import { normalizeText } from "./normalize";
+import { postProcess } from "./pipeline";
+import type { Item } from "./types";
+
+const NOTICE = "2026-12-09";
+
+// PRD 17.1 예시 A
+const rawA = normalizeText(`[공지] 프로젝트 문서 제출 안내
+12월 9일(수) 오후 12:30까지 질문게시판에 요구사항/기능명세 (PRD) 문서를 제출해 주세요. 제목은 "[이름] 프로젝트 문서 제출" 형식으로 작성합니다. 개발자에게 의뢰한다고 가정했을 때 질문이 없을 정도로 설명해 주세요. 디자인, 테마 등은 링크를 첨부하거나 직접 그려서 설명하고 PPT, PDF 등으로 제출합니다. 이 시각까지 제출되지 않으면, 이후 과정에 함께 참여하기 어려울 수 있습니다. 제출 이후 개발을 시작하지 않습니다.`);
+
+// PRD 12장 예시 응답 + 생략된 할 일 2개
+const responseA = aiResultSchema.parse({
+  is_notice: true,
+  title: "프로젝트 문서 제출 안내",
+  items: [
+    {
+      type: "deadline",
+      text: "PRD 문서 제출",
+      detail: "질문게시판",
+      due_raw: "12월 9일(수) 오후 12:30",
+      due_date: "2026-12-09",
+      due_time: "12:30",
+      quote: "12월 9일(수) 오후 12:30까지 질문게시판에",
+      confidence: "high",
+      memo: {
+        links: [],
+        facts: [
+          { label: "제출처", value: "질문게시판" },
+          { label: "기타", value: "PPT 또는 PDF" },
+        ],
+      },
+    },
+    {
+      type: "todo",
+      text: "제목 형식 「[이름] 프로젝트 문서 제출」 지키기",
+      quote: '"[이름] 프로젝트 문서 제출" 형식으로',
+      confidence: "high",
+    },
+    {
+      type: "risk",
+      text: "미제출 시 이후 과정 참여가 어려울 수 있음",
+      quote: "이 시각까지 제출되지 않으면, 이후 과정에 함께 참여하기 어려울 수 있습니다.",
+      confidence: "high",
+    },
+    { type: "dont", text: "제출 후 개발 시작하지 않기", quote: "제출 이후 개발을 시작하지 않습니다.", confidence: "high" },
+    {
+      type: "todo",
+      text: "PPT 또는 PDF로 제출하기",
+      quote: "PPT, PDF 등으로 제출합니다.",
+      confidence: "high",
+    },
+    {
+      type: "todo",
+      text: "디자인·테마는 링크나 그림으로 설명하기",
+      quote: "디자인, 테마 등은 링크를 첨부하거나 직접 그려서 설명",
+      confidence: "high",
+    },
+  ],
+});
+
+const one = (over: object, raw = "내일 오후 3시까지 보고서를 내세요.") =>
+  postProcess(
+    aiResultSchema.parse({
+      is_notice: true,
+      title: "t",
+      items: [{ type: "todo", text: "보고서 내기", quote: raw, confidence: "high", ...over }],
+    }),
+    raw,
+    NOTICE,
+  )[0];
+
+describe("postProcess: 예시 A", () => {
+  let items: Item[] = [];
+  beforeEach(() => {
+    items = postProcess(responseA, rawA, NOTICE);
+  });
+
+  it("마감 1 · 할 일 3 · 놓치면 1 · 금지 1", () => {
+    expect(items.map((i) => i.type)).toEqual(["deadline", "todo", "todo", "todo", "risk", "dont"]);
+  });
+
+  it("모두 근거 위치가 있고 원문과 일치한다", () => {
+    for (const item of items) {
+      expect(item.evidence).not.toBeNull();
+      expect(rawA.slice(item.evidence!.start, item.evidence!.end)).toBe(item.evidence!.quote);
+    }
+  });
+
+  it("확인 필요 없이 저장 가능한 Item 모양", () => {
+    expect(items.every((i) => !i.needsReview && !i.done && i.origin === "ai")).toBe(true);
+    expect(new Set(items.map((i) => i.id)).size).toBe(6);
+    expect(items[0].due).toEqual({ date: "2026-12-09", time: "12:30", raw: "12월 9일(수) 오후 12:30" });
+    expect(items[0].memo.facts).toHaveLength(2);
+  });
+
+  it("같은 유형 안에서는 원문 등장 순서", () => {
+    expect(items.slice(1, 4).map((i) => i.text)).toEqual([
+      "제목 형식 「[이름] 프로젝트 문서 제출」 지키기",
+      "디자인·테마는 링크나 그림으로 설명하기",
+      "PPT 또는 PDF로 제출하기",
+    ]);
+  });
+
+  it("같은 입력이면 같은 결과, id는 바꿔 끼울 수 있다", () => {
+    expect(postProcess(responseA, rawA, NOTICE)).toEqual(items);
+    let n = 0;
+    expect(postProcess(responseA, rawA, NOTICE, () => `x${++n}`)[0].id).toBe("x1");
+  });
+});
+
+describe("postProcess: 보정과 확인 필요", () => {
+  it("공지가 아니면 빈 목록", () => {
+    expect(postProcess({ ...responseA, is_notice: false }, rawA, NOTICE)).toEqual([]);
+  });
+
+  it("항목은 최대 20개", () => {
+    const many = {
+      ...responseA,
+      items: Array.from({ length: 25 }, (_, n) => ({
+        ...responseA.items[1],
+        text: "가나다라마바사아자차카타파하거너더러머버서어저처커"[n].repeat(10),
+        quote: `없는 문장 ${n}`,
+      })),
+    };
+    expect(postProcess(many, rawA, NOTICE)).toHaveLength(20);
+  });
+
+  it("일시 있는 todo → deadline + 확인 필요, 시각은 코드가 계산", () => {
+    const item = one({ due_raw: "내일 오후 3시", due_date: "2026-12-11", due_time: "03:00" });
+    expect(item).toMatchObject({ type: "deadline", needsReview: true });
+    expect(item.due).toEqual({ date: "2026-12-10", time: "15:00", raw: "내일 오후 3시" });
+  });
+
+  it("일시 없는 deadline → todo + 확인 필요", () => {
+    expect(one({ type: "deadline" })).toMatchObject({ type: "todo", needsReview: true });
+  });
+
+  it("'12월 9일(목)'은 값을 두고 확인 필요", () => {
+    const item = one({ type: "deadline", due_raw: "12월 9일(목)", due_date: "2026-12-09" });
+    expect(item).toMatchObject({ type: "deadline", needsReview: true, due: { date: "2026-12-09" } });
+  });
+
+  it("risk의 일시는 버리고, 버린 날짜로는 표시하지 않는다", () => {
+    const item = one({ type: "risk", due_raw: "12월 9일(목)", due_date: "2026-12-09" });
+    expect(item.due).toBeUndefined();
+    expect(item.needsReview).toBe(false);
+  });
+
+  it("AI 시각이 틀린 형식이면 시각을 비우고 확인 필요", () => {
+    const item = one({ type: "deadline", due_raw: "내일", due_time: "25:00" });
+    expect(item.due).toEqual({ date: "2026-12-10", raw: "내일" });
+    expect(item.needsReview).toBe(true);
+  });
+
+  it("원문 표현에 시각이 없으면 AI 시각을 쓴다", () => {
+    expect(one({ type: "deadline", due_raw: "내일", due_time: "09:00" }).due?.time).toBe("09:00");
+  });
+
+  it.each([
+    ["low 확신", { confidence: "low" }],
+    ["근거 실패", { quote: "원문에 없는 문장" }],
+    ["text 60자 초과", { text: "가".repeat(61) }],
+    ["detail 100자 초과", { detail: "가".repeat(101) }],
+  ])("%s → 확인 필요", (_, over) => {
+    expect(one(over).needsReview).toBe(true);
+  });
+
+  it("긴 글은 자르고, 근거 실패는 null", () => {
+    const item = one({ text: "가".repeat(61), detail: "나".repeat(101), quote: "없는 문장" });
+    expect(item.text).toHaveLength(60);
+    expect(item.detail).toHaveLength(100);
+    expect(item.evidence).toBeNull();
+  });
+
+  it("원문에 없는 주소와 javascript: 주소는 메모에서 빠진다", () => {
+    const item = one({
+      memo: {
+        links: [
+          { url: "https://evil.com", label: "x" },
+          { url: "javascript:alert(1)", label: "y" },
+        ],
+        facts: [],
+      },
+    });
+    expect(item.memo.links).toEqual([]);
+  });
+});
