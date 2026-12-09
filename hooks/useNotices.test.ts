@@ -112,4 +112,16 @@ describe("useNotices", () => {
     expect(ids()).toEqual([]);
     expect(current().recovered).toBe(true);
   });
+
+  it("안내를 확인하면 플래그가 꺼지고 백업은 남는다", async () => {
+    localStorage.setItem(KEY, "{");
+    const { current } = await setup();
+
+    await act(async () => {
+      expect(await current().acknowledgeRecovery()).toBe(true);
+    });
+
+    expect(current().recovered).toBe(false);
+    expect(localStorage.getItem("sowhat:backup")).toBe("{");
+  });
 });

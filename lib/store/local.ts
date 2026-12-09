@@ -129,6 +129,10 @@ export function createLocalRepository(): NoticeRepository {
       recovered = false;
     },
 
+    async acknowledgeRecovery() {
+      recovered = false;
+    },
+
     subscribe(callback) {
       const onStorage = (event: StorageEvent) => {
         // key가 null이면 다른 탭에서 전체를 비운 것

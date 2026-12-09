@@ -76,6 +76,7 @@ export function useNotices(repository: NoticeRepository = getRepository()) {
         await repository.save(target);
         keepRemoved(null);
       }),
+    acknowledgeRecovery: () => run(() => repository.acknowledgeRecovery()),
     toggleDone: (noticeId: string, itemId: string) =>
       run(async () => {
         const notice = await repository.get(noticeId);

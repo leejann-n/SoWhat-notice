@@ -19,6 +19,8 @@ export interface NoticeRepository {
   remove(id: string): Promise<void>;
   updateItem(noticeId: string, itemId: string, patch: ItemPatch): Promise<Notice>;
   clearAll(): Promise<void>;
+  /** 복구 안내를 보여 준 뒤 호출하면 recovered가 false가 된다. 백업은 남긴다 */
+  acknowledgeRecovery(): Promise<void>;
   /** 바깥(다른 탭·기기)에서 바뀌면 callback을 부른다. 반환값은 구독 해제 함수 */
   subscribe(callback: () => void): () => void;
 }

@@ -50,6 +50,6 @@ STEP 3 AI 프롬프트(`lib/ai/prompt.ts`)에 넣을 것
 
 화면을 만들 때(STEP 7·8) 저장소에서 챙길 것
 - 101번째 저장은 자동 삭제 없이 `NoticeLimitError`로 거절한다. `oldest`로 가장 오래된 공지를 안내한다 (PRD 11장)
-- `recovered`가 true면 깨진 데이터를 `sowhat:backup`으로 옮겼다는 안내를 보여 준다
+- `recovered`가 true면 깨진 데이터를 `sowhat:backup`으로 옮겼다는 안내를 한 번 보여 주고 `acknowledgeRecovery()`를 부른다
 - 되돌리기 5초 토스트는 화면에서 만든다. `useNotices`는 마지막 삭제 1건만 보관한다
 - `clearAll()` 뒤에는 화면을 새로 불러온다 (같은 탭에는 storage 이벤트가 오지 않는다)

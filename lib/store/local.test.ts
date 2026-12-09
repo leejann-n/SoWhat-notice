@@ -129,6 +129,29 @@ describe("깨진 데이터 (FR-24)", () => {
   });
 });
 
+describe("복구 안내 확인 (acknowledgeRecovery)", () => {
+  it("호출하면 recovered가 false가 되고 백업은 남는다", async () => {
+    localStorage.setItem(KEY, "{");
+    const repo = createLocalRepository();
+    expect((await repo.list()).recovered).toBe(true);
+
+    await repo.acknowledgeRecovery();
+
+    expect((await repo.list()).recovered).toBe(false);
+    expect(localStorage.getItem(BACKUP)).toBe("{");
+  });
+
+  it("확인한 뒤에 데이터가 또 깨지면 다시 알린다", async () => {
+    localStorage.setItem(KEY, "{");
+    const repo = createLocalRepository();
+    await repo.list();
+    await repo.acknowledgeRecovery();
+
+    localStorage.setItem(KEY, "[");
+    expect((await repo.list()).recovered).toBe(true);
+  });
+});
+
 describe("용량 제한", () => {
   async function fill() {
     const notices = Array.from({ length: 100 }, (_, i) =>
