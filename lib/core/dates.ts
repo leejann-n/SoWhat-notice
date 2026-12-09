@@ -90,6 +90,12 @@ function resolvePhrase(expr: string, noticeDate: string): string | null {
   return toIso(addDays(notice, last.offset));
 }
 
+/** 'YYYY-MM-DD' → '12/9(수)' */
+export function formatMonthDay(date: string): string {
+  const [, month, day] = date.split("-").map(Number);
+  return `${month}/${day}(${weekdayOf(date)})`;
+}
+
 export function weekdayOf(date: string): string {
   return WEEKDAYS[getISODay(toSeoulDate(date)) - 1];
 }

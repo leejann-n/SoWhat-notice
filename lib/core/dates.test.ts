@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasTimeExpression, parseTime, resolveRelative, todayInSeoul, validateDue } from "./dates";
+import { formatMonthDay, hasTimeExpression, parseTime, resolveRelative, todayInSeoul, validateDue } from "./dates";
 
 const NOTICE = "2026-12-09"; // 수요일
 
@@ -163,4 +163,11 @@ describe("hasTimeExpression", () => {
     "'%s'에는 시각 표현이 없다",
     (raw) => expect(hasTimeExpression(raw)).toBe(false),
   );
+});
+
+describe("formatMonthDay", () => {
+  it("'M/D(요일)'로 쓴다 (앞의 0은 뺀다)", () => {
+    expect(formatMonthDay("2026-12-09")).toBe("12/9(수)");
+    expect(formatMonthDay("2027-01-05")).toBe("1/5(화)");
+  });
 });

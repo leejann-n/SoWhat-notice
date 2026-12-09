@@ -4,10 +4,10 @@
 
 | FR | 이름 | 우선순위 | 상태 | 메모 |
 |---|---|---|---|---|
-| FR-01 | 텍스트 입력 | Must | 진행 | 서버 검증 완료, 화면 전 |
-| FR-02 | 이미지 입력 | Must | 진행 | 서버 검증·`lib/client/resizeImage` 완료, 화면 전 |
+| FR-01 | 텍스트 입력 | Must | 완료 | `/new` 화면·통합·E2E (결과 화면 연결은 STEP 7) |
+| FR-02 | 이미지 입력 | Must | 완료 | 끌어다 놓기·선택·붙여넣기, 1~3장 미리보기 |
 | FR-03 | PDF · Word 파일 입력 | Should | 대기 | |
-| FR-04 | 공지 날짜 지정 | Must | 진행 | API가 noticeDate를 받아 검사, 화면 전 |
+| FR-04 | 공지 날짜 지정 | Must | 완료 | 날짜 칩, 비우면 오늘 |
 | FR-05 | 입력 검증과 호출 제한 | Must | 진행 | /api/analyze 서버 검증·IP 제한(메모리)과 테스트 |
 | FR-06 | 이미지 · 스캔 문서 글자 읽기 | Must | 진행 | transcribe 구현, 모의 테스트만. 실제 이미지 확인은 STEP 4 |
 | FR-07 | 구조화 추출 | Must | 진행 | API·프롬프트 구현. 예시 A 실제 호출 1회 7개 = 기대 결과 (D21) |
@@ -16,7 +16,7 @@
 | FR-10 | 근거 검증 | Must | 진행 | lib/core 순수 함수·단위 테스트, 화면 연결 전 |
 | FR-11 | 확인 필요 표시 | Must | 진행 | lib/core 순수 함수·단위 테스트, 화면 연결 전 |
 | FR-12 | 실패 처리와 재시도 | Must | 진행 | 서버 재시도(재요청→대체 모델, D27)·45초 제한 완료, [취소]·[다시 시도] 화면 전 |
-| FR-13 | 진행 상태 표시 | Must | 진행 | NDJSON 단계 이벤트 완료, 화면 전 |
+| FR-13 | 진행 상태 표시 | Must | 완료 | 3단계 표시·스켈레톤·취소·20초 안내 |
 | FR-14 | 원문·카드 2단 화면 | Must | 대기 | |
 | FR-15 | 근거 하이라이트 연동 | Must | 대기 | |
 | FR-16 | 항목 편집·삭제·추가 | Must | 대기 | |
@@ -64,3 +64,10 @@ STEP 4 평가에서 볼 것
 디자인 시스템 (DESIGN.md 1~8장)
 - 완료: `@theme` 색상 토큰·애니메이션, Pretendard(next/font/local), `.marker`·`.ruled`·동작 줄이기, `components/ui` 17개(Button·Chip·SegmentedControl·ItemCard·Stamp·TypeLabel·Marker·NoteCard·ProgressBar·Ring·Tile·Toast·BottomSheet·SidePanel·Mascot·Skeleton·EmptyState), 개발 전용 쇼케이스 `/dev/ui`, 접근성 테스트, 1280·390 스크린샷(`e2e/screenshots/`). 결정은 D31.
 - 아직 없음: 화면(홈·결과 등)에 연결, 파비콘·PWA 아이콘(쭉이), 쭉이 로딩 화면.
+
+던지기와 분석 중 화면 (STEP 6, D33)
+- 완료: `app/new` → `components/notice/{NewNotice,AnalyzingView,StageSteps,ImageInput,NoticeDateChip}`, `lib/client/{analyze,pending,imageRules}`, `lib/examples.ts`, `formatMonthDay`. 오류는 서버 `message` 그대로, 입력 보존.
+- 검증: 통합 테스트(19자 비활성·5,001자째 거부·4번째 이미지 거부·API 실패 시 입력 유지 등), E2E(desktop·mobile, `/api/analyze` 모의).
+- 실제 AI 1회(예시 B): 약 9.5초에 6개 항목, 단계 표시는 처음부터 "할 일 찾기"(텍스트), 끝나기 직전 "근거 확인"으로 바뀜. 분석 중 화면에서 `extract` 이벤트는 텍스트 입력일 때 화면 변화가 없다.
+- 아직 없음: 결과 화면(STEP 7)에서의 저장, 이미지 실제 AI 확인.
+
