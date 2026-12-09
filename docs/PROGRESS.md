@@ -60,3 +60,7 @@ STEP 4 평가에서 볼 것
 - `recovered`가 true면 깨진 데이터를 `sowhat:backup`으로 옮겼다는 안내를 한 번 보여 주고 `acknowledgeRecovery()`를 부른다
 - 되돌리기 5초 토스트는 화면에서 만든다. `useNotices`는 마지막 삭제 1건만 보관한다
 - `clearAll()` 뒤에는 화면을 새로 불러온다 (같은 탭에는 storage 이벤트가 오지 않는다)
+
+디자인 시스템 (DESIGN.md 1~8장)
+- 완료: `@theme` 색상 토큰·애니메이션, Pretendard(next/font/local), `.marker`·`.ruled`·동작 줄이기, `components/ui` 17개(Button·Chip·SegmentedControl·ItemCard·Stamp·TypeLabel·Marker·NoteCard·ProgressBar·Ring·Tile·Toast·BottomSheet·SidePanel·Mascot·Skeleton·EmptyState), 개발 전용 쇼케이스 `/dev/ui`, 접근성 테스트, 1280·390 스크린샷(`e2e/screenshots/`). 결정은 D31.
+- 아직 없음: 화면(홈·결과 등)에 연결, 파비콘·PWA 아이콘(쭉이), 쭉이 로딩 화면.

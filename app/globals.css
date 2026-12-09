@@ -25,9 +25,105 @@
   --color-dont: #7357d9;
   --color-dont-s: #efeaff;
   --color-dont-hl: #e2d9ff;
+
+  /* 애니메이션 (DESIGN.md 4·5장). 동작 줄이기에서는 아래에서 모두 끈다 */
+  --animate-stamp: stamp 150ms ease-out both;
+  --animate-mascot: mascot-move 1.2s ease-in-out infinite;
+  --animate-toast: toast-in 200ms ease-out both;
+  --animate-sheet: sheet-up 220ms ease-out both;
+  --animate-panel: panel-in 220ms ease-out both;
+  --animate-fade: fade-in 160ms ease-out both;
+
+  @keyframes stamp {
+    from { transform: scale(1.4); opacity: 0.4; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes mascot-move {
+    0%, 100% { transform: translateX(-9%); }
+    50% { transform: translateX(9%); }
+  }
+  @keyframes toast-in {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes panel-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* Pretendard는 app/layout.tsx에서 next/font/local로 불러온다 (--font-pretendard) */
+@theme inline {
+  --font-sans: var(--font-pretendard), "Pretendard Variable", Pretendard, system-ui, -apple-system,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+/* 숫자(D-day·시각): 13/700 + tabular-nums */
+@utility num {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* 1. 형광펜 하이라이트: --mc에 색을 준다. 등장 시 왼쪽→오른쪽으로 칠해진다 */
+.marker {
+  --mc: var(--color-lime);
+  background: linear-gradient(100deg, transparent 0 2%, var(--mc) 3% 96%, transparent 97%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  padding: 0 0.35em;
+  border-radius: 0.25em 0.6em 0.3em 0.7em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: inherit;
+  animation: marker-paint 0.4s ease-out both;
+}
+.marker-static {
+  animation: none;
+}
+@keyframes marker-paint {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+/* 4. 줄노트: 원문 패널과 입력란 */
+.ruled {
+  background-image: repeating-linear-gradient(transparent 0 calc(1.9em - 1px), #ebebe6 calc(1.9em - 1px) 1.9em);
+  line-height: 1.9em;
+  border-left: 2px solid #f5b5ae;
+}
+
+/* 쭉이: 움직이는 동안 뒤에 그은 줄이 그려진다 */
+.animate-mascot .mascot-trail {
+  stroke-dasharray: 34;
+  animation: trail-draw 1.2s ease-in-out infinite;
+}
+@keyframes trail-draw {
+  0%, 100% { stroke-dashoffset: 34; }
+  50% { stroke-dashoffset: 0; }
+}
+
+/* 8. 동작 줄이기: 모든 애니메이션을 끈다. 끝난 모습이 기본 모양이라 화면은 그대로 보인다 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
