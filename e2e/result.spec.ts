@@ -25,8 +25,8 @@ async function throwNotice(page: Page, result: AnalyzeResult) {
 
 const mark = (page: Page, text: string) => page.locator("mark", { hasText: text });
 const card = (page: Page, id: string) => page.locator(`li[data-item-id="${id}"]`);
-/** 카드 본문을 누른다(문장 위). 글자 span을 바로 누르면 숨은 글자(sr-only) 때문에 클릭 지점이 어긋난다 */
-const clickCard = (page: Page, id: string) => card(page, id).locator("article").click({ position: { x: 70, y: 24 } });
+/** 카드의 글자를 눌러 연다(사용자가 하는 방식) */
+const clickCard = (page: Page, id: string, text: string) => card(page, id).getByText(text).click();
 const memoOf = (page: Page, info: TestInfo) =>
   isMobile(info)
     ? page.getByRole("dialog", { name: "할 일 메모" })
@@ -75,7 +75,7 @@ test("예시 A: '제목 형식' 카드 → 원문 근거가 화면 안에서 강
   const source = mark(page, "제목은");
 
   // 카드 → 원문
-  await clickCard(page, "a-title");
+  await clickCard(page, "a-title", "제목 형식");
   if (isMobile(info)) {
     // 모바일은 메모 시트가 열리고, [원문에서 보기]로 원문 탭에 간다 (D36)
     const memo = memoOf(page, info);
@@ -123,7 +123,7 @@ test("긴 원문: 카드를 누르면 원문이 스크롤돼 근거가 보이고
   await toCardsTab(page, info);
   const source = mark(page, "계약서에 서명");
 
-  await clickCard(page, "l-sign");
+  await clickCard(page, "l-sign", "계약서 서명 제출");
   if (isMobile(info)) await memoOf(page, info).getByRole("button", { name: "원문에서 보기" }).click();
   await expect(source).toBeInViewport();
   const scrolled = await page.getByTestId("source-scroll").evaluate((el) => el.scrollTop);
@@ -137,10 +137,10 @@ test("긴 원문: 카드를 누르면 원문이 스크롤돼 근거가 보이고
   await expect(card(page, "l-first")).toBeInViewport();
 });
 
-test("예시 B: '특강 신청' 메모에 구글폼 링크 1개와 정보 4개가 보인다", async ({ page }, info) => {
+test("예시 B: '특강 신청' 메모에 구글폼 링크 1개, '특강 참석' 메모에 장소·일시가 보인다", async ({ page }, info) => {
   await throwNotice(page, exampleB());
   await toCardsTab(page, info);
-  await clickCard(page, "b-apply");
+  await clickCard(page, "b-apply", "특강 신청 (구글폼)");
 
   const memo = memoOf(page, info);
   await expect(memo).toBeVisible();
@@ -149,15 +149,23 @@ test("예시 B: '특강 신청' 메모에 구글폼 링크 1개와 정보 4개�
   await expect(links).toHaveAttribute("href", "https://forms.gle/sowhat-demo");
   await expect(links).toHaveAttribute("target", "_blank");
   await expect(links).toHaveAttribute("rel", /noopener/);
-  await expect(memo.locator("dt")).toHaveText(["장소", "특강 일시", "정원", "신청 방법"]);
-  await expect(memo.locator("dd")).toHaveText(["3층 세미나실", "12/10(목) 19:00", "30석 · 선착순", "구글폼"]);
+  await expect(memo.locator("dt")).toHaveText(["일시", "신청 방법", "정원"]);
+  await expect(memo.locator("dd")).toHaveText(["12/9(수) 23:00", "구글폼", "30석 선착순"]);
   await shot(page, `result-b-memo-${info.project.name}`);
+
+  // "특강 참석" 메모: 링크는 없고 장소·일시가 있다
+  await (isMobile(info) ? page.keyboard.press("Escape") : memo.getByRole("button", { name: "메모 닫기" }).click());
+  await clickCard(page, "b-attend", "AI 서비스 기획 특강 참석");
+  await expect(memo.getByRole("link")).toHaveCount(0);
+  await expect(memo.getByRole("heading", { name: "링크" })).toHaveCount(0);
+  await expect(memo.locator("dt")).toHaveText(["장소", "일시"]);
+  await expect(memo.locator("dd")).toHaveText(["3층 세미나실", "12/10(목) 19:00"]);
 
   // 링크·정보가 없는 카드는 그 칸이 없다
   await (isMobile(info)
     ? page.keyboard.press("Escape")
     : memo.getByRole("button", { name: "메모 닫기" }).click());
-  await clickCard(page, "b-bring");
+  await clickCard(page, "b-bring", "노트북과 충전기 챙기기");
   await expect(memo.getByRole("heading", { name: "링크" })).toHaveCount(0);
   await expect(memo.getByRole("heading", { name: "핵심 정보" })).toHaveCount(0);
 });
@@ -172,12 +180,12 @@ test("내 메모는 입력 0.5초 뒤 저장돼 다시 열어도 남는다 (저�
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await toCardsTab(page, info);
-  await clickCard(page, "b-bring");
+  await clickCard(page, "b-bring", "노트북과 충전기 챙기기");
   await memoOf(page, info).getByRole("textbox", { name: "내 메모" }).fill("보조배터리도");
   await page.waitForTimeout(800);
   await page.reload();
   await toCardsTab(page, info);
-  await clickCard(page, "b-bring");
+  await clickCard(page, "b-bring", "노트북과 충전기 챙기기");
   await expect(memoOf(page, info).getByRole("textbox", { name: "내 메모" })).toHaveValue("보조배터리도");
 });
 
@@ -250,4 +258,56 @@ test("확인 필요: 헤더 숫자를 누르면 첫 카드로 가고, 카드 라
 
   await card(page, "a-risk").getByRole("button", { name: "확인 필요" }).click();
   await expect(card(page, "a-risk").getByText(/요일만 있어서/)).toBeVisible();
+});
+
+test("✎·✕: 넓은 화면은 올리거나 포커스할 때만 보이고 카드 높이를 늘리지 않는다, 좁은 화면은 메모 시트의 [수정]·[삭제]", async ({ page }, info) => {
+  await throwNotice(page, exampleB());
+  await toCardsTab(page, info);
+  const bring = card(page, "b-bring");
+  const edit = bring.getByRole("button", { name: /수정$/ });
+  const editBox = edit.locator(".."); // 투명도는 버튼 묶음에 걸려 있다
+
+  if (!isMobile(info)) {
+    // 평소에는 숨고, 올리면 보이고, 키보드로 카드 안에 들어와도 보인다
+    await page.mouse.move(640, 790); // 앞선 클릭으로 마우스가 카드 위에 남아 있지 않게
+    await expect(editBox).toHaveCSS("opacity", "0");
+    await bring.hover();
+    await expect(editBox).toHaveCSS("opacity", "1");
+    await page.mouse.move(5, 400);
+    await expect(editBox).toHaveCSS("opacity", "0");
+    await bring.getByRole("checkbox").focus();
+    await page.keyboard.press("Tab"); // 문장 버튼
+    await page.keyboard.press("Tab"); // ✎
+    await expect(edit).toBeFocused();
+    await expect(editBox).toHaveCSS("opacity", "1");
+    // 버튼이 없을 때(문장 줄 28 + 안쪽 여백 28 + 테두리 2 = 58)와 같은 높이
+    const box = await bring.locator("article").boundingBox();
+    expect(box!.height).toBeLessThanOrEqual(60);
+    await shot(page, `result-card-height-${info.project.name}`);
+    return;
+  }
+
+  // 모바일: 카드에는 ✎·✕가 없다
+  await expect(edit).toHaveCount(0);
+  await expect(bring.getByRole("button", { name: /삭제$/ })).toHaveCount(0);
+  const box = await bring.locator("article").boundingBox();
+  expect(box!.height).toBeLessThanOrEqual(60);
+
+  // 시트 아래 [수정] → 시트가 닫히고 카드 안 편집 폼
+  await clickCard(page, "b-bring", "노트북과 충전기 챙기기");
+  const sheet = memoOf(page, info);
+  await sheet.getByRole("button", { name: "수정" }).click();
+  await expect(sheet).toBeHidden();
+  const text = page.getByRole("textbox", { name: "문장" });
+  await text.fill("보조배터리 챙기기");
+  await page.getByRole("button", { name: "확인", exact: true }).click();
+  await expect(card(page, "b-bring")).toContainText("보조배터리 챙기기");
+
+  // [삭제] → 카드가 사라지고 되돌리기 토스트
+  await clickCard(page, "b-bring", "보조배터리 챙기기");
+  await memoOf(page, info).getByRole("button", { name: "삭제" }).click();
+  await expect(card(page, "b-bring")).toHaveCount(0);
+  await page.getByRole("button", { name: "되돌리기" }).click();
+  await expect(card(page, "b-bring")).toContainText("보조배터리 챙기기");
+  await shot(page, `result-sheet-actions-${info.project.name}`);
 });

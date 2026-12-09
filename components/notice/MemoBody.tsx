@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Calendar, Check, Copy, ExternalLink, Link2, Pencil, Pin, Quote } from "lucide-react";
+import { Calendar, Check, Copy, ExternalLink, Link2, Pencil, Pin, Quote, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button, Stamp, TypeLabel } from "@/components/ui";
 import { focusRing } from "@/components/ui/styles";
@@ -188,20 +188,41 @@ export function MemoBody({ item, noticeTitle, now, onNote, onShowSource }: MemoB
 interface MemoActionsProps {
   done: boolean;
   onToggleDone: () => void;
+  /** 좁은 화면에서는 카드에 ✎·✕가 없어서 메모 아래에 [수정]·[삭제]를 둔다 */
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
 /** 메모 아래 버튼: [✓ 완료] [📅 캘린더](STEP 9 전까지 쓸 수 없음) */
-export function MemoActions({ done, onToggleDone }: MemoActionsProps) {
+export function MemoActions({ done, onToggleDone, onEdit, onDelete }: MemoActionsProps) {
   return (
-    <div className="flex gap-2">
-      <Button className="flex-1" onClick={onToggleDone} aria-pressed={done}>
-        <Check aria-hidden="true" className="size-4" />
-        {done ? "완료 취소" : "완료"}
-      </Button>
-      <Button className="flex-1" variant="line" disabled title="곧 만나요">
-        <Calendar aria-hidden="true" className="size-4" />
-        캘린더
-      </Button>
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        <Button className="flex-1" onClick={onToggleDone} aria-pressed={done}>
+          <Check aria-hidden="true" className="size-4" />
+          {done ? "완료 취소" : "완료"}
+        </Button>
+        <Button className="flex-1" variant="line" disabled title="곧 만나요">
+          <Calendar aria-hidden="true" className="size-4" />
+          캘린더
+        </Button>
+      </div>
+      {(onEdit || onDelete) && (
+        <div className="flex gap-2">
+          {onEdit && (
+            <Button className="flex-1" variant="line" onClick={onEdit}>
+              <Pencil aria-hidden="true" className="size-4" />
+              수정
+            </Button>
+          )}
+          {onDelete && (
+            <Button className="flex-1" variant="line" onClick={onDelete}>
+              <X aria-hidden="true" className="size-4" />
+              삭제
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

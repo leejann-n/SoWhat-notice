@@ -18,8 +18,9 @@ interface ItemGroupsProps {
   flashIds: ReadonlySet<string>;
   onOpen: (id: string) => void;
   onToggle: (id: string) => void;
-  onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
+  /** 없으면 카드에 ✎·✕를 그리지 않는다(좁은 화면: 메모 시트에서 한다) */
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
   onReview: (id: string) => void;
   onAcknowledge: (id: string) => void;
   onSubmitEdit: (id: string, draft: Draft) => void;

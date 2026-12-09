@@ -120,6 +120,11 @@ export function NoticeResult({ id }: { id: string }) {
     if (editingId === itemId) setEditingId(null);
   }
 
+  function startEdit(itemId: string) {
+    setAdding(false);
+    setEditingId(itemId);
+  }
+
   function submitAdd(draft: Draft) {
     patchItems((list) => addItem(list, nanoid(10), draft));
     setAdding(false);
@@ -182,7 +187,19 @@ export function NoticeResult({ id }: { id: string }) {
     />
   );
   const memoActions = memoItem && (
-    <MemoActions done={memoItem.done} onToggleDone={() => toggleDone(memoItem.id)} />
+    <MemoActions
+      done={memoItem.done}
+      onToggleDone={() => toggleDone(memoItem.id)}
+      onEdit={
+        wide
+          ? undefined
+          : () => {
+              setMemoId(null);
+              startEdit(memoItem.id);
+            }
+      }
+      onDelete={wide ? undefined : () => remove(memoItem.id)}
+    />
   );
 
   // 좁은 화면에서도 두 쪽을 모두 그려 두고 안 보는 쪽만 숨긴다(스크롤 위치를 지키려고)
@@ -243,11 +260,8 @@ export function NoticeResult({ id }: { id: string }) {
                 flashIds={flashIds}
                 onOpen={openCard}
                 onToggle={toggleDone}
-                onEdit={(itemId) => {
-                  setAdding(false);
-                  setEditingId(itemId);
-                }}
-                onDelete={remove}
+                onEdit={wide ? startEdit : undefined}
+                onDelete={wide ? remove : undefined}
                 onReview={(itemId) => setReviewOpenId((open) => (open === itemId ? null : itemId))}
                 onAcknowledge={(itemId) => {
                   patchItems((list) => acknowledgeItem(list, itemId));

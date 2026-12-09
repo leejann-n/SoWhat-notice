@@ -153,3 +153,15 @@ describe("ItemCard", () => {
     });
   });
 });
+
+describe("ItemCard 빈 children", () => {
+  it("false뿐인 children은 빈 칸을 그리지 않는다(카드 높이 유지)", () => {
+    const { container } = render(
+      <ItemCard item={{ ...base }} now={NOW}>
+        {false}
+        {null}
+      </ItemCard>,
+    );
+    expect(container.querySelector(".basis-full")).toBeNull();
+  });
+});

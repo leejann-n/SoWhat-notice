@@ -67,7 +67,7 @@ export function exampleA(): AnalyzeResult {
   };
 }
 
-/** 예시 B: 마감 3 · 할 일 1 · 놓치면 2 · 금지 1. "특강 신청"에 링크 1개·정보 4개 */
+/** 예시 B: 마감 3 · 할 일 1 · 놓치면 2 · 금지 1. "특강 신청" 메모에 구글폼 링크 1개, "특강 참석" 메모에 장소·일시 (D37) */
 export function exampleB(): AnalyzeResult {
   const q = (quote: string | null, spec: Spec) => make(EXAMPLE_B, quote, spec);
   return {
@@ -82,11 +82,11 @@ export function exampleB(): AnalyzeResult {
         due: { date: "2026-12-09", time: "23:00", raw: "오늘 밤 11시" },
         memo: {
           links: [{ url: "https://forms.gle/sowhat-demo", label: "특강 신청 구글폼" }],
+          // 실제 AI 배분(2026-12-09): 장소·특강 일시는 "특강 참석" 카드로 간다 (D37)
           facts: [
-            { label: "장소", value: "3층 세미나실" },
-            { label: "특강 일시", value: "12/10(목) 19:00" },
-            { label: "정원", value: "30석 · 선착순" },
+            { label: "일시", value: "12/9(수) 23:00" },
             { label: "신청 방법", value: "구글폼" },
+            { label: "정원", value: "30석 선착순" },
           ],
         },
       }),
@@ -95,6 +95,13 @@ export function exampleB(): AnalyzeResult {
         type: "deadline",
         text: "AI 서비스 기획 특강 참석",
         due: { date: "2026-12-10", time: "19:00", raw: "내일 오후 7시" },
+        memo: {
+          links: [],
+          facts: [
+            { label: "장소", value: "3층 세미나실" },
+            { label: "일시", value: "12/10(목) 19:00" },
+          ],
+        },
       }),
       q("특강 후기는 다음 주 금요일까지 게시판에 올려 주세요.", {
         id: "b-review",

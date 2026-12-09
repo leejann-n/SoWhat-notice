@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Check, Pencil, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { formatDue } from "@/lib/core/dates";
 import { getDday } from "@/lib/core/dday";
 import type { Item } from "@/lib/core/types";
@@ -58,8 +58,8 @@ export function ItemCard({
   const sub = [item.due && formatDue(item.due), item.detail].filter(Boolean).join(" · ");
 
   const sentence = (
-    <span className={clsx("text-[15px] font-semibold break-keep", item.done && "text-muted line-through")}>
-      {!showTypeLabel && <span className="sr-only">{meta.label} </span>}
+    <span className={clsx("relative text-[15px] font-semibold break-keep", item.done && "text-muted line-through")}>
+      {!showTypeLabel && <span className="sr-only top-0 left-0 m-0">{meta.label} </span>}
       {item.text}
     </span>
   );
@@ -71,7 +71,7 @@ export function ItemCard({
         if (onOpen && !(event.target as HTMLElement).closest("[data-no-open]")) onOpen(item.id);
       }}
       className={clsx(
-        "flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[10px] border border-line border-l-4 bg-surface p-3.5 shadow-[0_3px_10px_rgba(0,0,0,0.04)]",
+        "group flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[10px] border border-line border-l-4 bg-surface p-3.5 shadow-[0_3px_10px_rgba(0,0,0,0.04)]",
         onOpen && "cursor-pointer",
         meta.line,
       )}
@@ -138,10 +138,11 @@ export function ItemCard({
       </div>
 
       {(stamp || onEdit || onDelete) && (
-        <div className="flex shrink-0 flex-col items-end gap-1">
+        <div className="flex shrink-0 items-center gap-1 self-start">
           {stamp && <Stamp kind={stamp.kind} label={stamp.label} time={stamp.time} pop={item.done} />}
           {(onEdit || onDelete) && (
-            <div className="-mr-1.5 flex">
+            // 마우스를 올리거나 키보드로 카드 안에 들어오면 보인다. 터치 화면(pointer-coarse)은 늘 보인다
+            <div className="-my-1 -mr-1.5 flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
               {onEdit && (
                 <button
                   type="button"
@@ -169,7 +170,8 @@ export function ItemCard({
         </div>
       )}
 
-      {children && <div className="basis-full">{children}</div>}
+      {/* 내용이 있을 때만: 빈 칸도 줄바꿈 간격(gap-y)만큼 카드를 키운다 */}
+      {Children.toArray(children).length > 0 && <div className="basis-full">{children}</div>}
     </article>
   );
 }
