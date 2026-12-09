@@ -73,6 +73,19 @@
         "dont"
       ],
       "quote": "신정 휴무"
+    },
+    {
+      "type": "deadline",
+      "text": "노트북 수령하고 계정 세팅하기",
+      "due_date": "2026-12-28",
+      "due_time": "10:00",
+      "optional": true,
+      "altTypes": [
+        "todo",
+        "risk",
+        "dont"
+      ],
+      "quote": "오전 10시: 노트북 수령 및 계정 세팅"
     }
   ]
 }

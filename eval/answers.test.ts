@@ -41,6 +41,28 @@ describe("평가 세트", () => {
     ]);
   });
 
+  it("묶음 정답은 7개다", () => {
+    expect(
+      cases.flatMap((c) => c.answer.items.filter((i) => i.group).map(() => c.id)),
+    ).toEqual(["04", "05", "07", "08", "11", "12", "17"]);
+  });
+
+  it("표에 없던 5개는 optional이다", () => {
+    const added = [
+      ["05", "2026-12-16"],
+      ["06", "2027-01-04"],
+      ["13", "2026-12-28"],
+      ["17", "2026-12-17"],
+      ["20", "2026-12-16"],
+    ];
+    for (const [id, date] of added) {
+      const found = cases[Number(id) - 1].answer.items.filter(
+        (i) => i.optional && i.due_date === date,
+      );
+      expect(found, id).toHaveLength(1);
+    }
+  });
+
   it("마감 정답에는 날짜가 있다", () => {
     for (const c of cases) {
       for (const gold of c.answer.items.filter((i) => i.type === "deadline")) {

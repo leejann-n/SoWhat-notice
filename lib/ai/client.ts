@@ -9,6 +9,10 @@ const EXTRACT_MAX_TOKENS = 4000; // D22
 const TRANSCRIBE_MAX_TOKENS = 4000; // 이미지 한 장당 (D23)
 export const TIMEOUT_MS = 45_000;
 const TOOL_NAME = "save_items";
+const THINKING_OFF: Record<string, Anthropic.ThinkingConfigParam> = {
+  "claude-sonnet-5-5": { type: "between_tools" },
+  "claude-haiku-5-5": { type: "disabled" },
+};
 
 export class AiError extends Error {
   constructor(message: string, options?: ErrorOptions) {
@@ -72,8 +76,8 @@ async function send(
       {
         ...params,
         model,
-        // 응답 토큰을 사고에 쓰지 않게 끈다. 이 모델의 '끔'은 between_tools (D19)
-        ...(model === "claude-sonnet-5-5" && { thinking: { type: "between_tools" as const } }),
+        // 응답 토큰을 사고에 쓰지 않게 끈다. '끔'의 모양은 모델마다 다르다 (D19, D26)
+        ...(THINKING_OFF[model] && { thinking: THINKING_OFF[model] }),
       },
       { signal },
     );

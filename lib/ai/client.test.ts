@@ -75,6 +75,13 @@ describe("extract", () => {
     expect(schema.required).toEqual(["is_notice", "title", "items"]);
   });
 
+  it("claude-haiku-5-5는 thinking을 disabled로 끈다 (D26)", async () => {
+    vi.stubEnv("ANTHROPIC_MODEL", "claude-haiku-5-5");
+    create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT));
+    await extract("원문", "2026-12-09");
+    expect(create.mock.calls[0][0].thinking).toEqual({ type: "disabled" });
+  });
+
   it("다른 모델에는 thinking 설정을 보내지 않는다", async () => {
     vi.stubEnv("ANTHROPIC_MODEL", "claude-other");
     create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT));

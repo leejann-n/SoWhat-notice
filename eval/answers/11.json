@@ -24,7 +24,9 @@
       "altTypes": [
         "deadline"
       ],
-      "quote": "서류 제출: 신청 기간 내 PDF로 업로드"
+      "quote": "3. 제출 서류",
+      "group": true,
+      "quoteEnd": "신청 기간 내 PDF로 업로드"
     },
     {
       "type": "risk",

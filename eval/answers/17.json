@@ -28,7 +28,9 @@
     {
       "type": "todo",
       "text": "교재비·줄넘기·운동화 준비하기",
-      "quote": "개인 줄넘기, 운동화"
+      "quote": "교재비 별도 15,000원",
+      "group": true,
+      "quoteEnd": "개인 줄넘기, 운동화"
     },
     {
       "type": "risk",
@@ -44,6 +46,18 @@
       "type": "dont",
       "text": "수업 중 휴대전화 끄고 가방에 보관하기",
       "quote": "수업 중 휴대전화는 전원을 끄고 가방에 보관해야 합니다."
+    },
+    {
+      "type": "deadline",
+      "text": "정원 초과 시 공개 추첨",
+      "due_date": "2026-12-17",
+      "optional": true,
+      "altTypes": [
+        "todo",
+        "risk",
+        "dont"
+      ],
+      "quote": "정원 초과 시 12월 17일(목)에 공개 추첨"
     }
   ]
 }

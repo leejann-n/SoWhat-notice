@@ -226,6 +226,60 @@ describe("근거 검증과 공지 판별, 실패", () => {
   });
 });
 
+describe("묶음(group) 정답", () => {
+  const bundle: GoldItem = {
+    type: "todo",
+    text: "도시락·물·필기도구 챙기기",
+    quote: "도시락, 물, 필기도구",
+    group: true,
+  };
+  const LIST = "목록: 도시락, 물, 필기도구. 늦지 마세요.";
+  const part = (text: string, quote: string, type: ItemType = "todo"): Item => {
+    const start = LIST.indexOf(quote);
+    return { ...item(type, text, "없음"), evidence: { quote, start, end: start + quote.length } };
+  };
+  const listed = (items: Item[]): Outcome => ({ ok: true, rawText: LIST, isNotice: true, items });
+
+  it("근거 범위 안에서 여러 개로 나뉘어도 하나의 맞힘이다", () => {
+    const score = scoreNotice(
+      answer([bundle]),
+      listed([part("점심 싸기", "도시락"), part("마실 것", "물"), part("펜", "필기도구")]),
+    );
+    expect(score).toMatchObject({ goldRequired: 1, hit: 1, predCounted: 1, tp: 1 });
+    expect(score).toMatchObject({ typeTotal: 1, typeCorrect: 1 });
+    expect(score.extra).toEqual([]);
+  });
+
+  it("범위를 벗어난 근거와 다른 유형은 묶지 않는다", () => {
+    const score = scoreNotice(
+      answer([bundle]),
+      listed([
+        part("점심 싸기", "도시락"),
+        part("서두르기", "늦지 마세요"),
+        part("마실 것", "물", "dont"),
+      ]),
+    );
+    expect(score).toMatchObject({ hit: 1, predCounted: 3, tp: 1 });
+    expect(score.extra.map((e) => e.text)).toEqual(["서두르기", "마실 것"]);
+  });
+
+  it("group이 아니면 나뉜 항목은 틀린 항목이다", () => {
+    const score = scoreNotice(
+      answer([{ ...bundle, group: undefined, quote: "도시락" }]),
+      listed([part("점심 싸기", "도시락"), part("펜", "필기도구")]),
+    );
+    expect(score).toMatchObject({ predCounted: 2, tp: 1 });
+  });
+
+  it("quoteEnd가 있으면 quote부터 quoteEnd까지가 범위다", () => {
+    const score = scoreNotice(
+      answer([{ ...bundle, quote: "도시락", quoteEnd: "필기도구" }]),
+      listed([part("마실 것", "물"), part("펜", "필기도구")]),
+    );
+    expect(score).toMatchObject({ hit: 1, predCounted: 1, tp: 1 });
+  });
+});
+
 describe("summarize", () => {
   const base = scoreNotice(answer([], false), ok([], false));
   const score = (extra: Partial<NoticeScore>): NoticeScore => ({ ...base, ...extra });

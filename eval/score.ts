@@ -40,9 +40,28 @@ export interface NoticeScore {
   reviewMisses: string[];
 }
 
+/** 원문에서 정답 근거가 차지하는 범위. 못 찾으면 null */
+function goldRange(gold: GoldItem, rawText: string) {
+  const first = findEvidence(rawText, gold.quote);
+  const last = gold.quoteEnd ? findEvidence(rawText, gold.quoteEnd) : first;
+  const found = [first, last].filter((span) => span !== null);
+  if (!found.length) return null;
+  return {
+    start: Math.min(...found.map((s) => s.start)),
+    end: Math.max(...found.map((s) => s.end)),
+  };
+}
+
+/** 묶음 정답의 범위 안에 결과의 근거가 통째로 들어가는지 */
+function inGroup(gold: GoldItem, predicted: Item, rawText: string): boolean {
+  const range = gold.group ? goldRange(gold, rawText) : null;
+  const evidence = predicted.evidence;
+  return Boolean(range && evidence && evidence.start >= range.start && evidence.end <= range.end);
+}
+
 /** 근거(정답 근거 중 덮인 비율)와 문장이 얼마나 가까운지. 기준 미달이면 0 */
 function closeness(gold: GoldItem, predicted: Item, rawText: string): number {
-  const goldSpan = findEvidence(rawText, gold.quote);
+  const goldSpan = goldRange(gold, rawText);
   let overlap = 0;
   if (goldSpan && predicted.evidence) {
     const shared =
@@ -50,6 +69,7 @@ function closeness(gold: GoldItem, predicted: Item, rawText: string): number {
       Math.max(goldSpan.start, predicted.evidence.start);
     overlap = Math.max(0, shared) / (goldSpan.end - goldSpan.start);
   }
+  if (inGroup(gold, predicted, rawText)) overlap = 1;
   const alike = similarity(gold.text, predicted.text);
   if (overlap < MIN_OVERLAP && alike < MIN_SIMILARITY) return 0;
   return overlap + alike;
@@ -103,11 +123,20 @@ export function scoreNotice(answer: Answer, outcome: Outcome): NoticeScore {
   assign(optional, strict, pairs);
   const matched = new Map([...pairs].map(([p, g]) => [g, p]));
 
+  // 묶음 정답에서 나뉘어 나온 나머지는 같은 맞힘에 합친다
+  const absorbed = new Set<number>();
+  for (const g of matched.keys()) {
+    items.forEach((predicted, p) => {
+      if (pairs.has(p) || absorbed.has(p)) return;
+      if (sameType(golds[g], predicted) && inGroup(golds[g], predicted, rawText)) absorbed.add(p);
+    });
+  }
+
   // 유형 정확도용: 남은 것끼리 유형을 빼고 한 번 더 짝짓는다
   const loose = new Map<number, number>();
   assign(
     [...required, ...optional].filter((g) => !matched.has(g)),
-    candidates((_, p) => !pairs.has(p)),
+    candidates((_, p) => !pairs.has(p) && !absorbed.has(p)),
     loose,
   );
   const crossed = [...loose]
@@ -117,7 +146,7 @@ export function scoreNotice(answer: Answer, outcome: Outcome): NoticeScore {
   const score: NoticeScore = {
     goldRequired: required.length,
     hit: 0,
-    predCounted: items.length,
+    predCounted: items.length - absorbed.size,
     tp: 0,
     dateTotal: 0,
     dateCorrect: 0,
@@ -177,7 +206,7 @@ export function scoreNotice(answer: Answer, outcome: Outcome): NoticeScore {
 
   const optionalLoose = new Set([...loose].filter(([, g]) => golds[g].optional).map(([p]) => p));
   items.forEach((predicted, p) => {
-    if (pairs.has(p) || optionalLoose.has(p)) return;
+    if (pairs.has(p) || absorbed.has(p) || optionalLoose.has(p)) return;
     const quote = predicted.evidence?.quote;
     score.extra.push({ type: predicted.type, text: predicted.text, ...(quote && { quote }) });
   });

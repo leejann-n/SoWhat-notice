@@ -20,7 +20,9 @@
     {
       "type": "todo",
       "text": "아이젠 등 준비물 챙기기",
-      "quote": "- 아이젠 (필수, 미지참 시 산행 불가)"
+      "quote": "준비물",
+      "group": true,
+      "quoteEnd": "- 헤드랜턴"
     },
     {
       "type": "todo",

@@ -11,6 +11,10 @@ const goldItemSchema = z.strictObject({
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   due_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   quote: z.string().min(1),
+  /** 묶음 항목: 근거 범위 안에서 여러 개로 나뉘어 나와도 하나의 맞힘 */
+  group: z.boolean().optional(),
+  /** 묶음 범위가 길 때의 끝 표현. 범위는 quote 처음부터 quoteEnd 끝까지 */
+  quoteEnd: z.string().min(1).optional(),
   /** 나와도 안 나와도 감점하지 않는다 */
   optional: z.boolean().optional(),
   /** needsReview가 떠야 맞힌 것으로 친다 */
