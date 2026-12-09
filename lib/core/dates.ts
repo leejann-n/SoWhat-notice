@@ -143,6 +143,11 @@ export function isTime(value: string): boolean {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
+/** 원문 표현에 시각을 말하는 부분이 있는지. "시험"의 '시'는 세지 않도록 시·분은 숫자 뒤만 본다 */
+export function hasTimeExpression(expr: string): boolean {
+  return /\d\s*[시분]|:|정오|자정|오전|오후/.test(expr);
+}
+
 /** 원문 표현에서 시각 하나를 'HH:mm'으로. 애매하면 null (AI 값을 쓴다) */
 export function parseTime(expr: string): string | null {
   const matches = [...expr.matchAll(TIME)];

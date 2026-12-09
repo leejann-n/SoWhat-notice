@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("정상 분석", () => {
-  it("예시 A → 단계 순서대로, 6개 항목", async () => {
+  it("예시 A → 단계 순서대로, 7개 항목", async () => {
     const response = await POST(request({ text: EXAMPLE_NOTICE }));
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("application/x-ndjson");
@@ -68,9 +68,9 @@ describe("정상 분석", () => {
     expect(done.result.isNotice).toBe(true);
     expect(done.result.title).toBe("프로젝트 문서 제출 안내");
     expect(done.result.items.map((i) => i.type)).toEqual([
-      "deadline", "todo", "todo", "todo", "todo", "dont",
+      "deadline", "todo", "todo", "todo", "todo", "risk", "dont",
     ]);
-    expect(new Set(done.result.items.map((i) => i.id)).size).toBe(6);
+    expect(new Set(done.result.items.map((i) => i.id)).size).toBe(7);
     for (const item of done.result.items) {
       const { start, end, quote } = item.evidence!;
       expect(done.result.rawText.slice(start, end)).toBe(quote);

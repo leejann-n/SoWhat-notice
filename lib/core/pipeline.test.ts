@@ -180,8 +180,16 @@ describe("postProcess: 보정과 확인 필요", () => {
     expect(item.needsReview).toBe(true);
   });
 
-  it("원문 표현에 시각이 없으면 AI 시각을 쓴다", () => {
-    expect(one({ type: "deadline", due_raw: "내일", due_time: "09:00" }).due?.time).toBe("09:00");
+  it("원문 표현에 시각이 없는데 AI가 시각을 붙였으면 지운다 (D30)", () => {
+    const item = one({ type: "deadline", due_raw: "내일", due_time: "09:00" });
+    expect(item.due).toEqual({ date: "2026-12-10", raw: "내일" });
+    expect(one({ type: "deadline", due_raw: "12월 15일", due_date: "2026-12-15", due_time: "23:59" }).due)
+      .toEqual({ date: "2026-12-15", raw: "12월 15일" });
+  });
+
+  it("원문 표현에 시각 표현이 있으면 코드가 못 읽는 경우에도 AI 시각을 쓴다", () => {
+    expect(one({ type: "deadline", due_raw: "내일 오후", due_time: "15:00" }).due?.time).toBe("15:00");
+    expect(one({ type: "deadline", due_raw: "내일 7시", due_time: "19:00" }).due?.time).toBe("19:00");
   });
 
   it.each([

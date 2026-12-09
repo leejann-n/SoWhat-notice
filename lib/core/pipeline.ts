@@ -1,7 +1,7 @@
 // PRD 12장 ④ 검증 → ⑤ 정리. AI 응답은 Zod 검사를 마친 값을 받는다.
 import type { AiItem, AiResult } from "../ai/schema";
 import { classify } from "./classify";
-import { isTime, parseTime, validateDue } from "./dates";
+import { hasTimeExpression, isTime, parseTime, validateDue } from "./dates";
 import { dedupe } from "./dedupe";
 import { findEvidence } from "./evidence";
 import { verifyFacts, verifyLinks } from "./links";
@@ -26,7 +26,10 @@ function resolveDue(ai: AiItem, noticeDate: string): ResolvedDue {
   const { date, valid, ambiguous } = validateDue(raw, ai.due_date ?? undefined, noticeDate);
   if (!date) return { invalid: true };
 
-  const aiTime = ai.due_time ?? undefined;
+  // 원문 표현에 시각이 없는데 AI가 붙인 시각(예: 날짜만 있는 마감의 23:59)은 믿지 않고 지운다 (D30).
+  // 틀린 형식(25:00 등)은 그대로 두어 확인 필요로 알린다
+  const given = ai.due_time ?? undefined;
+  const aiTime = given && isTime(given) && !hasTimeExpression(raw) ? undefined : given;
   const time = parseTime(raw) ?? (aiTime && isTime(aiTime) ? aiTime : undefined);
   const badTime = !time && Boolean(aiTime);
   const invalid = !valid || badTime;

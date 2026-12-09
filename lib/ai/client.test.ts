@@ -45,7 +45,7 @@ describe("extract", () => {
     create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT));
     const result = await extract("원문", "2026-12-09");
 
-    expect(result.items).toHaveLength(6);
+    expect(result.items).toHaveLength(7);
     const [body] = create.mock.calls[0];
     expect(body).toMatchObject({
       model: "claude-sonnet-5-5",
@@ -161,7 +161,7 @@ describe("extractWithFallback (FR-12 보강)", () => {
   it("처음에 성공하면 한 번만 부르고 경로는 primary", async () => {
     create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT));
     const { result, via } = await run();
-    expect(result.items).toHaveLength(6);
+    expect(result.items).toHaveLength(7);
     expect(via).toBe("primary");
     expect(create).toHaveBeenCalledTimes(1);
   });

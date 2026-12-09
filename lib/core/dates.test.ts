@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTime, resolveRelative, todayInSeoul, validateDue } from "./dates";
+import { hasTimeExpression, parseTime, resolveRelative, todayInSeoul, validateDue } from "./dates";
 
 const NOTICE = "2026-12-09"; // 수요일
 
@@ -151,4 +151,16 @@ describe("parseTime", () => {
   it.each(["내일", "3시간 안에", "7시", "오후 1시~3시", "25:00", "오후 3시 70분"])("확실하지 않으면 null: %s", (expr) => {
     expect(parseTime(expr)).toBeNull();
   });
+});
+
+describe("hasTimeExpression", () => {
+  it.each(["오후 3시", "7시 반", "12월 9일 18:00", "10분 뒤", "정오까지", "자정", "내일 오전", "금요일 오후"])(
+    "'%s'에는 시각 표현이 있다",
+    (raw) => expect(hasTimeExpression(raw)).toBe(true),
+  );
+
+  it.each(["내일", "12월 15일(화)까지", "금요일까지", "다음 주 월요일", "시험 시작 전", "일시 미정", ""])(
+    "'%s'에는 시각 표현이 없다",
+    (raw) => expect(hasTimeExpression(raw)).toBe(false),
+  );
 });
