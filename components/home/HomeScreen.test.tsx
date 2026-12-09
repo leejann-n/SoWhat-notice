@@ -229,6 +229,27 @@ describe("달력 보기 (FR-21)", () => {
     await waitFor(() => expect(cell("2026-12-09").querySelector("[data-bar][data-done]")).not.toBeNull());
   });
 
+  it("지난 마감(미완료)은 막대에 '!' 표시와 data-overdue, 칸 낭독에 '지남'이 붙는다. 완료·미래는 아니다", async () => {
+    await seed(
+      notice("n1", "공지", [
+        item("지난 미완료", "deadline", { date: "2026-12-08", time: "10:00" }),
+        item("지난 완료", "deadline", { date: "2026-12-07", time: "10:00", done: true }),
+        item("앞으로", "deadline", { date: "2026-12-10", time: "10:00" }),
+      ]),
+    );
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<HomeScreen />);
+    await user.click(await screen.findByRole("radio", { name: /달력/ }));
+    const cell = (date: string) => document.querySelector(`[data-date="${date}"]`) as HTMLElement;
+    const overdue = cell("2026-12-08").querySelector("[data-bar]") as HTMLElement;
+    expect(overdue).toHaveAttribute("data-overdue", "true");
+    expect(overdue).toHaveTextContent("!");
+    expect(cell("2026-12-08")).toHaveAttribute("aria-label", expect.stringContaining("지남"));
+    expect(cell("2026-12-07").querySelector("[data-bar]")).not.toHaveAttribute("data-overdue");
+    expect(cell("2026-12-10").querySelector("[data-bar]")).not.toHaveAttribute("data-overdue");
+    expect(cell("2026-12-10")).toHaveAttribute("aria-label", expect.not.stringContaining("지남"));
+  });
+
   it("월요일 시작: 12/1(화) 앞 칸은 11/30(월)", async () => {
     await seedCalendar();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

@@ -6,6 +6,7 @@ import { useMemo, useRef, useState, type TouchEvent } from "react";
 import { Button } from "@/components/ui";
 import { focusRing } from "@/components/ui/styles";
 import { addDays, monthGrid, monthOf, shiftMonth, startOfWeek, weekDates } from "@/lib/core/calendar";
+import { getDday } from "@/lib/core/dday";
 import { barsOf, dayHeading, deadlinesByDate, type HomeEntry } from "@/lib/core/home";
 import { EntryCard, type EntryActions } from "./EntryCard";
 
@@ -21,17 +22,25 @@ interface CalendarViewProps extends Pick<EntryActions, "now" | "onToggle" | "onO
   compact: boolean;
 }
 
-function Bar({ entry }: { entry: HomeEntry }) {
+/** 지난 마감(미완료)인지: 목록의 '지남' 도장과 같은 기준 */
+function isOverdue({ item }: HomeEntry, now: Date) {
+  return !item.done && !!item.due && getDday(item.due, now).label === "지남";
+}
+
+function Bar({ entry, overdue }: { entry: HomeEntry; overdue: boolean }) {
   const { item } = entry;
   return (
     <span
       data-bar
       data-done={item.done || undefined}
+      data-overdue={overdue || undefined}
       className={clsx(
         "block truncate rounded-[4px] px-1.5 py-0.5 text-left text-[12px] leading-tight font-semibold",
         item.done ? "bg-line text-muted line-through" : "bg-deadline-hl text-ink",
+        overdue && "border border-deadline",
       )}
     >
+      {overdue && <span className="num mr-1 font-bold text-deadline">!</span>}
       {item.due?.time && <span className="num mr-1 text-[11px]">{item.due.time}</span>}
       {item.text}
     </span>
@@ -144,6 +153,7 @@ export function CalendarView({ entries, today, compact, now, onToggle, onOpen }:
               {week.map((date) => {
                 const list = byDate.get(date) ?? [];
                 const { shown, more } = barsOf(list);
+                const overdueCount = list.filter((entry) => isOverdue(entry, now)).length;
                 const isToday = date === today;
                 const isSelected = date === selected;
                 const outside = !weekMode && monthOf(date) !== month;
@@ -154,7 +164,7 @@ export function CalendarView({ entries, today, compact, now, onToggle, onOpen }:
                       type="button"
                       data-date={date}
                       aria-pressed={isSelected}
-                      aria-label={`${Number(date.slice(5, 7))}월 ${day}일${isToday ? " 오늘" : ""}, 마감 ${list.length}개`}
+                      aria-label={`${Number(date.slice(5, 7))}월 ${day}일${isToday ? " 오늘" : ""}, 마감 ${list.length}개${overdueCount > 0 ? `, 지남 ${overdueCount}개` : ""}`}
                       onClick={() => setSelected(date)}
                       className={clsx(
                         "flex w-full flex-col gap-1 p-1 text-left",
@@ -178,7 +188,7 @@ export function CalendarView({ entries, today, compact, now, onToggle, onOpen }:
                       ) : (
                         <span className="flex w-full flex-col gap-0.5" aria-hidden="true">
                           {shown.map((entry) => (
-                            <Bar key={`${entry.noticeId}:${entry.item.id}`} entry={entry} />
+                            <Bar key={`${entry.noticeId}:${entry.item.id}`} entry={entry} overdue={isOverdue(entry, now)} />
                           ))}
                           {more > 0 && <span className="num px-1 text-muted">+{more}</span>}
                         </span>

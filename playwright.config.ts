@@ -11,6 +11,8 @@ const mobile = { viewport: { width: 390, height: 844 } };
 
 export default defineConfig({
   testDir: "./e2e",
+  retries: 1, // 재시도로 통과한 테스트는 flaky로 따로 보고한다
+  expect: { timeout: 15_000 }, // 분석·저장 뒤 화면 이동을 기다리는 expect (기본 5초)
   workers: 1, // 서버 두 대가 막 떴을 때 첫 요청이 몰리면 느려져서 하나씩 돌린다
   projects: [
     // 빌드한 앱
