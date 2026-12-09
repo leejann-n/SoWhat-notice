@@ -31,18 +31,18 @@ describe("추출 프롬프트", () => {
     expect(SYSTEM_PROMPT).toContain(JSON.stringify(EXAMPLE_OUTPUT));
   });
 
-  it("예시 출력은 검증을 그대로 통과한다 (6개, 확인 필요 없음, 핵심 정보 유지)", () => {
+  it("예시 출력은 검증을 그대로 통과한다 (7개, 확인 필요 없음, 핵심 정보 유지)", () => {
     const raw = normalizeText(EXAMPLE_NOTICE);
     const parsed = aiResultSchema.parse(EXAMPLE_OUTPUT);
     const items = postProcess(parsed, raw, "2026-12-09");
 
-    expect(items.map((i) => i.type)).toEqual(["deadline", "todo", "todo", "todo", "risk", "dont"]);
+    expect(items.map((i) => i.type)).toEqual(["deadline", "todo", "todo", "todo", "todo", "risk", "dont"]);
     expect(items.filter((i) => i.needsReview)).toEqual([]);
     expect(items.flatMap((i) => i.memo.facts)).toHaveLength(
       parsed.items.flatMap((i) => i.memo.facts).length,
     );
     // 항목마다 다른 부분을 인용한다 (D9)
-    expect(new Set(items.map((i) => i.evidence?.quote)).size).toBe(6);
+    expect(new Set(items.map((i) => i.evidence?.quote)).size).toBe(7);
     // 날짜·시각 핵심 정보의 예가 있다 (D8)
     expect(parsed.items.flatMap((i) => i.memo.facts).some((f) => f.raw)).toBe(true);
   });

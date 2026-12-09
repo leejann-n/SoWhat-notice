@@ -1,7 +1,14 @@
 // @vitest-environment node
 import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AiError, AiSchemaError, AiTimeoutError, extract, transcribe } from "./client";
+import {
+  AiError,
+  AiSchemaError,
+  AiTimeoutError,
+  AiTruncatedError,
+  extract,
+  transcribe,
+} from "./client";
 import { EXAMPLE_OUTPUT, SYSTEM_PROMPT } from "./prompt";
 
 const create = vi.hoisted(() => vi.fn());
@@ -37,11 +44,11 @@ describe("extract", () => {
     create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT));
     const result = await extract("원문", "2026-12-09");
 
-    expect(result.items).toHaveLength(6);
+    expect(result.items).toHaveLength(7);
     const [body] = create.mock.calls[0];
     expect(body).toMatchObject({
       model: "claude-sonnet-5-5",
-      max_tokens: 2000,
+      max_tokens: 4000,
       system: SYSTEM_PROMPT,
       tool_choice: { type: "auto", disable_parallel_tool_use: true },
       thinking: { type: "between_tools" },
@@ -78,11 +85,15 @@ describe("extract", () => {
   it.each([
     ["save_items를 부르지 않고 끝남", textReply("정리해 드릴게요")],
     ["형식이 틀린 입력", toolReply({ is_notice: "yes" })],
-    ["max_tokens로 잘림", toolReply(EXAMPLE_OUTPUT, { stop_reason: "max_tokens" })],
     ["거절", textReply("", { stop_reason: "refusal" })],
   ])("%s → 스키마 실패", async (_, reply) => {
     create.mockResolvedValue(reply);
     await expect(extract("원문", "2026-12-09")).rejects.toBeInstanceOf(AiSchemaError);
+  });
+
+  it("max_tokens로 잘리면 AiTruncatedError", async () => {
+    create.mockResolvedValue(toolReply(EXAMPLE_OUTPUT, { stop_reason: "max_tokens" }));
+    await expect(extract("원문", "2026-12-09")).rejects.toBeInstanceOf(AiTruncatedError);
   });
 
   it("SDK 시간 초과와 중단 신호는 AiTimeoutError", async () => {

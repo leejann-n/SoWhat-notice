@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("정상 분석", () => {
-  it("예시 A → 단계 순서대로, 6개 항목", async () => {
+  it("예시 A → 단계 순서대로, 7개 항목", async () => {
     const response = await POST(request({ text: EXAMPLE_NOTICE }));
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("application/x-ndjson");
@@ -68,9 +68,9 @@ describe("정상 분석", () => {
     expect(done.result.isNotice).toBe(true);
     expect(done.result.title).toBe("프로젝트 문서 제출 안내");
     expect(done.result.items.map((i) => i.type)).toEqual([
-      "deadline", "todo", "todo", "todo", "risk", "dont",
+      "deadline", "todo", "todo", "todo", "todo", "risk", "dont",
     ]);
-    expect(new Set(done.result.items.map((i) => i.id)).size).toBe(6);
+    expect(new Set(done.result.items.map((i) => i.id)).size).toBe(7);
     for (const item of done.result.items) {
       const { start, end, quote } = item.evidence!;
       expect(done.result.rawText.slice(start, end)).toBe(quote);
@@ -209,6 +209,17 @@ describe("분석 중 오류 (스트림 마지막 줄)", () => {
       message: "시간이 너무 오래 걸렸어요. 공지를 나눠서 던져 보세요",
     });
     expect(timeout).toHaveBeenCalledWith(45_000);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("추출이 max_tokens에서 잘리면 TOO_MANY_ITEMS, 재시도하지 않는다", async () => {
+    create.mockResolvedValue({ ...ok, stop_reason: "max_tokens" });
+    expect((await run()).at(-1)).toEqual({
+      stage: "error",
+      status: 422,
+      code: "TOO_MANY_ITEMS",
+      message: "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 던져 보세요",
+    });
     expect(create).toHaveBeenCalledTimes(1);
   });
 

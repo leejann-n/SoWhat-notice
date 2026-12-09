@@ -38,6 +38,13 @@ export const EXAMPLE_OUTPUT = {
     },
     {
       type: "todo",
+      text: "개발자가 질문 없을 정도로 자세히 설명하기",
+      quote: "개발자에게 의뢰한다고 가정했을 때 질문이 없을 정도로 설명해 주세요.",
+      confidence: "high",
+      memo: noMemo,
+    },
+    {
+      type: "todo",
       text: "디자인·테마는 링크나 그림으로 설명하기",
       quote: "디자인, 테마 등은 링크를 첨부하거나 직접 그려서 설명",
       confidence: "high",

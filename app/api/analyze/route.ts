@@ -1,6 +1,13 @@
 // POST /api/analyze — 공지 분석 (PRD API 명세, FR-05·06·07·12·13)
 import { nanoid } from "nanoid";
-import { AiTimeoutError, extract, TIMEOUT_MS, transcribe, type ImageInput } from "@/lib/ai/client";
+import {
+  AiTimeoutError,
+  AiTruncatedError,
+  extract,
+  TIMEOUT_MS,
+  transcribe,
+  type ImageInput,
+} from "@/lib/ai/client";
 import {
   ANALYZE_ERRORS,
   IMAGE_MAX_BYTES,
@@ -103,7 +110,9 @@ async function withRetry<T>(signal: AbortSignal, call: () => Promise<T>): Promis
   try {
     return await call();
   } catch (error) {
-    if (signal.aborted || error instanceof AiTimeoutError) throw error;
+    if (signal.aborted || error instanceof AiTimeoutError || error instanceof AiTruncatedError) {
+      throw error;
+    }
     return call();
   }
 }
@@ -136,6 +145,13 @@ async function analyze(input: Input, signal: AbortSignal, emit: (event: AnalyzeE
   return rawText.length;
 }
 
+function errorCode(error: unknown, deadline: AbortSignal): AnalyzeErrorCode {
+  if (error instanceof RequestError) return error.code;
+  if (error instanceof AiTruncatedError) return "TOO_MANY_ITEMS";
+  if (deadline.aborted || error instanceof AiTimeoutError) return "AI_TIMEOUT";
+  return "AI_FAILED";
+}
+
 /** 로그에는 본문 대신 글자 수·처리 시간·성공 여부만 남긴다 */
 function log(entry: Record<string, unknown>) {
   console.info(JSON.stringify({ event: "analyze", ...entry }));
@@ -164,12 +180,7 @@ function stream(input: Input, requestSignal: AbortSignal): Response {
         entry.chars = await analyze(input, signal, emit);
         log({ ok: true, ...entry, ms: Date.now() - started });
       } catch (error) {
-        const code: AnalyzeErrorCode =
-          error instanceof RequestError
-            ? error.code
-            : deadline.aborted || error instanceof AiTimeoutError
-              ? "AI_TIMEOUT"
-              : "AI_FAILED";
+        const code = errorCode(error, deadline);
         emit({ stage: "error", code, ...ANALYZE_ERRORS[code] });
         // 원인은 이름과 상태만: 메시지에는 본문이 섞일 수 있다
         const cause = error instanceof Error ? (error.cause as { status?: number }) : undefined;

@@ -5,7 +5,8 @@ import { buildUserMessage, SYSTEM_PROMPT, TRANSCRIBE_PROMPT } from "./prompt";
 import type { ImageType } from "./protocol";
 import { aiResultSchema, type AiResult } from "./schema";
 
-const MAX_TOKENS = 2000;
+const EXTRACT_MAX_TOKENS = 4000; // D21
+const TRANSCRIBE_MAX_TOKENS = 2000; // 이미지 한 장당
 export const TIMEOUT_MS = 45_000;
 const TOOL_NAME = "save_items";
 
@@ -18,6 +19,8 @@ export class AiError extends Error {
 /** 응답이 약속한 모양이 아니다 (도구 미호출·형식 오류·잘림·거절) */
 export class AiSchemaError extends AiError {}
 export class AiTimeoutError extends AiError {}
+/** 추출 결과가 응답 상한에서 잘렸다. 다시 해도 같아서 재시도하지 않는다 */
+export class AiTruncatedError extends AiError {}
 
 export interface ImageInput {
   data: string; // base64
@@ -51,7 +54,7 @@ const SAVE_ITEMS: Anthropic.Tool = {
 };
 
 async function send(
-  params: Omit<Anthropic.MessageCreateParamsNonStreaming, "model" | "max_tokens">,
+  params: Omit<Anthropic.MessageCreateParamsNonStreaming, "model">,
   signal?: AbortSignal,
 ): Promise<Anthropic.Message> {
   const model = process.env.ANTHROPIC_MODEL;
@@ -65,8 +68,7 @@ async function send(
       {
         ...params,
         model,
-        max_tokens: MAX_TOKENS,
-        // 응답 2,000토큰을 사고에 쓰지 않게 끈다. 이 모델의 '끔'은 between_tools (D19)
+        // 응답 토큰을 사고에 쓰지 않게 끈다. 이 모델의 '끔'은 between_tools (D19)
         ...(model === "claude-sonnet-5-5" && { thinking: { type: "between_tools" as const } }),
       },
       { signal },
@@ -78,9 +80,7 @@ async function send(
     throw new AiError("AI 호출 실패", { cause: error });
   }
 
-  if (message.stop_reason === "max_tokens" || message.stop_reason === "refusal") {
-    throw new AiSchemaError(`stop_reason: ${message.stop_reason}`);
-  }
+  if (message.stop_reason === "refusal") throw new AiSchemaError("stop_reason: refusal");
   return message;
 }
 
@@ -91,6 +91,7 @@ export async function extract(
 ): Promise<AiResult> {
   const message = await send(
     {
+      max_tokens: EXTRACT_MAX_TOKENS,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: buildUserMessage(rawText, noticeDate) }],
       tools: [SAVE_ITEMS],
@@ -99,6 +100,7 @@ export async function extract(
     },
     signal,
   );
+  if (message.stop_reason === "max_tokens") throw new AiTruncatedError("추출 결과가 잘렸어요");
   const call = message.content.find((b) => b.type === "tool_use" && b.name === TOOL_NAME);
   if (call?.type !== "tool_use") throw new AiSchemaError("save_items를 부르지 않았어요");
   const parsed = aiResultSchema.safeParse(call.input);
@@ -112,6 +114,7 @@ export async function transcribe(images: ImageInput[], signal?: AbortSignal): Pr
     images.map(async ({ data, mediaType }) => {
       const message = await send(
         {
+          max_tokens: TRANSCRIBE_MAX_TOKENS,
           system: TRANSCRIBE_PROMPT,
           messages: [
             {
@@ -125,6 +128,8 @@ export async function transcribe(images: ImageInput[], signal?: AbortSignal): Pr
         },
         signal,
       );
+      // 일부만 읽은 글자로 분석하지 않는다
+      if (message.stop_reason === "max_tokens") throw new AiSchemaError("stop_reason: max_tokens");
       return message.content
         .map((b) => (b.type === "text" ? b.text : ""))
         .join("")

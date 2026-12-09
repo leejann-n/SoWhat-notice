@@ -10,7 +10,7 @@ const NOTICE = "2026-12-09";
 const rawA = normalizeText(`[공지] 프로젝트 문서 제출 안내
 12월 9일(수) 오후 12:30까지 질문게시판에 요구사항/기능명세 (PRD) 문서를 제출해 주세요. 제목은 "[이름] 프로젝트 문서 제출" 형식으로 작성합니다. 개발자에게 의뢰한다고 가정했을 때 질문이 없을 정도로 설명해 주세요. 디자인, 테마 등은 링크를 첨부하거나 직접 그려서 설명하고 PPT, PDF 등으로 제출합니다. 이 시각까지 제출되지 않으면, 이후 과정에 함께 참여하기 어려울 수 있습니다. 제출 이후 개발을 시작하지 않습니다.`);
 
-// PRD 12장 예시 응답 + 생략된 할 일 2개
+// PRD 12장 예시 응답 + 생략된 할 일 3개 (D21)
 const responseA = aiResultSchema.parse({
   is_notice: true,
   title: "프로젝트 문서 제출 안내",
@@ -47,6 +47,12 @@ const responseA = aiResultSchema.parse({
     { type: "dont", text: "제출 후 개발 시작하지 않기", quote: "제출 이후 개발을 시작하지 않습니다.", confidence: "high" },
     {
       type: "todo",
+      text: "개발자가 질문 없을 정도로 자세히 설명하기",
+      quote: "개발자에게 의뢰한다고 가정했을 때 질문이 없을 정도로 설명해 주세요.",
+      confidence: "high",
+    },
+    {
+      type: "todo",
       text: "PPT 또는 PDF로 제출하기",
       quote: "PPT, PDF 등으로 제출합니다.",
       confidence: "high",
@@ -77,8 +83,8 @@ describe("postProcess: 예시 A", () => {
     items = postProcess(responseA, rawA, NOTICE);
   });
 
-  it("마감 1 · 할 일 3 · 놓치면 1 · 금지 1", () => {
-    expect(items.map((i) => i.type)).toEqual(["deadline", "todo", "todo", "todo", "risk", "dont"]);
+  it("마감 1 · 할 일 4 · 놓치면 1 · 금지 1", () => {
+    expect(items.map((i) => i.type)).toEqual(["deadline", "todo", "todo", "todo", "todo", "risk", "dont"]);
   });
 
   it("모두 근거 위치가 있고 원문과 일치한다", () => {
@@ -90,14 +96,15 @@ describe("postProcess: 예시 A", () => {
 
   it("확인 필요 없이 저장 가능한 Item 모양", () => {
     expect(items.every((i) => !i.needsReview && !i.done && i.origin === "ai")).toBe(true);
-    expect(new Set(items.map((i) => i.id)).size).toBe(6);
+    expect(new Set(items.map((i) => i.id)).size).toBe(7);
     expect(items[0].due).toEqual({ date: "2026-12-09", time: "12:30", raw: "12월 9일(수) 오후 12:30" });
     expect(items[0].memo.facts).toHaveLength(2);
   });
 
   it("같은 유형 안에서는 원문 등장 순서", () => {
-    expect(items.slice(1, 4).map((i) => i.text)).toEqual([
+    expect(items.slice(1, 5).map((i) => i.text)).toEqual([
       "제목 형식 「[이름] 프로젝트 문서 제출」 지키기",
+      "개발자가 질문 없을 정도로 자세히 설명하기",
       "디자인·테마는 링크나 그림으로 설명하기",
       "PPT 또는 PDF로 제출하기",
     ]);
@@ -218,7 +225,7 @@ describe("postProcess: 한 문장에 할 일 두 개 (D9)", () => {
       ),
     };
     const items = postProcess(sameQuote, rawA, NOTICE);
-    expect(items).toHaveLength(6);
+    expect(items).toHaveLength(7);
     expect(items.filter((i) => i.evidence?.quote === sentence).map((i) => i.text)).toEqual([
       "PPT 또는 PDF로 제출하기",
       "디자인·테마는 링크나 그림으로 설명하기",

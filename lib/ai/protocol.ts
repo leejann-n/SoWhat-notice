@@ -16,6 +16,10 @@ export const ANALYZE_ERRORS = {
     status: 422,
     message: "글자를 찾지 못했어요. 더 선명한 캡처를 올리거나 텍스트로 붙여 넣어 주세요",
   },
+  TOO_MANY_ITEMS: {
+    status: 422,
+    message: "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 던져 보세요",
+  },
   RATE_LIMITED: { status: 429, message: "잠시 후 다시 시도해 주세요" },
   AI_FAILED: { status: 502, message: "AI가 잠시 응답하지 않아요. 다시 시도해 주세요" },
   AI_TIMEOUT: { status: 504, message: "시간이 너무 오래 걸렸어요. 공지를 나눠서 던져 보세요" },
