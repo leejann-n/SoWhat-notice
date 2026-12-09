@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #111111;
+  --color-ink-2: #45464a;
+  --color-muted: #8a8b90;
+  --color-canvas: #f5f5f2;
+  --color-surface: #ffffff;
+  --color-line: #e6e6e1;
+  --color-line-2: #d6d6d0;
+  --color-lime: #d4f75c;
+  --color-lime-d: #9cc41a;
+  --color-lime-s: #eefbc4;
+
+  /* 유형 색: 진한 / 옅은(라벨 배경) / 하이라이트 */
+  --color-deadline: #e5484d;
+  --color-deadline-s: #ffe4e2;
+  --color-deadline-hl: #ffdcd8;
+  --color-todo: #2f6fe0;
+  --color-todo-s: #e3edff;
+  --color-todo-hl: #d3e3ff;
+  --color-risk: #c27c0e;
+  --color-risk-s: #fff3d1;
+  --color-risk-hl: #ffe7a6;
+  --color-dont: #7357d9;
+  --color-dont-s: #efeaff;
+  --color-dont-hl: #e2d9ff;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
