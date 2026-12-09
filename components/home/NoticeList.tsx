@@ -92,7 +92,7 @@ export function NoticeList({ notices, onDelete }: NoticeListProps) {
                         setMenuId(null);
                         setConfirming(notice);
                       }}
-                      className={clsx("block w-full rounded-md px-3 py-2 text-left text-[15px] text-deadline hover:bg-canvas", focusRing)}
+                      className={clsx("block w-full rounded-md px-3 py-2 text-left text-[15px] text-deadline-t hover:bg-canvas", focusRing)}
                     >
                       삭제
                     </button>

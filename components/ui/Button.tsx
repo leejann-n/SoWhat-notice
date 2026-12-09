@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { focusRing } from "./styles";
 
 type Variant = "primary" | "line" | "text";
@@ -10,7 +10,7 @@ const VARIANT: Record<Variant, string> = {
   text: "bg-transparent text-ink-2 hover:text-ink",
 };
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends ComponentProps<"button"> {
   variant?: Variant;
   size?: "md" | "sm";
 }

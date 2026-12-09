@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BottomSheet, Skeleton, Toast } from "@/components/ui";
+import { CalendarMenu } from "@/components/notice/CalendarMenu";
 import { MemoActions, MemoBody } from "@/components/notice/MemoBody";
 import { MemoPanel } from "@/components/notice/MemoPanel";
 import { AUTOSAVE_MS } from "@/hooks/useNoticeDraft";
@@ -189,6 +190,14 @@ export function HomeScreen({ name }: { name?: string }) {
     <MemoActions
       done={memoItem.done}
       onToggleDone={() => onToggle(memoEntry)}
+      calendar={
+        <CalendarMenu
+          notice={notices.find((n) => n.id === memoEntry.noticeId) ?? { id: memoEntry.noticeId, title: memoEntry.noticeTitle, items: [memoItem] }}
+          items={[memoItem]}
+          placement="up"
+          className="flex-1"
+        />
+      }
       // 좁은 화면은 카드에 ✎·✕가 없어서 메모 아래 [수정]·[삭제]로 한다 (D38)
       onEdit={
         wide || prefs.view !== "list"

@@ -96,7 +96,7 @@ export function ItemEditor({ mode, initial, onSubmit, onCancel }: ItemEditorProp
         </label>
       </div>
       {dueError && (
-        <p role="alert" className="text-[13px] font-semibold text-deadline">
+        <p role="alert" className="text-[13px] font-semibold text-deadline-t">
           {dueError}
         </p>
       )}

@@ -210,7 +210,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
               className="ruled min-h-[280px] w-full resize-y rounded-lg border border-line bg-surface py-0 pr-4 pl-4 text-[15px] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[13px]">
-              <p className={clsx("font-semibold", text.length >= TEXT_MAX ? "text-risk" : "text-transparent")} aria-live="polite">
+              <p className={clsx("font-semibold", text.length >= TEXT_MAX ? "text-risk-t" : "text-transparent")} aria-live="polite">
                 {text.length >= TEXT_MAX ? "5,000자까지 넣을 수 있어요" : "."}
               </p>
               <p className="tabular-nums text-muted">

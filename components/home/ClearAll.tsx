@@ -50,7 +50,7 @@ export function ClearAll() {
             className={`mt-3 h-10 w-full rounded-lg border border-line-2 px-3 text-[15px] ${focusRing}`}
           />
           {failed && (
-            <p role="alert" className="mt-2 text-[13px] text-deadline">
+            <p role="alert" className="mt-2 text-[13px] text-deadline-t">
               지우지 못했어요. 다시 시도해 주세요
             </p>
           )}

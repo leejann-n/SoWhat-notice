@@ -4,7 +4,7 @@ export type StampKind = "hot" | "warn" | "gray";
 
 const KIND: Record<StampKind, string> = {
   hot: "bg-ink border-ink text-lime", // D-DAY·지남
-  warn: "border-deadline text-deadline", // D-1 ~ D-3
+  warn: "border-deadline text-deadline-t", // D-1 ~ D-3
   gray: "border-muted text-muted", // D-4 이상
 };
 

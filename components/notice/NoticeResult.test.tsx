@@ -351,3 +351,61 @@ describe("결과 화면: 홈에서 오는 길 (FR-21 · FR-23)", () => {
     expect(screen.queryByText(/예시 결과예요/)).toBeNull();
   });
 });
+
+describe("결과 화면: 캘린더 메뉴 (FR-29)", () => {
+  it("헤더 [캘린더] 메뉴에서 구글 링크는 제목·시간이 채워진 주소, .ics는 파일로 내려받는다", async () => {
+    const user = userEvent.setup();
+    const createObjectURL = vi.fn(() => "blob:ics");
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    render(<NoticeResult id={await seedStored()} />);
+    await screen.findByText("과제 제출");
+    const trigger = screen.getByRole("button", { name: "캘린더" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(trigger);
+
+    const google = screen.getByRole("link", { name: "구글 캘린더" });
+    const url = new URL(google.getAttribute("href")!);
+    expect(url.searchParams.get("text")).toBe("[마감] 과제 제출");
+    expect(url.searchParams.get("dates")).toBe("20261211T232900/20261211T235900");
+    expect(url.searchParams.get("ctz")).toBe("Asia/Seoul");
+    expect(google).toHaveAttribute("target", "_blank");
+
+    await user.click(screen.getByRole("button", { name: /애플·삼성 캘린더/ }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0];
+    expect(await blob.text()).toContain("SUMMARY:[마감] 과제 제출");
+    expect(clicked).toHaveBeenCalled();
+    expect(screen.queryByRole("group", { name: "캘린더에 추가" })).toBeNull(); // 누르면 닫힌다
+    clicked.mockRestore();
+  });
+
+  it("Esc로 닫고 트리거로 포커스가 돌아온다", async () => {
+    const user = userEvent.setup();
+    render(<NoticeResult id={await seedStored()} />);
+    await screen.findByText("과제 제출");
+    const trigger = screen.getByRole("button", { name: "캘린더" });
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("group", { name: "캘린더에 추가" })).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("마감이 없는 공지는 캘린더 버튼이 꺼져 있다", async () => {
+    const id = "nodue000001";
+    await repository.save({
+      id,
+      title: "마감 없음",
+      rawText: RAW,
+      noticeDate: "2026-12-09",
+      items: [items[1]],
+      createdAt: "2026-12-09T01:00:00.000Z",
+      updatedAt: "2026-12-09T01:00:00.000Z",
+      source: "text",
+    });
+    render(<NoticeResult id={id} />);
+    await screen.findByText("늦으면 감점");
+    expect(screen.getByRole("button", { name: "캘린더" })).toBeDisabled();
+  });
+});

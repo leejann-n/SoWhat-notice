@@ -3,7 +3,7 @@
 @theme {
   --color-ink: #111111;
   --color-ink-2: #45464a;
-  --color-muted: #8a8b90;
+  --color-muted: #6b6c72; /* 글자 대비 4.5:1 이상으로 어둡게 (FR 비기능·접근성) */
   --color-canvas: #f5f5f2;
   --color-surface: #ffffff;
   --color-line: #e6e6e1;
@@ -25,6 +25,12 @@
   --color-dont: #7357d9;
   --color-dont-s: #efeaff;
   --color-dont-hl: #e2d9ff;
+
+  /* 글자용 진한 유형 색: 흰 바탕·옅은 배경 위에서 4.5:1 이상. 선·테두리는 위의 원래 색을 쓴다 */
+  --color-deadline-t: #c7292f;
+  --color-todo-t: #2557c0;
+  --color-risk-t: #8f5a00;
+  --color-dont-t: #6046c4;
 
   /* 애니메이션 (DESIGN.md 4·5장). 동작 줄이기에서는 아래에서 모두 끈다 */
   --animate-stamp: stamp 150ms ease-out both;

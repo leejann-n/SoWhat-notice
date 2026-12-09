@@ -14,7 +14,7 @@ export const TYPE_META: Record<
   deadline: {
     label: "마감",
     icon: Calendar,
-    text: "text-deadline",
+    text: "text-deadline-t",
     soft: "bg-deadline-s",
     line: "border-l-deadline",
     hl: "var(--color-deadline-hl)",
@@ -22,7 +22,7 @@ export const TYPE_META: Record<
   todo: {
     label: "할 일",
     icon: CheckSquare,
-    text: "text-todo",
+    text: "text-todo-t",
     soft: "bg-todo-s",
     line: "border-l-todo",
     hl: "var(--color-todo-hl)",
@@ -30,7 +30,7 @@ export const TYPE_META: Record<
   risk: {
     label: "놓치면",
     icon: AlertTriangle,
-    text: "text-risk",
+    text: "text-risk-t",
     soft: "bg-risk-s",
     line: "border-l-risk",
     hl: "var(--color-risk-hl)",
@@ -38,7 +38,7 @@ export const TYPE_META: Record<
   dont: {
     label: "금지",
     icon: Ban,
-    text: "text-dont",
+    text: "text-dont-t",
     soft: "bg-dont-s",
     line: "border-l-dont",
     hl: "var(--color-dont-hl)",

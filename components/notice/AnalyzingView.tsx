@@ -31,7 +31,7 @@ export function AnalyzingView({ stage, textInput, onCancel }: AnalyzingViewProps
       <div role="status" aria-live="polite" className="space-y-1">
         <h2 className="text-[18px] font-bold">쭉이가 중요한 곳에 줄 치는 중…</h2>
         <p className="text-[13px] text-ink-2">{CURRENT[current]}</p>
-        {slow && <p className="text-[13px] font-semibold text-risk">조금 오래 걸리고 있어요</p>}
+        {slow && <p className="text-[13px] font-semibold text-risk-t">조금 오래 걸리고 있어요</p>}
       </div>
       <StageSteps stage={stage} textInput={textInput} />
       <ul aria-hidden="true" className="w-full max-w-[520px] space-y-3 text-left">

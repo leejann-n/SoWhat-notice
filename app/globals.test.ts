@@ -7,7 +7,7 @@ const theme = css.slice(css.indexOf("@theme"));
 
 describe("globals.css (DESIGN.md 1·4장)", () => {
   it.each([
-    ["ink", "#111111"], ["ink-2", "#45464a"], ["muted", "#8a8b90"], ["canvas", "#f5f5f2"],
+    ["ink", "#111111"], ["ink-2", "#45464a"], ["muted", "#6b6c72"], ["canvas", "#f5f5f2"],
     ["surface", "#ffffff"], ["line", "#e6e6e1"], ["line-2", "#d6d6d0"],
     ["lime", "#d4f75c"], ["lime-d", "#9cc41a"], ["lime-s", "#eefbc4"],
     ["deadline", "#e5484d"], ["deadline-s", "#ffe4e2"], ["deadline-hl", "#ffdcd8"],
@@ -47,5 +47,29 @@ describe("globals.css (DESIGN.md 1·4장)", () => {
   it("동작 줄이기에서는 모든 애니메이션을 끈다", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none !important/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*transition: none !important/);
+  });
+});
+
+describe("글자 대비 4.5:1 (PRD 14장)", () => {
+  const color = (name: string) => theme.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`))![1];
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) =>
+      c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it.each([
+    ["muted", "surface"], ["muted", "canvas"], ["ink-2", "canvas"],
+    ["deadline-t", "surface"], ["deadline-t", "deadline-s"], ["deadline-t", "canvas"],
+    ["todo-t", "surface"], ["todo-t", "todo-s"],
+    ["risk-t", "surface"], ["risk-t", "risk-s"], ["risk-t", "canvas"],
+    ["dont-t", "surface"], ["dont-t", "dont-s"],
+  ])("%s 글자는 %s 위에서 4.5:1 이상", (fg, bg) => {
+    expect(ratio(color(fg), color(bg))).toBeGreaterThanOrEqual(4.5);
   });
 });

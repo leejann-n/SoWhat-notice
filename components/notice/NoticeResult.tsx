@@ -15,6 +15,7 @@ import { ItemEditor } from "./ItemEditor";
 import { ItemGroups } from "./ItemGroups";
 import { MemoActions, MemoBody } from "./MemoBody";
 import { MemoPanel } from "./MemoPanel";
+import { CalendarMenu } from "./CalendarMenu";
 import { NoticeHeader } from "./NoticeHeader";
 import { SourcePane } from "./SourcePane";
 import { useLeaveGuard } from "./useLeaveGuard";
@@ -204,6 +205,7 @@ export function NoticeResult({ id }: { id: string }) {
     <MemoActions
       done={memoItem.done}
       onToggleDone={() => toggleDone(memoItem.id)}
+      calendar={<CalendarMenu notice={notice} items={[memoItem]} placement="up" className="flex-1" />}
       onEdit={
         wide
           ? undefined
@@ -230,6 +232,7 @@ export function NoticeResult({ id }: { id: string }) {
         onTitle={(title) => change((n) => ({ ...n, title }))}
         onReview={goFirstReview}
         onSave={onSave}
+        calendar={<CalendarMenu notice={notice} items={items} />}
         onLeave={onLeave}
       />
       {isExample && (

@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowLeft, Calendar, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";
 import { focusRing } from "@/components/ui/styles";
 import { NO_TITLE } from "@/hooks/useNoticeDraft";
@@ -18,6 +18,8 @@ interface NoticeHeaderProps {
   onTitle: (title: string) => void;
   onReview: () => void;
   onSave: () => void;
+  /** [📅 캘린더] 메뉴 (FR-29) */
+  calendar: ReactNode;
   /** 저장 전이면 떠나기 전에 확인한다 */
   onLeave: (event: React.MouseEvent) => void;
 }
@@ -31,6 +33,7 @@ export function NoticeHeader({
   onTitle,
   onReview,
   onSave,
+  calendar,
   onLeave,
 }: NoticeHeaderProps) {
   const [editing, setEditing] = useState(false);
@@ -86,15 +89,12 @@ export function NoticeHeader({
           <button
             type="button"
             onClick={onReview}
-            className={`h-8 rounded-full border border-risk px-3 text-[13px] font-semibold whitespace-nowrap text-risk hover:bg-risk-s ${focusRing}`}
+            className={`h-8 rounded-full border border-risk px-3 text-[13px] font-semibold whitespace-nowrap text-risk-t hover:bg-risk-s ${focusRing}`}
           >
             확인 필요 <span className="num">{reviewCount}</span>
           </button>
         )}
-        <Button size="sm" variant="line" disabled title="곧 만나요">
-          <Calendar aria-hidden="true" className="size-3.5" />
-          캘린더
-        </Button>
+        {calendar}
         {showSave && (
           <Button size="sm" onClick={onSave} disabled={saving}>
             저장

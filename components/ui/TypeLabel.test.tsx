@@ -4,10 +4,10 @@ import { TypeLabel } from "./TypeLabel";
 
 describe("TypeLabel", () => {
   it.each([
-    ["deadline", "마감", "text-deadline", "bg-deadline-s"],
-    ["todo", "할 일", "text-todo", "bg-todo-s"],
-    ["risk", "놓치면", "text-risk", "bg-risk-s"],
-    ["dont", "금지", "text-dont", "bg-dont-s"],
+    ["deadline", "마감", "text-deadline-t", "bg-deadline-s"],
+    ["todo", "할 일", "text-todo-t", "bg-todo-s"],
+    ["risk", "놓치면", "text-risk-t", "bg-risk-s"],
+    ["dont", "금지", "text-dont-t", "bg-dont-s"],
   ] as const)("%s는 색과 글자 라벨로 구분한다", (type, label, text, bg) => {
     render(<TypeLabel type={type} />);
     const el = screen.getByText(label).closest("[data-type]")!;

@@ -12,7 +12,7 @@ describe("Stamp", () => {
 
   it.each([
     ["hot", ["bg-ink", "text-lime"]],
-    ["warn", ["border-deadline", "text-deadline"]],
+    ["warn", ["border-deadline", "text-deadline-t"]],
     ["gray", ["border-muted", "text-muted"]],
   ] as const)("%s 색", (kind, classes) => {
     render(<Stamp kind={kind} label="X" />);

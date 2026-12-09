@@ -72,7 +72,7 @@ export function ImageInput({ images, messages, onAdd, onRemove }: ImageInputProp
       </label>
 
       {messages.length > 0 && (
-        <div role="status" className="space-y-0.5 text-[13px] font-semibold text-risk">
+        <div role="status" className="space-y-0.5 text-[13px] font-semibold text-risk-t">
           {messages.map((message) => (
             <p key={message}>{message}</p>
           ))}

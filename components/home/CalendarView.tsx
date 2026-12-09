@@ -40,7 +40,7 @@ function Bar({ entry, overdue }: { entry: HomeEntry; overdue: boolean }) {
         overdue && "border border-deadline",
       )}
     >
-      {overdue && <span className="num mr-1 font-bold text-deadline">!</span>}
+      {overdue && <span className="num mr-1 font-bold text-deadline-t">!</span>}
       {item.due?.time && <span className="num mr-1 text-[11px]">{item.due.time}</span>}
       {item.text}
     </span>

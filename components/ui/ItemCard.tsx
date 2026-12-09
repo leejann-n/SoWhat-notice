@@ -123,14 +123,14 @@ export function ItemCard({
                 aria-expanded={reviewOpen}
                 onClick={() => onReview(item.id)}
                 className={clsx(
-                  "rounded-full border border-risk px-2 py-0.5 text-[13px] font-semibold text-risk hover:bg-risk-s",
+                  "rounded-full border border-risk px-2 py-0.5 text-[13px] font-semibold text-risk-t hover:bg-risk-s",
                   focusRing,
                 )}
               >
                 확인 필요
               </button>
             ) : (
-              <span className="rounded-full border border-risk px-2 py-0.5 text-[13px] font-semibold text-risk">
+              <span className="rounded-full border border-risk px-2 py-0.5 text-[13px] font-semibold text-risk-t">
                 확인 필요
               </span>
             ))}
