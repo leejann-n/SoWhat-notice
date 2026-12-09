@@ -420,3 +420,31 @@ describe("오류 처리 (FR-12 · D18)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("예시 체험 (FR-23)", () => {
+  it("initialExample이면 예시 B가 채워진 채로 열린다", () => {
+    render(<NewNotice initialExample />);
+    expect(textbox()).toHaveValue(EXAMPLE_B);
+    expect(submit()).toBeEnabled();
+  });
+
+  it("예시 분석이 실패하면 미리 저장한 결과로 이동하고 '예시 결과' 표시를 남긴다", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 502 }));
+    render(<NewNotice initialExample />);
+    await userEvent.click(submit());
+
+    await waitFor(() => expect(push).toHaveBeenCalledOnce());
+    const pending = loadPending(push.mock.calls[0][0].split("/").pop());
+    expect(pending).toMatchObject({ example: true, source: "text" });
+    expect(pending?.result.items.length).toBe(7);
+  });
+
+  it("내 공지는 실패해도 예시 결과로 바꿔치지 않는다", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 502 }));
+    render(<NewNotice />);
+    await userEvent.type(textbox(), long);
+    await userEvent.click(submit());
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+});

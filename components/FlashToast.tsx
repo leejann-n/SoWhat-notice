@@ -18,7 +18,7 @@ export function FlashToast() {
 
   if (!message) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] sm:bottom-6 flex justify-center px-4">
       <div className="pointer-events-auto w-full max-w-[420px]">
         <Toast message={message} onClose={() => setMessage(null)} />
       </div>

@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnalyzeResult } from "@/lib/ai/protocol";
 import { takeFlash } from "@/lib/client/flash";
 import { savePending } from "@/lib/client/pending";
@@ -323,5 +323,31 @@ describe("결과 화면: 저장 (FR-17)", () => {
     expect(push).not.toHaveBeenCalled();
     setItem.mockRestore();
     await act(async () => {});
+  });
+});
+
+describe("결과 화면: 홈에서 오는 길 (FR-21 · FR-23)", () => {
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it("?item=을 달고 오면 그 항목의 근거 하이라이트로 스크롤한다", async () => {
+    const id = await seedStored();
+    window.history.replaceState({}, "", `/notice/${id}?item=d1`);
+    render(<NoticeResult id={id} />);
+    await screen.findByText("과제 제출");
+    await waitFor(() => {
+      const scrolled = vi.mocked(Element.prototype.scrollIntoView).mock.contexts as HTMLElement[];
+      expect(scrolled.some((el) => el.getAttribute("data-evidence")?.split(" ").includes("d1"))).toBe(true);
+    });
+  });
+
+  it("미리 저장한 예시 결과는 '예시 결과예요'를 보여 주고, 저장한 공지에는 보이지 않는다", async () => {
+    const pendingId = savePending({ result, noticeDate: "2026-12-09", source: "text", example: true });
+    const first = render(<NoticeResult id={pendingId} />);
+    expect(await screen.findByRole("status")).toHaveTextContent("예시 결과예요");
+    first.unmount();
+
+    render(<NoticeResult id={await seedStored()} />);
+    await screen.findByText("과제 제출");
+    expect(screen.queryByText(/예시 결과예요/)).toBeNull();
   });
 });

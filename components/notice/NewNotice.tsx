@@ -11,6 +11,7 @@ import { savePending } from "@/lib/client/pending";
 import { createStagePacer, type StagePacer } from "@/lib/client/stagePacer";
 import { resizeImage } from "@/lib/client/resizeImage";
 import { todayInSeoul } from "@/lib/core/dates";
+import { exampleBResult } from "@/lib/exampleResult";
 import { EXAMPLE_B } from "@/lib/examples";
 import { AnalyzingView } from "./AnalyzingView";
 import { ImageInput } from "./ImageInput";
@@ -28,10 +29,10 @@ const RESIZE_FAILED = "이미지를 처리하지 못했어요. 다른 이미지�
 const number = (n: number) => n.toLocaleString("en-US");
 
 /** 던지기(7.3)와 분석 중(7.4) 화면. 입력은 분석 중에도 이 상태에 남아 있어서 오류·취소 뒤에도 보존된다 */
-export function NewNotice() {
+export function NewNotice({ initialExample = false }: { initialExample?: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("text");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialExample ? EXAMPLE_B : "");
   const [images, setImages] = useState<File[]>([]);
   const [imageMessages, setImageMessages] = useState<string[]>([]);
   const [noticeDate, setNoticeDate] = useState(() => todayInSeoul());
@@ -123,6 +124,12 @@ export function NewNotice() {
     } catch (failure) {
       paced.stop();
       if (failure instanceof AnalyzeCancelled || controller.signal.aborted) return;
+      // 예시 공지는 AI가 실패해도 미리 저장한 결과로 체험할 수 있다 (FR-23)
+      if (mode === "text" && text === EXAMPLE_B) {
+        const id = savePending({ result: exampleBResult(noticeDate), noticeDate, source: "text", example: true });
+        router.push(`/notice/${id}`);
+        return;
+      }
       setError(failure instanceof Error ? failure.message : "문제가 생겼어요. 잠시 후 다시 시도해 주세요");
       setPhase("input");
     }

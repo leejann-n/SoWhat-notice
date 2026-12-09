@@ -8,6 +8,8 @@ export interface PendingNotice {
   result: AnalyzeResult;
   noticeDate: string;
   source: "text" | "image";
+  /** 미리 저장한 예시 결과라서 "예시 결과예요"를 보여 준다 (FR-23) */
+  example?: boolean;
 }
 
 const KEY = (id: string) => `sowhat:pending:${id}`;
@@ -17,6 +19,7 @@ const shape = z.object({
   result: z.object({ rawText: z.string(), title: z.string(), items: z.array(z.unknown()), isNotice: z.boolean() }),
   noticeDate: z.string(),
   source: z.enum(["text", "image"]),
+  example: z.boolean().optional(),
 });
 
 export function savePending(pending: PendingNotice): string {

@@ -23,7 +23,9 @@ export function Tile({ label, value, sub, tone = "plain" }: TileProps) {
       <p className={clsx("mt-1 text-[32px] leading-none font-extrabold tabular-nums", ink && "text-lime")}>
         {value}
       </p>
-      {sub && <p className={clsx("mt-2 text-[13px]", ink ? "text-line-2" : "text-ink-2")}>{sub}</p>}
+      {sub && (
+        <p className={clsx("mt-2 text-[13px] whitespace-pre-line", ink ? "text-line-2" : "text-ink-2")}>{sub}</p>
+      )}
     </div>
   );
 }

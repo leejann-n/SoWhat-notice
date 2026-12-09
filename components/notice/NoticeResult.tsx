@@ -8,6 +8,7 @@ import { Button, BottomSheet, SegmentedControl, Toast } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useNoticeDraft } from "@/hooks/useNoticeDraft";
 import { setFlash } from "@/lib/client/flash";
+import { loadPending } from "@/lib/client/pending";
 import { acknowledgeItem, addItem, editItem, removeItem, restoreItem, type Draft } from "@/lib/core/items";
 import type { Item } from "@/lib/core/types";
 import { ItemEditor } from "./ItemEditor";
@@ -56,6 +57,7 @@ export function NoticeResult({ id }: { id: string }) {
   const items = useMemo(() => notice?.items ?? [], [notice]);
   const reviewItems = items.filter((i) => i.needsReview);
   const memoItem = items.find((i) => i.id === memoId) ?? null;
+  const isExample = status === "ready" && !persisted && loadPending(id)?.example === true;
 
   /** 강조는 지금 시작해서 1.5초 뒤에 끈다. 스크롤은 화면(탭)이 바뀐 다음 그려진 뒤에 한다 */
   const focusOn = useCallback((target: FocusRequest["target"], ids: string[]) => {
@@ -77,6 +79,18 @@ export function NoticeResult({ id }: { id: string }) {
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
   }, [requestN]);
+
+  // 홈의 메모에서 [원문에서 보기]로 오면(?item=) 그 항목의 근거 하이라이트로 간다 (FR-21)
+  const deepLink = useRef<string | null>(null);
+  useEffect(() => {
+    deepLink.current = new URLSearchParams(window.location.search).get("item");
+  }, []);
+  useEffect(() => {
+    if (status !== "ready" || !deepLink.current) return;
+    const target = items.find((i) => i.id === deepLink.current);
+    deepLink.current = null;
+    if (target) showSource(target);
+  });
 
   // 카드를 누르면: 데스크톱은 원문 근거로 이동 + 메모 패널, 모바일은 메모 시트 (D36)
   function openCard(itemId: string) {
@@ -218,6 +232,11 @@ export function NoticeResult({ id }: { id: string }) {
         onSave={onSave}
         onLeave={onLeave}
       />
+      {isExample && (
+        <p role="status" className="shrink-0 bg-lime-s px-4 py-2 text-[13px] font-semibold text-ink sm:px-6">
+          예시 결과예요. AI가 잠시 응답하지 않아 미리 저장해 둔 결과를 보여 드려요
+        </p>
+      )}
       {error && (
         <p role="alert" className="shrink-0 bg-risk-s px-4 py-2 text-[13px] font-semibold text-ink sm:px-6">
           저장하지 못했어요. {error}
