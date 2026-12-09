@@ -1,0 +1,40 @@
+{
+  "noticeDate": "2026-12-09",
+  "isNotice": true,
+  "reviewed": false,
+  "items": [
+    {
+      "type": "deadline",
+      "text": "커리어 토크 사전 신청하기",
+      "due_date": "2026-12-15",
+      "quote": "사전 신청: bit.ly/devtalk-1217 (12월 15일 화요일 마감)"
+    },
+    {
+      "type": "deadline",
+      "text": "커리어 토크 참석하기",
+      "due_date": "2026-12-17",
+      "due_time": "19:30",
+      "quote": "12월 17일(목) 저녁 7시 30분 ~ 9시"
+    },
+    {
+      "type": "todo",
+      "text": "입장할 때 신청 문자 보여 주기",
+      "quote": "입장 시 신청자 명단을 확인하니 신청 문자를 보여 주세요."
+    },
+    {
+      "type": "todo",
+      "text": "질문 신청 폼에 미리 남기기",
+      "quote": "질문은 신청 폼에 미리 남기면 우선 답변해 드려요."
+    },
+    {
+      "type": "risk",
+      "text": "선착순 50명 마감",
+      "quote": "선착순 50명"
+    },
+    {
+      "type": "dont",
+      "text": "연사 슬라이드 촬영하지 않기",
+      "quote": "행사 중 연사 슬라이드 촬영은 금지입니다."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "noticeDate": "2026-12-22",
+  "isNotice": true,
+  "reviewed": false,
+  "items": [
+    {
+      "type": "deadline",
+      "text": "신분증 가지고 본사 2층 라운지로 출근하기",
+      "due_date": "2026-12-28",
+      "due_time": "09:30",
+      "quote": "오전 9시 30분까지 본사 2층 라운지로 출근해 주세요."
+    },
+    {
+      "type": "deadline",
+      "text": "통장 사본·등본 PDF 준비해 인사 서류 작성하기",
+      "due_date": "2026-12-28",
+      "due_time": "14:00",
+      "quote": "오후 2시: 인사 서류 작성 — 통장 사본, 주민등록등본(최근 3개월 이내)을 PDF로 준비해 오세요."
+    },
+    {
+      "type": "deadline",
+      "text": "보안 서약서 서명하기",
+      "due_date": "2026-12-29",
+      "due_time": "11:00",
+      "quote": "오전 11시: 보안 서약서 서명 및 출입증 사진 촬영"
+    },
+    {
+      "type": "deadline",
+      "text": "CEO 미팅 참석하기",
+      "due_date": "2026-12-30",
+      "due_time": "15:00",
+      "quote": "오후 3시: 신규 입사자 점심 겸 CEO 미팅"
+    },
+    {
+      "type": "todo",
+      "text": "사내 메신저 프로필 사진 등록하기",
+      "altTypes": [
+        "deadline"
+      ],
+      "quote": "입사 첫 주 안에 사내 메신저 프로필 사진을 등록해 주세요."
+    },
+    {
+      "type": "risk",
+      "text": "급여 계좌 미등록 시 급여 지연",
+      "quote": "급여 계좌가 등록되지 않으면 1월 급여 지급이 지연될 수 있습니다."
+    },
+    {
+      "type": "dont",
+      "text": "출입증 전에는 보안 구역 출입하지 않기",
+      "quote": "출입증이 나오기 전까지 보안 구역에는 출입할 수 없어요."
+    },
+    {
+      "type": "deadline",
+      "text": "종무식 후 4시 조기 퇴근",
+      "due_date": "2026-12-31",
+      "due_time": "16:00",
+      "optional": true,
+      "altTypes": [
+        "todo",
+        "risk",
+        "dont"
+      ],
+      "quote": "종무식으로 오후 4시 조기 퇴근"
+    },
+    {
+      "type": "deadline",
+      "text": "신정 휴무",
+      "due_date": "2027-01-01",
+      "optional": true,
+      "altTypes": [
+        "todo",
+        "risk",
+        "dont"
+      ],
+      "quote": "신정 휴무"
+    }
+  ]
+}

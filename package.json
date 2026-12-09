@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "eval": "node -e \"console.log('eval: 아직 준비 중이에요 (FR-34)')\"",
+    "eval": "tsx eval/run.ts",
     "eval:chat": "node -e \"console.log('eval:chat: 아직 준비 중이에요 (FR-37)')\""
   },
   "dependencies": {
@@ -40,6 +40,7 @@
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.0.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

@@ -1,0 +1,44 @@
+{
+  "noticeDate": "2026-12-09",
+  "isNotice": true,
+  "reviewed": false,
+  "items": [
+    {
+      "type": "deadline",
+      "text": "줌 회의 참석하기",
+      "due_date": "2026-12-10",
+      "due_time": "10:00",
+      "quote": "내일 오전 10시에 줌으로 회의해요"
+    },
+    {
+      "type": "deadline",
+      "text": "맡은 화면 와이어프레임 피그마에 올리기",
+      "due_date": "2026-12-10",
+      "due_time": "10:00",
+      "quote": "회의 전까지 각자 맡은 화면 와이어프레임을 피그마에 올려 주세요."
+    },
+    {
+      "type": "risk",
+      "text": "와이어프레임을 안 올리면 회의 진행 불가",
+      "quote": "안 올리면 회의 진행이 안 돼요"
+    },
+    {
+      "type": "dont",
+      "text": "회의 녹화하지 않기",
+      "quote": "회의 녹화는 하지 말아 주세요"
+    },
+    {
+      "type": "deadline",
+      "text": "하늘님 API 명세 초안 노션에 정리하기",
+      "due_date": "2026-12-11",
+      "due_time": "18:00",
+      "optional": true,
+      "altTypes": [
+        "todo",
+        "risk",
+        "dont"
+      ],
+      "quote": "하늘님은 금요일 오후 6시까지 API 명세 초안 노션에 정리 부탁해요"
+    }
+  ]
+}
