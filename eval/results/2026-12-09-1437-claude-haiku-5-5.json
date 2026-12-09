@@ -1,0 +1,4162 @@
+{
+  "model": "claude-haiku-5-5",
+  "ranAt": "2026-12-09T05:37:48.501Z",
+  "unreviewed": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20"
+  ],
+  "summary": {
+    "recall": 0.8677685950413223,
+    "precision": 0.8823529411764706,
+    "dateAccuracy": 0.9375,
+    "typeAccuracy": 0.9459459459459459,
+    "evidencePassRate": 1,
+    "isNoticeAccuracy": 1,
+    "expectReview": {
+      "hit": 1,
+      "total": 1
+    },
+    "counts": {
+      "recall": [
+        105,
+        121
+      ],
+      "precision": [
+        105,
+        119
+      ],
+      "dateAccuracy": [
+        45,
+        48
+      ],
+      "typeAccuracy": [
+        105,
+        111
+      ]
+    },
+    "passed": {
+      "recall": true,
+      "precision": true,
+      "dateAccuracy": true,
+      "typeAccuracy": true
+    },
+    "errors": 0,
+    "avgMs": 5562,
+    "maxMs": 9623
+  },
+  "notices": [
+    {
+      "id": "01",
+      "file": "01.txt",
+      "ms": 4586,
+      "score": {
+        "goldRequired": 6,
+        "hit": 5,
+        "predCounted": 6,
+        "tp": 5,
+        "dateTotal": 2,
+        "dateCorrect": 2,
+        "typeTotal": 5,
+        "typeCorrect": 5,
+        "evidenceTotal": 6,
+        "evidencePassed": 6,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "todo",
+            "text": "파일명 「팀명_중간발표.pdf」 지키기",
+            "quote": "파일명은 \"팀명_중간발표.pdf\" 형식으로"
+          }
+        ],
+        "extra": [
+          {
+            "type": "todo",
+            "text": "발표 시간 10분 이내로 맞추기",
+            "quote": "팀별 발표 시간은 10분, 질의응답은 5분입니다. 시간을 넘기면 발표가 중단될 수 있습니다."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[공지] 팀 프로젝트 중간 발표 안내\n\n안녕하세요, 운영팀입니다.\n다음 주 화요일 오후 2시에 팀 프로젝트 중간 발표가 진행됩니다. 장소는 4층 대강의실입니다.\n\n발표 자료는 발표 전날 밤 10시까지 팀 채널에 PDF로 올려 주세요. 파일명은 \"팀명_중간발표.pdf\" 형식으로 맞춰 주시기 바랍니다.\n팀별 발표 시간은 10분, 질의응답은 5분입니다. 시간을 넘기면 발표가 중단될 수 있습니다.\n발표 순서는 당일 추첨으로 정합니다.\n\n발표 중 다른 팀 발표 화면을 촬영하거나 녹화하는 것은 금지입니다.\n10분 이상 지각한 팀은 발표 점수에서 감점됩니다.\n\n문의는 운영팀 채널로 남겨 주세요.\n",
+      "items": [
+        {
+          "id": "VDiNQPHObu",
+          "type": "deadline",
+          "text": "중간 발표 참석하기",
+          "detail": "발표 순서는 당일 추첨으로 정함",
+          "due": {
+            "date": "2026-12-15",
+            "time": "14:00",
+            "raw": "다음 주 화요일 오후 2시"
+          },
+          "evidence": {
+            "quote": "다음 주 화요일 오후 2시에 팀 프로젝트 중간 발표가 진행됩니다.",
+            "start": 37,
+            "end": 73
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "장소",
+                "value": "4층 대강의실"
+              },
+              {
+                "label": "일시",
+                "value": "12/15(화) 14:00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "uL-EHJLDXo",
+          "type": "deadline",
+          "text": "발표 자료 PDF 팀 채널에 제출하기",
+          "detail": "파일명은 \"팀명_중간발표.pdf\" 형식으로 맞추기",
+          "due": {
+            "date": "2026-12-14",
+            "time": "22:00",
+            "raw": "발표 전날 밤 10시"
+          },
+          "evidence": {
+            "quote": "발표 자료는 발표 전날 밤 10시까지 팀 채널에 PDF로 올려 주세요.",
+            "start": 91,
+            "end": 130
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "팀 채널"
+              },
+              {
+                "label": "기타",
+                "value": "PDF, 파일명 팀명_중간발표.pdf"
+              }
+            ]
+          }
+        },
+        {
+          "id": "GP46PKYb6u",
+          "type": "todo",
+          "text": "발표 시간 10분 이내로 맞추기",
+          "detail": "질의응답은 5분이며, 시간을 넘기면 발표가 중단될 수 있음",
+          "evidence": {
+            "quote": "팀별 발표 시간은 10분, 질의응답은 5분입니다. 시간을 넘기면 발표가 중단될 수 있습니다.",
+            "start": 168,
+            "end": 219
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "기타",
+                "value": "발표 10분, 질의응답 5분"
+              }
+            ]
+          }
+        },
+        {
+          "id": "XLpg4Yl1Ee",
+          "type": "risk",
+          "text": "발표 시간 초과 시 발표 중단 가능",
+          "evidence": {
+            "quote": "시간을 넘기면 발표가 중단될 수 있습니다.",
+            "start": 196,
+            "end": 219
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "GR4R9dJmi4",
+          "type": "risk",
+          "text": "10분 이상 지각 시 발표 점수 감점",
+          "evidence": {
+            "quote": "10분 이상 지각한 팀은 발표 점수에서 감점됩니다.",
+            "start": 280,
+            "end": 308
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "JxKL6qufMN",
+          "type": "dont",
+          "text": "다른 팀 발표 화면 촬영·녹화하지 않기",
+          "evidence": {
+            "quote": "발표 중 다른 팀 발표 화면을 촬영하거나 녹화하는 것은 금지입니다.",
+            "start": 242,
+            "end": 279
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "file": "02.txt",
+      "ms": 6035,
+      "score": {
+        "goldRequired": 7,
+        "hit": 5,
+        "predCounted": 7,
+        "tp": 5,
+        "dateTotal": 0,
+        "dateCorrect": 0,
+        "typeTotal": 7,
+        "typeCorrect": 5,
+        "evidenceTotal": 7,
+        "evidencePassed": 7,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "todo",
+            "text": "조퇴는 당일 오전 9시까지 신청하기",
+            "quote": "조퇴는 당일 오전 9시까지 신청해야 합니다."
+          },
+          {
+            "type": "risk",
+            "text": "금요일 18시 출결 확정 후 수정 어려움",
+            "quote": "매주 금요일 오후 6시에 그 주 출결이 확정되며, 확정 이후에는 수정이 어렵습니다."
+          }
+        ],
+        "extra": [
+          {
+            "type": "deadline",
+            "text": "조퇴는 당일 오전 9시까지 신청하기",
+            "quote": "조퇴는 당일 오전 9시까지 신청해야 합니다."
+          },
+          {
+            "type": "todo",
+            "text": "매주 금요일 18시 이후 출결 수정 불가 확인하기",
+            "quote": "매주 금요일 오후 6시에 그 주 출결이 확정되며, 확정 이후에는 수정이 어렵습니다."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [
+          {
+            "text": "조퇴는 당일 오전 9시까지 신청하기",
+            "expected": "todo",
+            "actual": "deadline"
+          },
+          {
+            "text": "금요일 18시 출결 확정 후 수정 어려움",
+            "expected": "risk",
+            "actual": "todo"
+          }
+        ],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[출결 안내] 12월 휴가·조퇴 신청 방법\n\n12월부터 휴가와 조퇴 신청 방식이 바뀝니다.\n휴가는 사용하려는 날의 3일 전까지, 조퇴는 당일 오전 9시까지 신청해야 합니다.\n신청은 출결 신청 폼(https://forms.gle/attend-dec2026)으로만 받습니다. DM이나 단톡으로 보낸 신청은 인정되지 않습니다.\n\n병원 진료로 인한 휴가는 진료확인서를 다음 날까지 폼에 첨부해 주세요.\n매주 금요일 오후 6시에 그 주 출결이 확정되며, 확정 이후에는 수정이 어렵습니다.\n신청 없이 결석하면 무단결석으로 처리되고, 무단결석 3회 시 수료가 제한됩니다.\n",
+      "items": [
+        {
+          "id": "IRT6OH2sSU",
+          "type": "deadline",
+          "text": "조퇴는 당일 오전 9시까지 신청하기",
+          "detail": "조퇴 신청은 당일 오전 9시까지 폼으로 제출",
+          "due": {
+            "date": "2026-11-30",
+            "time": "09:00",
+            "raw": "조퇴는 당일 오전 9시까지"
+          },
+          "evidence": {
+            "quote": "조퇴는 당일 오전 9시까지 신청해야 합니다.",
+            "start": 72,
+            "end": 96
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "low_confidence"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://forms.gle/attend-dec2026",
+                "label": "출결 신청 폼"
+              }
+            ],
+            "facts": [
+              {
+                "label": "신청 방법",
+                "value": "출결 신청 폼"
+              }
+            ]
+          }
+        },
+        {
+          "id": "93REouuXjS",
+          "type": "todo",
+          "text": "휴가를 사용하려는 날의 3일 전까지 신청하기",
+          "detail": "휴가 신청은 사용일 3일 전까지 폼으로 제출",
+          "evidence": {
+            "quote": "휴가는 사용하려는 날의 3일 전까지, 조퇴는 당일 오전 9시까지 신청해야 합니다.",
+            "start": 51,
+            "end": 96
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "low_confidence",
+            "date_invalid",
+            "type_corrected"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://forms.gle/attend-dec2026",
+                "label": "출결 신청 폼"
+              }
+            ],
+            "facts": [
+              {
+                "label": "신청 방법",
+                "value": "출결 신청 폼"
+              }
+            ]
+          }
+        },
+        {
+          "id": "uzaNLdZE79",
+          "type": "todo",
+          "text": "휴가·조퇴는 출결 신청 폼으로 신청하기",
+          "detail": "DM·단톡으로 보낸 신청은 인정되지 않음",
+          "evidence": {
+            "quote": "신청은 출결 신청 폼(https://forms.gle/attend-dec2026)으로만 받습니다.",
+            "start": 97,
+            "end": 151
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://forms.gle/attend-dec2026",
+                "label": "출결 신청 폼"
+              }
+            ],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "출결 신청 폼"
+              }
+            ]
+          }
+        },
+        {
+          "id": "6gTxAMgToM",
+          "type": "todo",
+          "text": "병원 진료 휴가는 진료확인서를 다음 날까지 첨부하기",
+          "detail": "진료확인서를 출결 신청 폼에 첨부",
+          "evidence": {
+            "quote": "병원 진료로 인한 휴가는 진료확인서를 다음 날까지 폼에 첨부해 주세요.",
+            "start": 181,
+            "end": 220
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "low_confidence",
+            "date_invalid",
+            "type_corrected"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://forms.gle/attend-dec2026",
+                "label": "출결 신청 폼"
+              }
+            ],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "진료확인서"
+              },
+              {
+                "label": "제출처",
+                "value": "출결 신청 폼"
+              }
+            ]
+          }
+        },
+        {
+          "id": "0EpGGiuF1R",
+          "type": "todo",
+          "text": "매주 금요일 18시 이후 출결 수정 불가 확인하기",
+          "detail": "매주 금요일 오후 6시에 그 주 출결 확정, 이후 수정 어려움",
+          "evidence": {
+            "quote": "매주 금요일 오후 6시에 그 주 출결이 확정되며, 확정 이후에는 수정이 어렵습니다.",
+            "start": 221,
+            "end": 267
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "low_confidence",
+            "date_invalid",
+            "type_corrected"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "9ujDET7QeV",
+          "type": "risk",
+          "text": "신청 없이 결석하면 무단결석 처리됨",
+          "detail": "무단결석 3회 시 수료가 제한됨",
+          "evidence": {
+            "quote": "신청 없이 결석하면 무단결석으로 처리되고, 무단결석 3회 시 수료가 제한됩니다.",
+            "start": 268,
+            "end": 312
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "ciqJmty8c8",
+          "type": "dont",
+          "text": "휴가·조퇴를 DM이나 단톡으로 신청하지 않기",
+          "detail": "해당 방식의 신청은 인정되지 않음",
+          "evidence": {
+            "quote": "DM이나 단톡으로 보낸 신청은 인정되지 않습니다.",
+            "start": 152,
+            "end": 179
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "file": "03.txt",
+      "ms": 5672,
+      "score": {
+        "goldRequired": 7,
+        "hit": 7,
+        "predCounted": 7,
+        "tp": 7,
+        "dateTotal": 3,
+        "dateCorrect": 2,
+        "typeTotal": 7,
+        "typeCorrect": 7,
+        "evidenceTotal": 7,
+        "evidencePassed": 7,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [],
+        "dateErrors": [
+          {
+            "text": "회비 25,000원 입금하기",
+            "expected": "2026-12-18 23:59",
+            "actual": "2026-12-18"
+          }
+        ],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "📢 2026 송년회 안내 📢\n\n다들 한 해 동안 고생 많았어요!\n올해 송년회는 12월 24일(목) 오후 6시 30분, 합정역 근처 \"모퉁이 키친\" 2층에서 합니다.\n\n✔ 참석 여부: 모레(12/18) 자정까지 아래 링크로 응답해 주세요\n👉 https://forms.gle/yearend-club26\n✔ 회비: 1인 25,000원 / 국민은행 123-45-678901 (예금주 김총무)\n 응답할 때 같이 입금해 주세요\n✔ 드레스코드: 빨강이나 초록 포인트 하나!\n✔ 마니또 선물은 1만 원 이하로 준비해 오기\n\n입금 후 불참하시면 회비 환불은 어려워요 ㅠㅠ\n식당 사정상 외부 음식 반입은 안 됩니다.\n",
+      "items": [
+        {
+          "id": "zshkMSd3cl",
+          "type": "deadline",
+          "text": "송년회 참석하기",
+          "detail": "합정역 근처 모퉁이 키친 2층",
+          "due": {
+            "date": "2026-12-24",
+            "time": "18:30",
+            "raw": "12월 24일(목) 오후 6시 30분"
+          },
+          "evidence": {
+            "quote": "올해 송년회는 12월 24일(목) 오후 6시 30분, 합정역 근처 \"모퉁이 키친\" 2층에서 합니다.",
+            "start": 38,
+            "end": 93
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/24(목) 18:30"
+              },
+              {
+                "label": "장소",
+                "value": "합정역 근처 모퉁이 키친 2층"
+              }
+            ]
+          }
+        },
+        {
+          "id": "on5nxzVyNe",
+          "type": "deadline",
+          "text": "송년회 참석 여부 응답하기",
+          "detail": "구글 폼 링크로 응답. 응답할 때 회비도 함께 입금",
+          "due": {
+            "date": "2026-12-18",
+            "time": "23:59",
+            "raw": "모레(12/18) 자정"
+          },
+          "evidence": {
+            "quote": "모레(12/18) 자정까지 아래 링크로 응답해 주세요",
+            "start": 104,
+            "end": 133
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://forms.gle/yearend-club26",
+                "label": "참석 응답 폼"
+              }
+            ],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/18(금) 23:59"
+              },
+              {
+                "label": "연락처",
+                "value": "김총무"
+              }
+            ]
+          }
+        },
+        {
+          "id": "x_k3FVnShp",
+          "type": "deadline",
+          "text": "송년회 회비 1인 25,000원 입금하기",
+          "detail": "응답할 때 같이 입금. 입금 후 불참하면 환불 어려움",
+          "due": {
+            "date": "2026-12-18",
+            "raw": "응답할 때 같이 입금"
+          },
+          "evidence": {
+            "quote": "응답할 때 같이 입금해 주세요",
+            "start": 219,
+            "end": 235
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "금액",
+                "value": "1인 25,000원"
+              },
+              {
+                "label": "계좌",
+                "value": "국민은행 123-45-678901 (김총무)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "AUcXOVctXN",
+          "type": "todo",
+          "text": "빨강 또는 초록 포인트 의상 준비하기",
+          "detail": "드레스코드: 빨강이나 초록 포인트 하나",
+          "evidence": {
+            "quote": "드레스코드: 빨강이나 초록 포인트 하나!",
+            "start": 238,
+            "end": 260
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "9GYlFyrR_m",
+          "type": "todo",
+          "text": "마니또 선물 1만 원 이하로 준비하기",
+          "evidence": {
+            "quote": "마니또 선물은 1만 원 이하로 준비해 오기",
+            "start": 263,
+            "end": 286
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "금액",
+                "value": "1만 원 이하"
+              }
+            ]
+          }
+        },
+        {
+          "id": "TtKk5VhSZX",
+          "type": "risk",
+          "text": "입금 후 불참 시 회비 환불 어려움",
+          "evidence": {
+            "quote": "입금 후 불참하시면 회비 환불은 어려워요 ㅠㅠ",
+            "start": 288,
+            "end": 313
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "ZLmAgMCpwC",
+          "type": "dont",
+          "text": "외부 음식 반입 금지",
+          "evidence": {
+            "quote": "식당 사정상 외부 음식 반입은 안 됩니다.",
+            "start": 314,
+            "end": 337
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "file": "04.txt",
+      "ms": 5032,
+      "score": {
+        "goldRequired": 7,
+        "hit": 7,
+        "predCounted": 7,
+        "tp": 7,
+        "dateTotal": 3,
+        "dateCorrect": 3,
+        "typeTotal": 7,
+        "typeCorrect": 7,
+        "evidenceTotal": 10,
+        "evidencePassed": 10,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[산악회] 12월 정기 산행 공지\n\n일시: 12월 19일(토) 오전 7시 30분 집합\n집합 장소: 북한산성 탐방지원센터 앞\n코스: 북한산성 → 대동문 → 백운대 (약 5시간)\n\n준비물\n- 아이젠 (필수, 미지참 시 산행 불가)\n- 방풍 자켓, 장갑, 여벌 양말\n- 물 1L 이상, 점심 도시락\n- 헤드랜턴\n\n참가 신청은 이번 주 금요일 저녁 8시까지 댓글로 남겨 주세요.\n전날 강수 확률이 70% 이상이면 산행은 취소되고, 금요일 밤 10시에 공지합니다.\n산행 중 음주는 금지입니다. 단독 행동하지 말고 꼭 조별로 움직여 주세요.\n",
+      "items": [
+        {
+          "id": "EasAkhyP3G",
+          "type": "deadline",
+          "text": "북한산성 탐방지원센터 앞 집합하기",
+          "detail": "북한산성 → 대동문 → 백운대 코스, 약 5시간",
+          "due": {
+            "date": "2026-12-19",
+            "time": "07:30",
+            "raw": "12월 19일(토) 오전 7시 30분 집합"
+          },
+          "evidence": {
+            "quote": "일시: 12월 19일(토) 오전 7시 30분 집합",
+            "start": 20,
+            "end": 47
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/19(토) 07:30"
+              },
+              {
+                "label": "장소",
+                "value": "북한산성 탐방지원센터 앞"
+              },
+              {
+                "label": "코스",
+                "value": "북한산성→대동문→백운대 약 5시간"
+              }
+            ]
+          }
+        },
+        {
+          "id": "Li7wetU5As",
+          "type": "deadline",
+          "text": "참가 신청 댓글 남기기",
+          "detail": "댓글로 신청, 이번 주 금요일 저녁 8시까지",
+          "due": {
+            "date": "2026-12-18",
+            "time": "20:00",
+            "raw": "이번 주 금요일 저녁 8시"
+          },
+          "evidence": {
+            "quote": "참가 신청은 이번 주 금요일 저녁 8시까지 댓글로 남겨 주세요.",
+            "start": 172,
+            "end": 207
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "신청 방법",
+                "value": "댓글"
+              },
+              {
+                "label": "일시",
+                "value": "12/18(금) 20:00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hYQP-rwRPb",
+          "type": "deadline",
+          "text": "산행 취소 여부 확인하기",
+          "detail": "전날 강수 확률 70% 이상이면 취소, 금요일 밤 10시 공지",
+          "due": {
+            "date": "2026-12-18",
+            "time": "22:00",
+            "raw": "금요일 밤 10시"
+          },
+          "evidence": {
+            "quote": "전날 강수 확률이 70% 이상이면 산행은 취소되고, 금요일 밤 10시에 공지합니다.",
+            "start": 208,
+            "end": 254
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "date_ambiguous"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "기타",
+                "value": "강수 확률 70% 이상 시 취소"
+              }
+            ]
+          }
+        },
+        {
+          "id": "umeNxO0YUt",
+          "type": "todo",
+          "text": "아이젠 챙기기",
+          "detail": "필수, 미지참 시 산행 불가",
+          "evidence": {
+            "quote": "아이젠 (필수, 미지참 시 산행 불가)",
+            "start": 105,
+            "end": 126
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "아이젠"
+              }
+            ]
+          }
+        },
+        {
+          "id": "4whpMKk170",
+          "type": "todo",
+          "text": "방풍 자켓·장갑·여벌 양말 챙기기",
+          "detail": "방풍 자켓, 장갑, 여벌 양말",
+          "evidence": {
+            "quote": "방풍 자켓, 장갑, 여벌 양말",
+            "start": 129,
+            "end": 145
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "방풍 자켓, 장갑, 여벌 양말"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tYlQ_VqHxA",
+          "type": "todo",
+          "text": "물 1L 이상과 점심 도시락 챙기기",
+          "detail": "물 1L 이상, 점심 도시락",
+          "evidence": {
+            "quote": "물 1L 이상, 점심 도시락",
+            "start": 148,
+            "end": 163
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "물 1L 이상, 점심 도시락"
+              }
+            ]
+          }
+        },
+        {
+          "id": "MD6fLtLMj7",
+          "type": "todo",
+          "text": "헤드랜턴 챙기기",
+          "evidence": {
+            "quote": "헤드랜턴",
+            "start": 166,
+            "end": 170
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "헤드랜턴"
+              }
+            ]
+          }
+        },
+        {
+          "id": "2SIoPgloQU",
+          "type": "risk",
+          "text": "아이젠 미지참 시 산행 불가",
+          "detail": "아이젠은 필수 준비물",
+          "evidence": {
+            "quote": "아이젠 (필수, 미지참 시 산행 불가)",
+            "start": 105,
+            "end": 126
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "RQA4zL47ZF",
+          "type": "dont",
+          "text": "산행 중 음주하지 않기",
+          "evidence": {
+            "quote": "산행 중 음주는 금지입니다.",
+            "start": 255,
+            "end": 270
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "oXJbRsy3SH",
+          "type": "dont",
+          "text": "단독 행동하지 않고 조별로 움직이기",
+          "evidence": {
+            "quote": "단독 행동하지 말고 꼭 조별로 움직여 주세요.",
+            "start": 271,
+            "end": 296
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "file": "05.txt",
+      "ms": 4941,
+      "score": {
+        "goldRequired": 7,
+        "hit": 6,
+        "predCounted": 6,
+        "tp": 6,
+        "dateTotal": 2,
+        "dateCorrect": 2,
+        "typeTotal": 6,
+        "typeCorrect": 6,
+        "evidenceTotal": 6,
+        "evidencePassed": 6,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "deadline",
+            "text": "현장체험학습 참여하기",
+            "due_date": "2026-12-22",
+            "due_time": "09:00",
+            "quote": "1. 일시: 2026년 12월 22일(화) 09:00 ~ 15:00"
+          }
+        ],
+        "extra": [],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "가정통신문 제2026-87호\n\n겨울 현장체험학습(과학관) 안내\n\n학부모님께,\n본교 3학년은 아래와 같이 국립과천과학관 현장체험학습을 실시합니다.\n\n1. 일시: 2026년 12월 22일(화) 09:00 ~ 15:00\n2. 장소: 국립과천과학관\n3. 참가비: 12,000원 (입장료 및 차량비)\n4. 준비물: 도시락, 물, 필기도구, 교통안전 조끼(학교 배부)\n\n※ 아래 참가 동의서를 작성하여 12월 15일(화)까지 담임 선생님께 제출해 주십시오.\n※ 참가비는 스쿨뱅킹으로 12월 16일(수)에 출금됩니다. 전날까지 잔액을 확인해 주십시오.\n※ 동의서를 제출하지 않은 학생은 체험학습에 참여할 수 없으며 학교에서 대체 수업을 받습니다.\n※ 안전을 위해 체험학습 중 휴대전화 사용은 제한되며, 개인 간식의 반입은 금지합니다.\n",
+      "items": [
+        {
+          "id": "l_GyDyJRMd",
+          "type": "deadline",
+          "text": "참가 동의서 담임 선생님께 제출하기",
+          "detail": "참가 동의서를 작성해 담임 선생님께 제출",
+          "due": {
+            "date": "2026-12-15",
+            "raw": "12월 15일(화)까지"
+          },
+          "evidence": {
+            "quote": "아래 참가 동의서를 작성하여 12월 15일(화)까지 담임 선생님께 제출해 주십시오.",
+            "start": 203,
+            "end": 249
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "담임 선생님"
+              },
+              {
+                "label": "일시",
+                "value": "12/15(화)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "2KIyDL08D4",
+          "type": "deadline",
+          "text": "참가비 스쿨뱅킹 출금 전 잔액 확인하기",
+          "detail": "참가비 12,000원(입장료 및 차량비)이 출금됨",
+          "due": {
+            "date": "2026-12-15",
+            "raw": "12월 16일(수) 전날까지 잔액 확인"
+          },
+          "evidence": {
+            "quote": "참가비는 스쿨뱅킹으로 12월 16일(수)에 출금됩니다. 전날까지 잔액을 확인해 주십시오.",
+            "start": 252,
+            "end": 301
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "date_invalid"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "금액",
+                "value": "12,000원"
+              },
+              {
+                "label": "일시",
+                "value": "12/16(수) 출금"
+              }
+            ]
+          }
+        },
+        {
+          "id": "jjn4iubEAA",
+          "type": "todo",
+          "text": "체험학습 도시락·물·필기도구 준비하기",
+          "detail": "도시락, 물, 필기도구 준비. 교통안전 조끼는 학교에서 배부",
+          "evidence": {
+            "quote": "준비물: 도시락, 물, 필기도구, 교통안전 조끼(학교 배부)",
+            "start": 166,
+            "end": 199
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "도시락, 물, 필기도구"
+              }
+            ]
+          }
+        },
+        {
+          "id": "soA6kO35WG",
+          "type": "risk",
+          "text": "동의서 미제출 시 체험학습 참여 불가",
+          "detail": "미제출 학생은 체험학습에 참여할 수 없고 학교에서 대체 수업을 받음",
+          "evidence": {
+            "quote": "동의서를 제출하지 않은 학생은 체험학습에 참여할 수 없으며 학교에서 대체 수업을 받습니다.",
+            "start": 304,
+            "end": 354
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "CWPqAIlHMW",
+          "type": "dont",
+          "text": "체험학습 중 휴대전화 사용하지 않기",
+          "detail": "안전을 위해 체험학습 중 휴대전화 사용이 제한됨",
+          "evidence": {
+            "quote": "안전을 위해 체험학습 중 휴대전화 사용은 제한되며",
+            "start": 357,
+            "end": 384
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "j1L1QaE-wH",
+          "type": "dont",
+          "text": "개인 간식 가져가지 않기",
+          "detail": "체험학습에 개인 간식 반입 금지",
+          "evidence": {
+            "quote": "개인 간식의 반입은 금지합니다.",
+            "start": 386,
+            "end": 403
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "file": "06.txt",
+      "ms": 5436,
+      "score": {
+        "goldRequired": 7,
+        "hit": 6,
+        "predCounted": 6,
+        "tp": 6,
+        "dateTotal": 3,
+        "dateCorrect": 3,
+        "typeTotal": 6,
+        "typeCorrect": 6,
+        "evidenceTotal": 6,
+        "evidencePassed": 6,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 1,
+        "expectReviewHit": 1,
+        "missed": [
+          {
+            "type": "risk",
+            "text": "선착순이라 정원이 차면 마감",
+            "quote": "반별 정원은 15명이며 선착순 마감입니다."
+          }
+        ],
+        "extra": [],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[겨울방학 특강 수강 신청 안내]\n\n수강 신청 기간: 12월 14일(월) ~ 12월 18일(목) 오후 9시\n(조기 등록 할인: 12월 15일(화)까지 등록 시 수강료 10% 할인)\n\n- 수강료: 과목당 280,000원 (교재비 별도 25,000원, 첫 수업 날 현금 납부)\n- 개강: 2027년 1월 4일(월)\n- 신청 방법: 학원 홈페이지 > 수강신청 메뉴 (https://www.study-academy.example/apply)\n\n반별 정원은 15명이며 선착순 마감입니다.\n개강 후 일주일이 지나면 환불이 불가능합니다.\n신청 후 레벨 테스트를 12월 19일(토) 오전 10시에 진행하니 꼭 참석해 주세요. 레벨 테스트에 불참하면 반 배정이 늦어질 수 있습니다.\n",
+      "items": [
+        {
+          "id": "tvIoYIUYr4",
+          "type": "deadline",
+          "text": "겨울방학 특강 수강 신청하기",
+          "detail": "학원 홈페이지 > 수강신청 메뉴에서 신청. 반별 정원 15명, 선착순 마감",
+          "due": {
+            "date": "2026-12-18",
+            "time": "21:00",
+            "raw": "12월 14일(월) ~ 12월 18일(목) 오후 9시"
+          },
+          "evidence": {
+            "quote": "수강 신청 기간: 12월 14일(월) ~ 12월 18일(목) 오후 9시",
+            "start": 20,
+            "end": 59
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "date_invalid"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://www.study-academy.example/apply",
+                "label": "수강신청 페이지"
+              }
+            ],
+            "facts": [
+              {
+                "label": "신청 방법",
+                "value": "학원 홈페이지 > 수강신청 메뉴"
+              },
+              {
+                "label": "정원",
+                "value": "반별 15명, 선착순 마감"
+              },
+              {
+                "label": "수강료",
+                "value": "과목당 280,000원"
+              }
+            ]
+          }
+        },
+        {
+          "id": "uUkIq3UIOl",
+          "type": "deadline",
+          "text": "조기 등록하면 수강료 10% 할인받기",
+          "detail": "12월 15일(화)까지 등록 시 수강료 10% 할인",
+          "due": {
+            "date": "2026-12-15",
+            "raw": "12월 15일(화)까지"
+          },
+          "evidence": {
+            "quote": "(조기 등록 할인: 12월 15일(화)까지 등록 시 수강료 10% 할인)",
+            "start": 60,
+            "end": 100
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/15(화)까지"
+              },
+              {
+                "label": "수강료",
+                "value": "과목당 280,000원 (10% 할인)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "1KEa-1AHa5",
+          "type": "deadline",
+          "text": "레벨 테스트 참석하기",
+          "detail": "불참 시 반 배정이 늦어질 수 있음",
+          "due": {
+            "date": "2026-12-19",
+            "time": "10:00",
+            "raw": "12월 19일(토) 오전 10시"
+          },
+          "evidence": {
+            "quote": "신청 후 레벨 테스트를 12월 19일(토) 오전 10시에 진행하니 꼭 참석해 주세요.",
+            "start": 294,
+            "end": 341
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/19(토) 10:00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "04j32JiwLz",
+          "type": "todo",
+          "text": "교재비 25,000원 첫 수업 날 현금 납부하기",
+          "detail": "교재비는 수강료와 별도",
+          "evidence": {
+            "quote": "교재비 별도 25,000원, 첫 수업 날 현금 납부",
+            "start": 123,
+            "end": 151
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "금액",
+                "value": "교재비 25,000원"
+              },
+              {
+                "label": "기타",
+                "value": "첫 수업 날 현금 납부"
+              }
+            ]
+          }
+        },
+        {
+          "id": "Cl-ST48Ng9",
+          "type": "risk",
+          "text": "개강 후 일주일 지나면 환불 불가",
+          "detail": "개강 후 일주일이 지나면 환불이 불가능합니다",
+          "evidence": {
+            "quote": "개강 후 일주일이 지나면 환불이 불가능합니다.",
+            "start": 268,
+            "end": 293
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "zS0limAl65",
+          "type": "risk",
+          "text": "레벨 테스트 불참 시 반 배정 지연",
+          "detail": "레벨 테스트에 불참하면 반 배정이 늦어질 수 있음",
+          "evidence": {
+            "quote": "레벨 테스트에 불참하면 반 배정이 늦어질 수 있습니다.",
+            "start": 342,
+            "end": 372
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "file": "07.txt",
+      "ms": 4884,
+      "score": {
+        "goldRequired": 5,
+        "hit": 5,
+        "predCounted": 6,
+        "tp": 5,
+        "dateTotal": 1,
+        "dateCorrect": 1,
+        "typeTotal": 5,
+        "typeCorrect": 5,
+        "evidenceTotal": 7,
+        "evidencePassed": 7,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [
+          {
+            "type": "todo",
+            "text": "간소화 자료 내려받기",
+            "quote": "간소화 자료는 1월 15일부터 조회되므로 당일 오전에 내려받아 제출하시면 됩니다."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "제목: [인사팀] 2026년 귀속 연말정산 서류 제출 안내\n\n임직원 여러분 안녕하세요, 인사팀입니다.\n\n2026년 귀속 연말정산을 아래와 같이 진행합니다.\n- 서류 제출 기간: 2027년 1월 15일(금) 18:00까지\n- 제출 방법: 사내 포털(https://portal.company.example/tax) > 연말정산 메뉴에서 업로드\n- 제출 서류: 국세청 간소화 자료(PDF 일괄), 부양가족 등록 신청서, 해당자에 한해 월세 계약서\n\n파일명은 \"사번_이름_연말정산.pdf\"로 통일해 주세요.\n간소화 자료는 1월 15일부터 조회되므로 당일 오전에 내려받아 제출하시면 됩니다.\n\n기한 내 미제출 시 기본공제만 적용되어 환급액이 줄어들 수 있습니다.\n타인의 자료를 본인 자료로 제출하는 경우 가산세가 부과될 수 있으니 주의 바랍니다.\n",
+      "items": [
+        {
+          "id": "UnwijciPU9",
+          "type": "deadline",
+          "text": "연말정산 서류 포털에 업로드하기",
+          "detail": "간소화 자료·부양가족 등록 신청서·해당자 월세 계약서를 사내 포털에 제출",
+          "due": {
+            "date": "2027-01-15",
+            "time": "18:00",
+            "raw": "2027년 1월 15일(금) 18:00까지"
+          },
+          "evidence": {
+            "quote": "서류 제출 기간: 2027년 1월 15일(금) 18:00까지",
+            "start": 89,
+            "end": 122
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://portal.company.example/tax",
+                "label": "사내 포털 연말정산 메뉴"
+              }
+            ],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "2027/1/15(금) 18:00"
+              },
+              {
+                "label": "제출처",
+                "value": "사내 포털 > 연말정산 메뉴"
+              },
+              {
+                "label": "준비물",
+                "value": "간소화 자료(PDF 일괄), 부양가족 등록 신청서, 해당자 월세 계약서"
+              },
+              {
+                "label": "기타",
+                "value": "파일명: 사번_이름_연말정산.pdf"
+              }
+            ]
+          }
+        },
+        {
+          "id": "Q9J8MCCY1O",
+          "type": "todo",
+          "text": "부양가족 등록 신청서 제출하기",
+          "evidence": {
+            "quote": "제출 서류: 국세청 간소화 자료(PDF 일괄), 부양가족 등록 신청서, 해당자에 한해 월세 계약서",
+            "start": 192,
+            "end": 246
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "fX_9CF8Oyf",
+          "type": "todo",
+          "text": "해당자는 월세 계약서 제출하기",
+          "detail": "해당자에 한함",
+          "evidence": {
+            "quote": "해당자에 한해 월세 계약서",
+            "start": 232,
+            "end": 246
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "nKrGWNca-Z",
+          "type": "todo",
+          "text": "파일명을 사번_이름_연말정산.pdf로 통일하기",
+          "evidence": {
+            "quote": "파일명은 \"사번_이름_연말정산.pdf\"로 통일해 주세요.",
+            "start": 248,
+            "end": 279
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "기타",
+                "value": "사번_이름_연말정산.pdf"
+              }
+            ]
+          }
+        },
+        {
+          "id": "zX9-MNJS59",
+          "type": "todo",
+          "text": "간소화 자료 내려받기",
+          "detail": "1월 15일부터 조회 가능하며 당일 오전에 내려받아 제출하면 됨",
+          "evidence": {
+            "quote": "간소화 자료는 1월 15일부터 조회되므로 당일 오전에 내려받아 제출하시면 됩니다.",
+            "start": 280,
+            "end": 325
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "2027/1/15 오전"
+              },
+              {
+                "label": "준비물",
+                "value": "국세청 간소화 자료(PDF 일괄)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q7a93Pa5JJ",
+          "type": "risk",
+          "text": "기한 내 미제출 시 환급액 감소",
+          "detail": "기본공제만 적용되어 환급액이 줄어들 수 있음",
+          "evidence": {
+            "quote": "기한 내 미제출 시 기본공제만 적용되어 환급액이 줄어들 수 있습니다.",
+            "start": 327,
+            "end": 365
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "7mlD5TwQSQ",
+          "type": "dont",
+          "text": "타인의 자료를 본인 자료로 제출하지 않기",
+          "detail": "위반 시 가산세가 부과될 수 있음",
+          "evidence": {
+            "quote": "타인의 자료를 본인 자료로 제출하는 경우 가산세가 부과될 수 있으니 주의 바랍니다.",
+            "start": 366,
+            "end": 412
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "file": "08.txt",
+      "ms": 4153,
+      "score": {
+        "goldRequired": 5,
+        "hit": 4,
+        "predCounted": 5,
+        "tp": 4,
+        "dateTotal": 1,
+        "dateCorrect": 1,
+        "typeTotal": 4,
+        "typeCorrect": 4,
+        "evidenceTotal": 5,
+        "evidencePassed": 5,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "todo",
+            "text": "강의 100% 시청하고 평가 70점 이상 받기",
+            "quote": "이수 기준: 강의 100% 시청 + 평가 70점 이상",
+            "group": true
+          }
+        ],
+        "extra": [
+          {
+            "type": "dont",
+            "text": "강의 배속 재생하지 않기",
+            "quote": "대리 수강 및 강의 배속 재생은 금지되며, 적발 시 미이수 처리됩니다."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[필수] 하반기 정보보안 교육 이수 안내\n\n전 직원 대상 정보보안 교육을 아래와 같이 실시합니다.\n\n- 교육 기간: ~ 12월 23일(수) 자정\n- 교육 방법: 사내 LMS 온라인 강의 (약 40분) https://lms.company.example/security-2026\n- 이수 기준: 강의 100% 시청 + 평가 70점 이상\n\n기간 내 미이수자는 12월 28일부터 사내 시스템 접속이 일시 제한됩니다.\n대리 수강 및 강의 배속 재생은 금지되며, 적발 시 미이수 처리됩니다.\n이수 후 수료증을 내려받아 팀장에게 메일로 보내 주세요.\n",
+      "items": [
+        {
+          "id": "yJlLZHhrNO",
+          "type": "deadline",
+          "text": "정보보안 교육 이수 완료하기",
+          "detail": "강의 100% 시청 + 평가 70점 이상이 이수 기준이다. 강의는 약 40분이다.",
+          "due": {
+            "date": "2026-12-23",
+            "time": "23:59",
+            "raw": "~ 12월 23일(수) 자정"
+          },
+          "evidence": {
+            "quote": "교육 기간: ~ 12월 23일(수) 자정",
+            "start": 58,
+            "end": 80
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://lms.company.example/security-2026",
+                "label": "사내 LMS 교육 강의"
+              }
+            ],
+            "facts": [
+              {
+                "label": "신청 방법",
+                "value": "사내 LMS 온라인 강의"
+              },
+              {
+                "label": "이수 기준",
+                "value": "강의 100% 시청, 평가 70점 이상"
+              }
+            ]
+          }
+        },
+        {
+          "id": "69f2VD7YM4",
+          "type": "todo",
+          "text": "교육 수료증 내려받아 팀장에게 메일 보내기",
+          "detail": "이수 후 수료증을 내려받아 팀장에게 메일로 발송한다.",
+          "evidence": {
+            "quote": "이수 후 수료증을 내려받아 팀장에게 메일로 보내 주세요.",
+            "start": 269,
+            "end": 300
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "date_invalid",
+            "type_corrected"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "팀장 메일"
+              },
+              {
+                "label": "준비물",
+                "value": "수료증"
+              }
+            ]
+          }
+        },
+        {
+          "id": "Nufxmswdvf",
+          "type": "risk",
+          "text": "기간 내 미이수 시 사내 시스템 접속 제한",
+          "detail": "12월 28일부터 사내 시스템 접속이 일시 제한된다.",
+          "evidence": {
+            "quote": "기간 내 미이수자는 12월 28일부터 사내 시스템 접속이 일시 제한됩니다.",
+            "start": 187,
+            "end": 228
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "2i7yfOHn2o",
+          "type": "dont",
+          "text": "대리 수강하지 않기",
+          "detail": "적발 시 미이수 처리된다.",
+          "evidence": {
+            "quote": "대리 수강 및 강의 배속 재생은 금지되며, 적발 시 미이수 처리됩니다.",
+            "start": 229,
+            "end": 268
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "71q4ySGHkx",
+          "type": "dont",
+          "text": "강의 배속 재생하지 않기",
+          "detail": "적발 시 미이수 처리된다.",
+          "evidence": {
+            "quote": "대리 수강 및 강의 배속 재생은 금지되며, 적발 시 미이수 처리됩니다.",
+            "start": 229,
+            "end": 268
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "file": "09.txt",
+      "ms": 6445,
+      "score": {
+        "goldRequired": 5,
+        "hit": 5,
+        "predCounted": 5,
+        "tp": 5,
+        "dateTotal": 2,
+        "dateCorrect": 2,
+        "typeTotal": 5,
+        "typeCorrect": 5,
+        "evidenceTotal": 5,
+        "evidencePassed": 5,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "카페 브루잉 스태프 공지\n\n연말 근무표 짜야 해서 공지 드려요!\n\n1. 12/24~12/31 근무 가능한 날을 이번 주 일요일 밤 11시까지 근무표 시트에 표시해 주세요.\n 시트: https://docs.google.com/spreadsheets/d/brewing-dec\n2. 연말 기간에는 빨간 앞치마로 통일이에요. 매장에 있으니 출근하면 챙겨 입기\n3. 크리스마스 당일에는 오픈조 7시 반까지 출근입니다 (평소보다 30분 빨라요)\n\n근무 중 개인 휴대폰 사용은 안 돼요. 손님 많을 때 특히 주의해 주세요.\n무단 지각 2회면 다음 달 근무 시간이 조정될 수 있어요.\n수고 많으세요 :)\n",
+      "items": [
+        {
+          "id": "ZoOwxu_LSp",
+          "type": "deadline",
+          "text": "12/24~12/31 근무 가능한 날 표시하기",
+          "detail": "근무표 시트에 근무 가능한 날을 표시",
+          "due": {
+            "date": "2026-12-20",
+            "time": "23:00",
+            "raw": "이번 주 일요일 밤 11시"
+          },
+          "evidence": {
+            "quote": "12/24~12/31 근무 가능한 날을 이번 주 일요일 밤 11시까지 근무표 시트에 표시해 주세요.",
+            "start": 40,
+            "end": 95
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://docs.google.com/spreadsheets/d/brewing-dec",
+                "label": "근무표 시트"
+              }
+            ],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "근무표 시트"
+              },
+              {
+                "label": "일시",
+                "value": "12/20(일) 23:00"
+              },
+              {
+                "label": "기간",
+                "value": "12/24~12/31"
+              }
+            ]
+          }
+        },
+        {
+          "id": "q-GzjpedjT",
+          "type": "deadline",
+          "text": "크리스마스 당일 오픈조 7시 반까지 출근하기",
+          "detail": "평소보다 30분 빠른 출근",
+          "due": {
+            "date": "2026-12-25",
+            "time": "07:30",
+            "raw": "크리스마스 당일 7시 반"
+          },
+          "evidence": {
+            "quote": "크리스마스 당일에는 오픈조 7시 반까지 출근입니다 (평소보다 30분 빨라요)",
+            "start": 200,
+            "end": 242
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "x5r7yFtXoc",
+          "type": "todo",
+          "text": "연말 기간 출근 시 빨간 앞치마 챙겨 입기",
+          "detail": "연말 기간에는 빨간 앞치마로 통일",
+          "evidence": {
+            "quote": "연말 기간에는 빨간 앞치마로 통일이에요. 매장에 있으니 출근하면 챙겨 입기",
+            "start": 155,
+            "end": 196
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "빨간 앞치마"
+              }
+            ]
+          }
+        },
+        {
+          "id": "2bwTu9M8ET",
+          "type": "risk",
+          "text": "무단 지각 2회 시 다음 달 근무 시간 조정 가능",
+          "detail": "무단 지각 2회면 다음 달 근무 시간이 조정될 수 있음",
+          "evidence": {
+            "quote": "무단 지각 2회면 다음 달 근무 시간이 조정될 수 있어요.",
+            "start": 286,
+            "end": 318
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "rt1lhfY9Y5",
+          "type": "dont",
+          "text": "근무 중 개인 휴대폰 사용하지 않기",
+          "detail": "손님이 많을 때 특히 주의",
+          "evidence": {
+            "quote": "근무 중 개인 휴대폰 사용은 안 돼요. 손님 많을 때 특히 주의해 주세요.",
+            "start": 244,
+            "end": 285
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "file": "10.txt",
+      "ms": 4455,
+      "score": {
+        "goldRequired": 5,
+        "hit": 3,
+        "predCounted": 4,
+        "tp": 3,
+        "dateTotal": 2,
+        "dateCorrect": 2,
+        "typeTotal": 4,
+        "typeCorrect": 3,
+        "evidenceTotal": 5,
+        "evidencePassed": 5,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "deadline",
+            "text": "단수 시간 확인하기",
+            "due_date": "2026-12-17",
+            "due_time": "10:00",
+            "quote": "단수 일시: 12월 17일(목) 오전 10시 ~ 오후 4시",
+            "altTypes": [
+              "todo"
+            ]
+          },
+          {
+            "type": "todo",
+            "text": "단수 시간에 수도꼭지 잠그기",
+            "quote": "단수 시간에는 수도꼭지를 꼭 잠가 주세요."
+          }
+        ],
+        "extra": [
+          {
+            "type": "deadline",
+            "text": "단수 시간 전 수도꼭지 잠그기",
+            "quote": "단수 시간에는 수도꼭지를 꼭 잠가 주세요."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [
+          {
+            "text": "단수 시간에 수도꼭지 잠그기",
+            "expected": "todo",
+            "actual": "deadline"
+          }
+        ],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[관리사무소] 저수조 청소에 따른 단수 안내\n\n입주민 여러분께 알려드립니다.\n저수조 정기 청소로 아래 시간 동안 단수됩니다.\n\n■ 단수 일시: 12월 17일(목) 오전 10시 ~ 오후 4시\n■ 대상: 101동 ~ 104동 전 세대\n\n단수 전날 밤에 생활용수를 미리 받아 두시기 바랍니다.\n단수 시간에는 수도꼭지를 꼭 잠가 주세요. 열어 두시면 급수 재개 시 누수 피해가 생길 수 있습니다.\n급수 재개 직후에는 녹물이 나올 수 있으니 1~2분 흘려보낸 뒤 사용하세요.\n같은 날 오후 1시부터 1시간 동안 엘리베이터 정기 점검도 있습니다.\n",
+      "items": [
+        {
+          "id": "G71cSOpvzZ",
+          "type": "deadline",
+          "text": "단수 전날 밤 생활용수 미리 받아두기",
+          "detail": "단수 전날 밤에 생활용수를 미리 받아 두시기 바랍니다.",
+          "due": {
+            "date": "2026-12-16",
+            "raw": "단수 전날 밤"
+          },
+          "evidence": {
+            "quote": "단수 전날 밤에 생활용수를 미리 받아 두시기 바랍니다.",
+            "start": 130,
+            "end": 160
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "대상",
+                "value": "101동~104동 전 세대"
+              }
+            ]
+          }
+        },
+        {
+          "id": "GSC6NR1BND",
+          "type": "deadline",
+          "text": "단수 시간 전 수도꼭지 잠그기",
+          "detail": "단수 시간에는 수도꼭지를 꼭 잠가 주세요.",
+          "due": {
+            "date": "2026-12-17",
+            "time": "10:00",
+            "raw": "12월 17일(목) 오전 10시 ~ 오후 4시"
+          },
+          "evidence": {
+            "quote": "단수 시간에는 수도꼭지를 꼭 잠가 주세요.",
+            "start": 161,
+            "end": 184
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "대상",
+                "value": "101동~104동 전 세대"
+              }
+            ]
+          }
+        },
+        {
+          "id": "iP7wnTqQ4H",
+          "type": "deadline",
+          "text": "엘리베이터 정기 점검 일정 확인",
+          "detail": "같은 날 오후 1시부터 1시간 동안 엘리베이터 정기 점검이 있습니다.",
+          "due": {
+            "date": "2026-12-17",
+            "time": "13:00",
+            "raw": "같은 날 오후 1시부터 1시간 동안"
+          },
+          "evidence": {
+            "quote": "같은 날 오후 1시부터 1시간 동안 엘리베이터 정기 점검도 있습니다.",
+            "start": 261,
+            "end": 299
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "3nTs6B_ABl",
+          "type": "todo",
+          "text": "급수 재개 후 1~2분 물 흘려보내기",
+          "detail": "급수 재개 직후에는 녹물이 나올 수 있으니 1~2분 흘려보낸 뒤 사용하세요.",
+          "evidence": {
+            "quote": "급수 재개 직후에는 녹물이 나올 수 있으니 1~2분 흘려보낸 뒤 사용하세요.",
+            "start": 218,
+            "end": 260
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "-aXyHsYdFt",
+          "type": "risk",
+          "text": "수도꼭지 열어두면 누수 피해 발생",
+          "detail": "열어 두시면 급수 재개 시 누수 피해가 생길 수 있습니다.",
+          "evidence": {
+            "quote": "열어 두시면 급수 재개 시 누수 피해가 생길 수 있습니다.",
+            "start": 185,
+            "end": 217
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "file": "11.txt",
+      "ms": 5522,
+      "score": {
+        "goldRequired": 6,
+        "hit": 5,
+        "predCounted": 6,
+        "tp": 5,
+        "dateTotal": 3,
+        "dateCorrect": 2,
+        "typeTotal": 6,
+        "typeCorrect": 5,
+        "evidenceTotal": 6,
+        "evidencePassed": 6,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "risk",
+            "text": "허위 서류는 전액 환수·선발 제외",
+            "quote": "허위 서류 제출이 확인될 경우 장학금 전액 환수 및 향후 장학 선발에서 제외됩니다."
+          }
+        ],
+        "extra": [
+          {
+            "type": "dont",
+            "text": "허위 서류 제출하지 않기",
+            "quote": "※ 허위 서류 제출이 확인될 경우 장학금 전액 환수 및 향후 장학 선발에서 제외됩니다."
+          }
+        ],
+        "dateErrors": [
+          {
+            "text": "서류 3종 PDF로 업로드하기",
+            "expected": "2027-01-08 17:00",
+            "actual": "2027-01-08"
+          }
+        ],
+        "typeErrors": [
+          {
+            "text": "허위 서류는 전액 환수·선발 제외",
+            "expected": "risk",
+            "actual": "dont"
+          }
+        ],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[학생처] 2027학년도 1학기 교내 장학금 신청 안내\n\n1. 신청 기간: 2027. 1. 5.(화) 10:00 ~ 1. 8.(금) 17:00\n2. 신청 방법: 포털 > 학사 > 장학 > 교내장학 신청\n3. 제출 서류\n - 장학금 신청서 (포털에서 작성)\n - 가족관계증명서 (최근 1개월 이내 발급)\n - 소득분위 확인서\n4. 서류 제출: 신청 기간 내 PDF로 업로드, 원본은 1월 11일(월)까지 학생처 방문 제출\n\n※ 기한 이후 신청은 어떠한 사유로도 받지 않습니다.\n※ 허위 서류 제출이 확인될 경우 장학금 전액 환수 및 향후 장학 선발에서 제외됩니다.\n※ 직전 학기 성적이 3.0 미만인 학생은 신청할 수 없습니다.\n",
+      "items": [
+        {
+          "id": "aP_S_ZMXwt",
+          "type": "deadline",
+          "text": "포털에서 장학금 신청하기",
+          "detail": "포털 > 학사 > 장학 > 교내장학 신청에서 신청서 작성",
+          "due": {
+            "date": "2027-01-08",
+            "time": "17:00",
+            "raw": "1. 8.(금) 17:00"
+          },
+          "evidence": {
+            "quote": "1. 신청 기간: 2027. 1. 5.(화) 10:00 ~ 1. 8.(금) 17:00",
+            "start": 32,
+            "end": 79
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "신청 방법",
+                "value": "포털 > 학사 > 장학 > 교내장학 신청"
+              }
+            ]
+          }
+        },
+        {
+          "id": "g8BNdEMay5",
+          "type": "deadline",
+          "text": "장학금 신청서와 서류를 PDF로 업로드하기",
+          "detail": "신청서(포털 작성), 가족관계증명서(최근 1개월 이내 발급), 소득분위 확인서",
+          "due": {
+            "date": "2027-01-08",
+            "raw": "신청 기간 내"
+          },
+          "evidence": {
+            "quote": "서류 제출: 신청 기간 내 PDF로 업로드",
+            "start": 184,
+            "end": 207
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "제출 서류",
+                "value": "신청서, 가족관계증명서, 소득분위 확인서"
+              },
+              {
+                "label": "제출처",
+                "value": "신청 기간 내 PDF 업로드"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wJaEs460F7",
+          "type": "deadline",
+          "text": "장학금 원본 서류를 학생처에 방문 제출하기",
+          "detail": "가족관계증명서는 최근 1개월 이내 발급본이어야 함",
+          "due": {
+            "date": "2027-01-11",
+            "raw": "1월 11일(월)까지"
+          },
+          "evidence": {
+            "quote": "원본은 1월 11일(월)까지 학생처 방문 제출",
+            "start": 209,
+            "end": 234
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "학생처 방문 제출"
+              },
+              {
+                "label": "준비물",
+                "value": "원본 서류"
+              }
+            ]
+          }
+        },
+        {
+          "id": "3Zre0nt2xl",
+          "type": "risk",
+          "text": "기한 이후 신청은 받지 않음",
+          "detail": "어떠한 사유로도 기한 이후 신청 불가",
+          "evidence": {
+            "quote": "※ 기한 이후 신청은 어떠한 사유로도 받지 않습니다.",
+            "start": 236,
+            "end": 265
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "xio9qiQY2_",
+          "type": "dont",
+          "text": "허위 서류 제출하지 않기",
+          "detail": "적발 시 장학금 전액 환수 및 향후 장학 선발 제외",
+          "evidence": {
+            "quote": "※ 허위 서류 제출이 확인될 경우 장학금 전액 환수 및 향후 장학 선발에서 제외됩니다.",
+            "start": 266,
+            "end": 314
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "Nx8Jcd6Ki2",
+          "type": "dont",
+          "text": "직전 학기 성적 3.0 미만이면 신청하지 않기",
+          "detail": "직전 학기 성적이 3.0 미만인 학생은 신청 불가",
+          "evidence": {
+            "quote": "※ 직전 학기 성적이 3.0 미만인 학생은 신청할 수 없습니다.",
+            "start": 315,
+            "end": 350
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "file": "12.txt",
+      "ms": 6810,
+      "score": {
+        "goldRequired": 14,
+        "hit": 10,
+        "predCounted": 11,
+        "tp": 10,
+        "dateTotal": 4,
+        "dateCorrect": 4,
+        "typeTotal": 11,
+        "typeCorrect": 10,
+        "evidenceTotal": 11,
+        "evidencePassed": 11,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "deadline",
+            "text": "해커톤 본 행사 참석하기",
+            "due_date": "2026-12-26",
+            "due_time": "09:00",
+            "quote": "본 행사: 12월 26일(토) 오전 9시 ~ 27일(일) 오후 6시"
+          },
+          {
+            "type": "todo",
+            "text": "신분증 챙기기",
+            "quote": "신분증 (입장 시 확인)"
+          },
+          {
+            "type": "todo",
+            "text": "개인 세면도구 챙기기",
+            "quote": "개인 세면도구 (샤워실 이용 가능)"
+          },
+          {
+            "type": "dont",
+            "text": "사전에 작성한 코드 사용하지 않기",
+            "quote": "행사 시작 전에 작성한 코드는 사용할 수 없습니다"
+          }
+        ],
+        "extra": [
+          {
+            "type": "risk",
+            "text": "행사 전 작성 코드 사용 시 실격",
+            "quote": "행사 시작 전에 작성한 코드는 사용할 수 없습니다 (오픈소스 라이브러리 제외). 적발 시 실격입니다."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [
+          {
+            "text": "사전에 작성한 코드 사용하지 않기",
+            "expected": "dont",
+            "actual": "risk"
+          }
+        ],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "🚀 [AI 해커톤 2026 Winter] 참가 확정 안내\n\n축하드립니다! 참가가 확정되었습니다. 아래 내용을 꼭 끝까지 읽어 주세요.\n\n■ 일정\n- 사전 오리엔테이션(온라인): 12월 21일(월) 오후 8시, Zoom (https://zoom.example/j/hack26-ot)\n- 본 행사: 12월 26일(토) 오전 9시 ~ 27일(일) 오후 6시 (무박 2일)\n- 장소: 성수 이벤트홀 3층\n\n■ 사전 준비 (오리엔테이션 전까지)\n1. 팀 이름과 팀원 명단을 12월 20일(일) 자정까지 제출 → https://forms.gle/hack26-team\n2. 개발 환경 세팅: GitHub 저장소를 미리 만들고 운영진 계정(hack26-admin)을 초대해 주세요\n3. 참가 서약서에 서명해서 오리엔테이션 당일까지 회신\n\n■ 당일 준비물\n- 노트북과 충전기, 멀티탭은 팀당 1개 지참\n- 신분증 (입장 시 확인)\n- 개인 세면도구 (샤워실 이용 가능)\n\n■ 제출\n- 최종 결과물(GitHub 링크 + 3분 시연 영상)은 27일(일) 오후 1시까지 제출\n- 발표 자료는 PDF 5장 이내\n\n■ 유의사항\n- 행사 시작 전에 작성한 코드는 사용할 수 없습니다 (오픈소스 라이브러리 제외). 적발 시 실격입니다.\n- 오리엔테이션에 불참한 팀은 본 행사 자리 배정에서 후순위가 됩니다.\n- 행사장 내 음주는 금지입니다.\n- 1시 제출 마감 이후 커밋은 평가에 반영되지 않습니다.\n",
+      "items": [
+        {
+          "id": "i3RefXJ-JG",
+          "type": "deadline",
+          "text": "사전 오리엔테이션(온라인) 참석하기",
+          "detail": "Zoom으로 진행, 불참 시 본 행사 자리 배정 후순위",
+          "due": {
+            "date": "2026-12-21",
+            "time": "20:00",
+            "raw": "12월 21일(월) 오후 8시"
+          },
+          "evidence": {
+            "quote": "사전 오리엔테이션(온라인): 12월 21일(월) 오후 8시, Zoom (https://zoom.example/j/hack26-ot)",
+            "start": 84,
+            "end": 157
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://zoom.example/j/hack26-ot",
+                "label": "Zoom 링크"
+              }
+            ],
+            "facts": [
+              {
+                "label": "장소",
+                "value": "온라인(Zoom)"
+              },
+              {
+                "label": "일시",
+                "value": "12/21(월) 20:00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pvi_FcGldh",
+          "type": "deadline",
+          "text": "팀 이름·팀원 명단 제출하기",
+          "detail": "구글폼으로 제출",
+          "due": {
+            "date": "2026-12-20",
+            "time": "23:59",
+            "raw": "12월 20일(일) 자정"
+          },
+          "evidence": {
+            "quote": "팀 이름과 팀원 명단을 12월 20일(일) 자정까지 제출 → https://forms.gle/hack26-team",
+            "start": 248,
+            "end": 311
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://forms.gle/hack26-team",
+                "label": "팀 명단 제출 폼"
+              }
+            ],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/20(일) 23:59"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mv1l4NBrNt",
+          "type": "deadline",
+          "text": "참가 서약서에 서명해 회신하기",
+          "detail": "오리엔테이션 당일까지 회신",
+          "due": {
+            "date": "2026-12-21",
+            "raw": "오리엔테이션 당일까지"
+          },
+          "evidence": {
+            "quote": "참가 서약서에 서명해서 오리엔테이션 당일까지 회신",
+            "start": 377,
+            "end": 404
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/21(월) 당일까지"
+              }
+            ]
+          }
+        },
+        {
+          "id": "RosbuLpk66",
+          "type": "deadline",
+          "text": "최종 결과물 GitHub 링크·시연 영상 제출하기",
+          "detail": "3분 시연 영상, 1시 이후 커밋은 평가 미반영",
+          "due": {
+            "date": "2026-12-27",
+            "time": "13:00",
+            "raw": "27일(일) 오후 1시"
+          },
+          "evidence": {
+            "quote": "최종 결과물(GitHub 링크 + 3분 시연 영상)은 27일(일) 오후 1시까지 제출",
+            "start": 487,
+            "end": 534
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "GitHub 링크, 3분 시연 영상"
+              }
+            ]
+          }
+        },
+        {
+          "id": "LPTgFO7PAq",
+          "type": "todo",
+          "text": "GitHub 저장소 만들고 운영진 계정 초대하기",
+          "detail": "운영진 계정: hack26-admin",
+          "evidence": {
+            "quote": "GitHub 저장소를 미리 만들고 운영진 계정(hack26-admin)을 초대해 주세요",
+            "start": 325,
+            "end": 373
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "기타",
+                "value": "초대 계정 hack26-admin"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bp33xhm5mi",
+          "type": "todo",
+          "text": "당일 준비물 챙기기",
+          "detail": "노트북·충전기·멀티탭(팀당 1개), 신분증, 개인 세면도구",
+          "evidence": {
+            "quote": "노트북과 충전기, 멀티탭은 팀당 1개 지참",
+            "start": 417,
+            "end": 440
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "노트북, 충전기, 멀티탭(팀당 1개), 신분증, 세면도구"
+              }
+            ]
+          }
+        },
+        {
+          "id": "BXO0Qiy5LZ",
+          "type": "todo",
+          "text": "발표 자료 PDF 5장 이내로 준비하기",
+          "evidence": {
+            "quote": "발표 자료는 PDF 5장 이내",
+            "start": 537,
+            "end": 553
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "기타",
+                "value": "PDF 5장 이내"
+              }
+            ]
+          }
+        },
+        {
+          "id": "8bIgSeZtRa",
+          "type": "risk",
+          "text": "행사 전 작성 코드 사용 시 실격",
+          "detail": "오픈소스 라이브러리는 예외",
+          "evidence": {
+            "quote": "행사 시작 전에 작성한 코드는 사용할 수 없습니다 (오픈소스 라이브러리 제외). 적발 시 실격입니다.",
+            "start": 564,
+            "end": 620
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "Pd6D-Y_U69",
+          "type": "risk",
+          "text": "오리엔테이션 불참 시 자리 배정 후순위",
+          "evidence": {
+            "quote": "오리엔테이션에 불참한 팀은 본 행사 자리 배정에서 후순위가 됩니다.",
+            "start": 623,
+            "end": 660
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "tn-N3hPTRH",
+          "type": "risk",
+          "text": "1시 이후 커밋은 평가에서 제외됨",
+          "evidence": {
+            "quote": "1시 제출 마감 이후 커밋은 평가에 반영되지 않습니다.",
+            "start": 682,
+            "end": 712
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "G1JYxK4rw8",
+          "type": "dont",
+          "text": "행사장 내 음주 금지",
+          "evidence": {
+            "quote": "행사장 내 음주는 금지입니다.",
+            "start": 663,
+            "end": 679
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "file": "13.txt",
+      "ms": 7200,
+      "score": {
+        "goldRequired": 7,
+        "hit": 7,
+        "predCounted": 10,
+        "tp": 7,
+        "dateTotal": 5,
+        "dateCorrect": 5,
+        "typeTotal": 7,
+        "typeCorrect": 7,
+        "evidenceTotal": 11,
+        "evidencePassed": 11,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [
+          {
+            "type": "deadline",
+            "text": "12/29 팀 OJT 참여하기",
+            "quote": "오후: 팀 OJT"
+          },
+          {
+            "type": "todo",
+            "text": "신분증 챙기기",
+            "quote": "신분증을 꼭 가져오세요."
+          },
+          {
+            "type": "todo",
+            "text": "급여 계좌 등록하기",
+            "quote": "급여 계좌가 등록되지 않으면 1월 급여 지급이 지연될 수 있습니다."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[온보딩] 신규 입사자 첫 주 안내 (12/28 입사자)\n\n환영합니다! 첫 주 일정과 준비 사항을 정리했어요.\n\n월요일 (12/28)\n- 오전 9시 30분까지 본사 2층 라운지로 출근해 주세요. 신분증을 꼭 가져오세요.\n- 오전 10시: 노트북 수령 및 계정 세팅 (IT팀)\n- 오후 2시: 인사 서류 작성 — 통장 사본, 주민등록등본(최근 3개월 이내)을 PDF로 준비해 오세요.\n\n화요일 (12/29)\n- 오전 11시: 보안 서약서 서명 및 출입증 사진 촬영\n- 오후: 팀 OJT\n\n수요일 (12/30)\n- 오후 3시: 신규 입사자 점심 겸 CEO 미팅 (오후 일정 비워 두기)\n\n목요일 (12/31)\n- 종무식으로 오후 4시 조기 퇴근\n\n금요일 (1/1)\n- 신정 휴무\n\n입사 첫 주 안에 사내 메신저 프로필 사진을 등록해 주세요.\n급여 계좌가 등록되지 않으면 1월 급여 지급이 지연될 수 있습니다.\n출입증이 나오기 전까지 보안 구역에는 출입할 수 없어요.\n",
+      "items": [
+        {
+          "id": "nK5riTu8N9",
+          "type": "deadline",
+          "text": "12/28 오전 9시 30분까지 본사 2층 라운지 출근하기",
+          "detail": "신분증 꼭 지참",
+          "due": {
+            "date": "2026-12-28",
+            "time": "09:30",
+            "raw": "12/28 오전 9시 30분"
+          },
+          "evidence": {
+            "quote": "오전 9시 30분까지 본사 2층 라운지로 출근해 주세요. 신분증을 꼭 가져오세요.",
+            "start": 77,
+            "end": 122
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "장소",
+                "value": "본사 2층 라운지"
+              },
+              {
+                "label": "준비물",
+                "value": "신분증"
+              },
+              {
+                "label": "일시",
+                "value": "12/28(월) 09:30"
+              }
+            ]
+          }
+        },
+        {
+          "id": "T9X1pkFvQG",
+          "type": "deadline",
+          "text": "12/28 오전 10시 노트북 수령 및 계정 세팅",
+          "detail": "IT팀 진행",
+          "due": {
+            "date": "2026-12-28",
+            "time": "10:00",
+            "raw": "12/28 오전 10시"
+          },
+          "evidence": {
+            "quote": "오전 10시: 노트북 수령 및 계정 세팅 (IT팀)",
+            "start": 125,
+            "end": 153
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "_5hJ7k7FN6",
+          "type": "deadline",
+          "text": "12/28 오후 2시 인사 서류 작성하기",
+          "detail": "통장 사본, 주민등록등본(최근 3개월 이내) PDF 준비",
+          "due": {
+            "date": "2026-12-28",
+            "time": "14:00",
+            "raw": "12/28 오후 2시"
+          },
+          "evidence": {
+            "quote": "오후 2시: 인사 서류 작성 — 통장 사본, 주민등록등본(최근 3개월 이내)을 PDF로 준비해 오세요.",
+            "start": 156,
+            "end": 213
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "통장 사본, 주민등록등본(3개월 이내, PDF)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "qT3dyOmcE2",
+          "type": "deadline",
+          "text": "12/29 오전 11시 보안 서약서 서명 및 출입증 사진 촬영",
+          "due": {
+            "date": "2026-12-29",
+            "time": "11:00",
+            "raw": "12/29 오전 11시"
+          },
+          "evidence": {
+            "quote": "오전 11시: 보안 서약서 서명 및 출입증 사진 촬영",
+            "start": 229,
+            "end": 258
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/29(화) 11:00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "JMMXf51h1n",
+          "type": "deadline",
+          "text": "12/29 팀 OJT 참여하기",
+          "detail": "오후 일정",
+          "due": {
+            "date": "2026-12-29",
+            "raw": "12/29 오후"
+          },
+          "evidence": {
+            "quote": "오후: 팀 OJT",
+            "start": 261,
+            "end": 270
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/29(화) 오후"
+              }
+            ]
+          }
+        },
+        {
+          "id": "0pcQbY8T8v",
+          "type": "deadline",
+          "text": "12/30 오후 3시 CEO 점심 미팅 참석하기",
+          "detail": "오후 일정 비워 두기",
+          "due": {
+            "date": "2026-12-30",
+            "time": "15:00",
+            "raw": "12/30 오후 3시"
+          },
+          "evidence": {
+            "quote": "오후 3시: 신규 입사자 점심 겸 CEO 미팅 (오후 일정 비워 두기)",
+            "start": 286,
+            "end": 325
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/30(수) 15:00"
+              },
+              {
+                "label": "기타",
+                "value": "신규 입사자 점심 겸 CEO 미팅"
+              }
+            ]
+          }
+        },
+        {
+          "id": "R7Ykx8RZej",
+          "type": "todo",
+          "text": "신분증 챙기기",
+          "detail": "출근 시 지참",
+          "evidence": {
+            "quote": "신분증을 꼭 가져오세요.",
+            "start": 109,
+            "end": 122
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "신분증"
+              }
+            ]
+          }
+        },
+        {
+          "id": "zRJItkEKed",
+          "type": "todo",
+          "text": "입사 첫 주 안에 사내 메신저 프로필 사진 등록하기",
+          "evidence": {
+            "quote": "입사 첫 주 안에 사내 메신저 프로필 사진을 등록해 주세요.",
+            "start": 379,
+            "end": 412
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "기한",
+                "value": "입사 첫 주 내"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sVFJ7_hGBP",
+          "type": "todo",
+          "text": "급여 계좌 등록하기",
+          "detail": "미등록 시 1월 급여 지연 가능",
+          "evidence": {
+            "quote": "급여 계좌가 등록되지 않으면 1월 급여 지급이 지연될 수 있습니다.",
+            "start": 413,
+            "end": 450
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "dhM8hyqaIO",
+          "type": "risk",
+          "text": "급여 계좌 미등록 시 1월 급여 지급 지연",
+          "evidence": {
+            "quote": "급여 계좌가 등록되지 않으면 1월 급여 지급이 지연될 수 있습니다.",
+            "start": 413,
+            "end": 450
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "2rM323y2bF",
+          "type": "dont",
+          "text": "출입증 발급 전 보안 구역 출입하지 않기",
+          "detail": "출입증 나오기 전까지 출입 불가",
+          "evidence": {
+            "quote": "출입증이 나오기 전까지 보안 구역에는 출입할 수 없어요.",
+            "start": 451,
+            "end": 482
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "file": "14.txt",
+      "ms": 1453,
+      "score": {
+        "goldRequired": 0,
+        "hit": 0,
+        "predCounted": 0,
+        "tp": 0,
+        "dateTotal": 0,
+        "dateCorrect": 0,
+        "typeTotal": 0,
+        "typeCorrect": 0,
+        "evidenceTotal": 0,
+        "evidencePassed": 0,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "오늘 점심 뭐 먹을지 고민이네요 ㅋㅋ\n어제 간 국밥집 진짜 맛있었는데 또 갈까요?\n아 그리고 다들 주말 잘 보내셨나요? 저는 영화 보고 왔어요. 생각보다 재밌더라고요!\n날씨 추우니까 다들 감기 조심하세요~\n",
+      "items": []
+    },
+    {
+      "id": "15",
+      "file": "15.txt",
+      "ms": 3040,
+      "score": {
+        "goldRequired": 3,
+        "hit": 3,
+        "predCounted": 3,
+        "tp": 3,
+        "dateTotal": 2,
+        "dateCorrect": 2,
+        "typeTotal": 3,
+        "typeCorrect": 3,
+        "evidenceTotal": 3,
+        "evidencePassed": 3,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "[일정 변경 공지] 스터디 발표 일정이 바뀌었어요\n\n기존에 12월 12일(토)로 안내했던 3차 발표가 강의실 사정으로 12월 19일(토) 오후 3시로 변경되었습니다.\n장소도 7층 세미나실에서 5층 스터디룸 B로 바뀝니다.\n\n발표 자료 제출 마감도 함께 미뤄서, 12월 18일(금) 정오까지 공유 폴더에 올려 주시면 됩니다.\n기존 마감일(12/11)에 이미 제출한 분은 다시 내지 않아도 됩니다.\n\n발표 당일 결석하면 다음 스터디 참여가 제한되니 일정 꼭 확인해 주세요.\n",
+      "items": [
+        {
+          "id": "iGtebll5eP",
+          "type": "deadline",
+          "text": "3차 스터디 발표 참석하기",
+          "detail": "장소가 5층 스터디룸 B로 변경됨 (기존 7층 세미나실)",
+          "due": {
+            "date": "2026-12-19",
+            "time": "15:00",
+            "raw": "12월 19일(토) 오후 3시"
+          },
+          "evidence": {
+            "quote": "기존에 12월 12일(토)로 안내했던 3차 발표가 강의실 사정으로 12월 19일(토) 오후 3시로 변경되었습니다.",
+            "start": 29,
+            "end": 92
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/19(토) 15:00"
+              },
+              {
+                "label": "장소",
+                "value": "5층 스터디룸 B"
+              }
+            ]
+          }
+        },
+        {
+          "id": "UzQtJNg0UY",
+          "type": "deadline",
+          "text": "발표 자료를 공유 폴더에 제출하기",
+          "detail": "공유 폴더 업로드. 이미 12/11 마감에 제출한 경우 재제출 불필요",
+          "due": {
+            "date": "2026-12-18",
+            "time": "12:00",
+            "raw": "12월 18일(금) 정오"
+          },
+          "evidence": {
+            "quote": "12월 18일(금) 정오까지 공유 폴더에 올려 주시면 됩니다.",
+            "start": 146,
+            "end": 180
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/18(금) 12:00"
+              },
+              {
+                "label": "제출처",
+                "value": "공유 폴더"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ChUUwusflP",
+          "type": "risk",
+          "text": "발표 당일 결석 시 다음 스터디 참여 제한",
+          "evidence": {
+            "quote": "발표 당일 결석하면 다음 스터디 참여가 제한되니 일정 꼭 확인해 주세요.",
+            "start": 222,
+            "end": 262
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "file": "16.png",
+      "ms": 5881,
+      "score": {
+        "goldRequired": 4,
+        "hit": 4,
+        "predCounted": 4,
+        "tp": 4,
+        "dateTotal": 3,
+        "dateCorrect": 2,
+        "typeTotal": 4,
+        "typeCorrect": 4,
+        "evidenceTotal": 5,
+        "evidencePassed": 5,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [],
+        "dateErrors": [
+          {
+            "text": "맡은 화면 와이어프레임 피그마에 올리기",
+            "expected": "2026-12-10 10:00",
+            "actual": "2026-12-10"
+          }
+        ],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "3조 프로젝트방 5\n2026년 12월 9일 수요일\n팀장 박서준\n다들 오늘 수고했어요!! 공지 몇 개만 정리할게요\n오후 9:12\n팀장 박서준\n내일 오전 10시에 줌으로 회의해요\n링크는 https://zoom.example/j/team3 입니다\n오후 9:12\n팀장 박서준\n회의 전까지 각자 맡은 화면 와이어프레임을 피그마에 올려 주세요. 안 올리면 회의 진행이 안 돼요 ㅠ\n오후 9:13\n넵!\n오후 9:13\n김하늘\n저 내일 10시는 수업이라 11시부터 들어가도 될까요?\n오후 9:15\n팀장 박서준\n네 괜찮아요. 대신 하늘님은 금요일 오후 6시까지 API 명세 초안 노션에 정리 부탁해요\n오후 9:16\n팀장 박서준\n그리고 회의 녹화는 하지 말아 주세요~ 외부 자료가 화면에 나와서요\n오후 9:17",
+      "items": [
+        {
+          "id": "s1azujXfUI",
+          "type": "deadline",
+          "text": "줌 회의 참석하기",
+          "detail": "팀장 박서준 공지, 회의 진행 필수 일정",
+          "due": {
+            "date": "2026-12-10",
+            "time": "10:00",
+            "raw": "내일 오전 10시"
+          },
+          "evidence": {
+            "quote": "내일 오전 10시에 줌으로 회의해요",
+            "start": 78,
+            "end": 97
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [
+              {
+                "url": "https://zoom.example/j/team3",
+                "label": "줌 회의 링크"
+              }
+            ],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/10(목) 10:00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "mZCSEaWmcj",
+          "type": "deadline",
+          "text": "담당 화면 와이어프레임을 피그마에 올리기",
+          "detail": "안 올리면 회의 진행이 안 됨",
+          "due": {
+            "date": "2026-12-10",
+            "raw": "회의 전까지"
+          },
+          "evidence": {
+            "quote": "회의 전까지 각자 맡은 화면 와이어프레임을 피그마에 올려 주세요.",
+            "start": 150,
+            "end": 186
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "피그마"
+              }
+            ]
+          }
+        },
+        {
+          "id": "l_X5SPwd3q",
+          "type": "deadline",
+          "text": "API 명세 초안을 노션에 정리하기 (김하늘)",
+          "detail": "담당: 김하늘",
+          "due": {
+            "date": "2026-12-11",
+            "time": "18:00",
+            "raw": "금요일 오후 6시까지"
+          },
+          "evidence": {
+            "quote": "하늘님은 금요일 오후 6시까지 API 명세 초안 노션에 정리 부탁해요",
+            "start": 287,
+            "end": 325
+          },
+          "needsReview": true,
+          "reviewReasons": [
+            "date_ambiguous"
+          ],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "노션"
+              },
+              {
+                "label": "일시",
+                "value": "12/11(금) 18:00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "4VnhZalxWv",
+          "type": "risk",
+          "text": "와이어프레임 미제출 시 회의 진행 불가",
+          "evidence": {
+            "quote": "안 올리면 회의 진행이 안 돼요 ㅠ",
+            "start": 187,
+            "end": 206
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "E9_tTi6fxA",
+          "type": "dont",
+          "text": "회의 녹화하지 않기",
+          "detail": "외부 자료가 화면에 나와서 녹화 금지",
+          "evidence": {
+            "quote": "회의 녹화는 하지 말아 주세요~ 외부 자료가 화면에 나와서요",
+            "start": 345,
+            "end": 378
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "file": "17.png",
+      "ms": 9623,
+      "score": {
+        "goldRequired": 7,
+        "hit": 7,
+        "predCounted": 7,
+        "tp": 7,
+        "dateTotal": 3,
+        "dateCorrect": 3,
+        "typeTotal": 7,
+        "typeCorrect": 7,
+        "evidenceTotal": 8,
+        "evidencePassed": 8,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [],
+        "extra": [],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "◯◯초등학교\n가정통신문 제2026-91호 · 2026. 12. 10.\n겨울방학 방과후학교 신청 안내\n담당: 방과후학교 운영실 (02-000-0000)\n학부모님 안녕하십니까. 겨울방학 중 방과후학교 프로그램을 아래와 같이 운영하오니, 희망하는 학생은 기간 내에 신청하여 주시기 바랍니다.\n\n| 프로그램 | 대상 | 운영 기간 | 수강료 | 준비물 |\n|---|---|---|---|---|\n| 로봇 코딩 | 3~6학년 | 1/5 ~ 1/23 | 60,000원 | 교재비 별도 15,000원 |\n| 음악 줄넘기 | 1~4학년 | 1/5 ~ 1/23 | 40,000원 | 개인 줄넘기, 운동화 |\n\n1. 신청 기간: 2026년 12월 14일(월) 09:00 ~ 12월 16일(수) 16:00\n2. 신청 방법: 학교 홈페이지 방과후 게시판 온라인 신청\n3. 수강료 납부: 12월 21일(월) 스쿨뱅킹 자동 출금\n4. 정원 초과 시 12월 17일(목)에 공개 추첨하며, 결과는 문자로 안내합니다.\n\n※ 수강료 출금일 전날까지 계좌 잔액을 확인해 주십시오. 잔액 부족으로 미납 시 수강이 취소됩니다.\n※ 수업 시작 후에는 환불 규정에 따라 일부만 환불됩니다.\n※ 수업 중 휴대전화는 전원을 끄고 가방에 보관해야 합니다.\n\n◯◯초등학교장",
+      "items": [
+        {
+          "id": "JIXA7AJdA8",
+          "type": "deadline",
+          "text": "방과후학교 온라인 신청하기",
+          "detail": "학교 홈페이지 방과후 게시판에서 신청. 정원 초과 시 12/17 공개 추첨, 결과는 문자 안내",
+          "due": {
+            "date": "2026-12-16",
+            "time": "16:00",
+            "raw": "2026년 12월 14일(월) 09:00 ~ 12월 16일(수) 16:00"
+          },
+          "evidence": {
+            "quote": "1. 신청 기간: 2026년 12월 14일(월) 09:00 ~ 12월 16일(수) 16:00",
+            "start": 332,
+            "end": 383
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/14(월) 09:00 ~ 12/16(수) 16:00"
+              },
+              {
+                "label": "신청 방법",
+                "value": "학교 홈페이지 방과후 게시판 온라인 신청"
+              },
+              {
+                "label": "연락처",
+                "value": "방과후학교 운영실 02-000-0000"
+              }
+            ]
+          }
+        },
+        {
+          "id": "JZzdfUnlGZ",
+          "type": "deadline",
+          "text": "수강료 계좌 잔액 준비하기",
+          "detail": "12/21 스쿨뱅킹 자동 출금. 로봇 코딩 60,000원, 음악 줄넘기 40,000원",
+          "due": {
+            "date": "2026-12-21",
+            "raw": "12월 21일(월)"
+          },
+          "evidence": {
+            "quote": "3. 수강료 납부: 12월 21일(월) 스쿨뱅킹 자동 출금",
+            "start": 417,
+            "end": 449
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/21(월)"
+              },
+              {
+                "label": "금액",
+                "value": "로봇 코딩 60,000원 / 음악 줄넘기 40,000원"
+              },
+              {
+                "label": "납부 방법",
+                "value": "스쿨뱅킹 자동 출금"
+              }
+            ]
+          }
+        },
+        {
+          "id": "uTygfHn79B",
+          "type": "deadline",
+          "text": "수강료 출금일 전날까지 계좌 잔액 확인하기",
+          "detail": "잔액 부족으로 미납 시 수강 취소",
+          "due": {
+            "date": "2026-12-20",
+            "raw": "수강료 출금일 전날"
+          },
+          "evidence": {
+            "quote": "※ 수강료 출금일 전날까지 계좌 잔액을 확인해 주십시오.",
+            "start": 498,
+            "end": 529
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "납부 방법",
+                "value": "스쿨뱅킹 자동 출금"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b_wK5fuu9g",
+          "type": "todo",
+          "text": "로봇 코딩 교재비 15,000원 별도 준비하기",
+          "detail": "음악 줄넘기는 개인 줄넘기와 운동화 준비",
+          "evidence": {
+            "quote": "교재비 별도 15,000원",
+            "start": 258,
+            "end": 272
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "교재비 15,000원(로봇 코딩)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "FfOps2ZjkB",
+          "type": "todo",
+          "text": "음악 줄넘기 준비물 챙기기",
+          "detail": "개인 줄넘기, 운동화",
+          "evidence": {
+            "quote": "개인 줄넘기, 운동화",
+            "start": 317,
+            "end": 328
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "개인 줄넘기, 운동화"
+              }
+            ]
+          }
+        },
+        {
+          "id": "FzGE_6m3TI",
+          "type": "risk",
+          "text": "수강료 미납 시 수강 취소됨",
+          "detail": "계좌 잔액 부족으로 미납되면 수강이 취소됨",
+          "evidence": {
+            "quote": "잔액 부족으로 미납 시 수강이 취소됩니다.",
+            "start": 530,
+            "end": 553
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "6q9p1iLEz8",
+          "type": "risk",
+          "text": "수업 시작 후 중도 포기 시 일부만 환불됨",
+          "detail": "환불은 환불 규정에 따라 일부만 이루어짐",
+          "evidence": {
+            "quote": "수업 시작 후에는 환불 규정에 따라 일부만 환불됩니다.",
+            "start": 556,
+            "end": 586
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "Jd5B-kbUXG",
+          "type": "dont",
+          "text": "수업 중 휴대전화 켜 두지 않기",
+          "detail": "전원을 끄고 가방에 보관",
+          "evidence": {
+            "quote": "수업 중 휴대전화는 전원을 끄고 가방에 보관해야 합니다.",
+            "start": 589,
+            "end": 620
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "file": "18.png",
+      "ms": 7518,
+      "score": {
+        "goldRequired": 8,
+        "hit": 7,
+        "predCounted": 8,
+        "tp": 7,
+        "dateTotal": 3,
+        "dateCorrect": 3,
+        "typeTotal": 7,
+        "typeCorrect": 7,
+        "evidenceTotal": 8,
+        "evidencePassed": 8,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "risk",
+            "text": "배포 URL이 안 열리면 미제출 처리",
+            "quote": "배포 URL이 열리지 않으면 미제출로 처리하니"
+          }
+        ],
+        "extra": [
+          {
+            "type": "risk",
+            "text": "출처 없는 타인 코드 사용 시 수료 취소 위험",
+            "quote": "다른 사람의 코드를 출처 없이 사용한 것이 확인되면 수료가 취소될 수 있습니다."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "커뮤니티 > 공지사항\n[필독] 수료 프로젝트 최종 제출 및 회고 작성 안내\n운영매니저 · 2026.12.11 10:24 · 조회 214\n\n안녕하세요, 수료를 앞두고 최종 제출 일정을 안내드립니다.\n\n1) 최종 결과물 제출\n- 마감: 12월 30일(수) 오후 11시 59분\n- 제출물: 배포 URL, GitHub 저장소 링크, README(설치 방법 포함)\n- 제출처: 제출 게시판에 글 작성 (제목: [최종제출] 이름_프로젝트명)\n\n2) 개인 회고 작성\n- 마감: 1월 4일(월) 오전 9시\n- 분량: A4 1장 이상, 노션 페이지 링크로 제출\n\n3) 수료식\n- 1월 8일(금) 오후 2시, 본관 대강당 (정장 아니어도 됩니다)\n\n마감 이후 제출은 평가 대상에서 제외됩니다.\n다른 사람의 코드를 출처 없이 사용한 것이 확인되면 수료가 취소될 수 있습니다.\n배포 URL이 열리지 않으면 미제출로 처리하니, 제출 전에 꼭 시크릿 창에서 확인해 주세요.",
+      "items": [
+        {
+          "id": "jCQApiJKsu",
+          "type": "deadline",
+          "text": "최종 결과물 제출하기",
+          "detail": "배포 URL, GitHub 저장소 링크, README(설치 방법 포함) 제출",
+          "due": {
+            "date": "2026-12-30",
+            "time": "23:59",
+            "raw": "12월 30일(수) 오후 11시 59분"
+          },
+          "evidence": {
+            "quote": "마감: 12월 30일(수) 오후 11시 59분",
+            "start": 126,
+            "end": 151
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/30(수) 23:59"
+              },
+              {
+                "label": "제출처",
+                "value": "제출 게시판"
+              },
+              {
+                "label": "준비물",
+                "value": "배포 URL, GitHub 링크, README"
+              },
+              {
+                "label": "신청 방법",
+                "value": "제목: [최종제출] 이름_프로젝트명"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tsDppGhVOL",
+          "type": "deadline",
+          "text": "개인 회고 작성해 제출하기",
+          "detail": "A4 1장 이상, 노션 페이지 링크로 제출",
+          "due": {
+            "date": "2027-01-04",
+            "time": "09:00",
+            "raw": "1월 4일(월) 오전 9시"
+          },
+          "evidence": {
+            "quote": "마감: 1월 4일(월) 오전 9시",
+            "start": 256,
+            "end": 274
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "1/4(월) 09:00"
+              },
+              {
+                "label": "분량",
+                "value": "A4 1장 이상"
+              },
+              {
+                "label": "제출 방법",
+                "value": "노션 페이지 링크"
+              }
+            ]
+          }
+        },
+        {
+          "id": "E2QXQx221t",
+          "type": "deadline",
+          "text": "수료식 참석하기",
+          "detail": "정장 아니어도 됨",
+          "due": {
+            "date": "2027-01-08",
+            "time": "14:00",
+            "raw": "1월 8일(금) 오후 2시"
+          },
+          "evidence": {
+            "quote": "1월 8일(금) 오후 2시, 본관 대강당 (정장 아니어도 됩니다)",
+            "start": 315,
+            "end": 351
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "1/8(금) 14:00"
+              },
+              {
+                "label": "장소",
+                "value": "본관 대강당"
+              }
+            ]
+          }
+        },
+        {
+          "id": "K7H57clFJx",
+          "type": "todo",
+          "text": "제출 글 제목 형식 지키기",
+          "detail": "[최종제출] 이름_프로젝트명",
+          "evidence": {
+            "quote": "제목: [최종제출] 이름_프로젝트명",
+            "start": 220,
+            "end": 239
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "제출처",
+                "value": "제출 게시판"
+              }
+            ]
+          }
+        },
+        {
+          "id": "oQGGSJRqOm",
+          "type": "todo",
+          "text": "배포 URL 시크릿 창에서 열리는지 확인하기",
+          "evidence": {
+            "quote": "배포 URL이 열리지 않으면 미제출로 처리하니, 제출 전에 꼭 시크릿 창에서 확인해 주세요.",
+            "start": 423,
+            "end": 474
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "8u9uYgsrlI",
+          "type": "risk",
+          "text": "마감 후 제출 시 평가 대상 제외",
+          "evidence": {
+            "quote": "마감 이후 제출은 평가 대상에서 제외됩니다.",
+            "start": 353,
+            "end": 377
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "0fbFvKv4n-",
+          "type": "risk",
+          "text": "출처 없는 타인 코드 사용 시 수료 취소 위험",
+          "evidence": {
+            "quote": "다른 사람의 코드를 출처 없이 사용한 것이 확인되면 수료가 취소될 수 있습니다.",
+            "start": 378,
+            "end": 422
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "wBI6-R3lZO",
+          "type": "dont",
+          "text": "타인 코드를 출처 없이 사용하지 않기",
+          "evidence": {
+            "quote": "다른 사람의 코드를 출처 없이 사용한 것이 확인되면 수료가 취소될 수 있습니다.",
+            "start": 378,
+            "end": 422
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "file": "19.png",
+      "ms": 5834,
+      "score": {
+        "goldRequired": 6,
+        "hit": 5,
+        "predCounted": 5,
+        "tp": 5,
+        "dateTotal": 2,
+        "dateCorrect": 2,
+        "typeTotal": 5,
+        "typeCorrect": 5,
+        "evidenceTotal": 5,
+        "evidencePassed": 5,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "risk",
+            "text": "선착순 50명 마감",
+            "quote": "선착순 50명"
+          }
+        ],
+        "extra": [],
+        "dateErrors": [],
+        "typeErrors": [],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "OPEN SEMINAR\n주니어 개발자\n커리어 토크\n현업 개발자 3인이 말하는 첫 이직, 첫 연봉 협상\n12월 17일(목) 저녁 7시 30분 ~ 9시\n강남 공유오피스 B1 라운지\n참가비 무료 · 선착순 50명\n사전 신청: bit.ly/devtalk-1217 (12월 15일 화요일 마감)\n※ 입장 시 신청자 명단을 확인하니 신청 문자를 보여 주세요.\n※ 질문은 신청 폼에 미리 남기면 우선 답변해 드려요.\n※ 행사 중 연사 슬라이드 촬영은 금지입니다.",
+      "items": [
+        {
+          "id": "1sJOcqCuOQ",
+          "type": "deadline",
+          "text": "12/17(목) 19:30 행사 참석하기",
+          "detail": "강남 공유오피스 B1 라운지, 참가비 무료",
+          "due": {
+            "date": "2026-12-17",
+            "time": "19:30",
+            "raw": "12월 17일(목) 저녁 7시 30분 ~ 9시"
+          },
+          "evidence": {
+            "quote": "12월 17일(목) 저녁 7시 30분 ~ 9시",
+            "start": 57,
+            "end": 82
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "장소",
+                "value": "강남 공유오피스 B1 라운지"
+              },
+              {
+                "label": "참가비",
+                "value": "무료"
+              }
+            ]
+          }
+        },
+        {
+          "id": "Wusj-qz1Ke",
+          "type": "deadline",
+          "text": "12/15(화)까지 사전 신청하기",
+          "detail": "신청 폼에서 신청하며, 질문은 폼에 미리 남기면 우선 답변",
+          "due": {
+            "date": "2026-12-15",
+            "raw": "12월 15일 화요일 마감"
+          },
+          "evidence": {
+            "quote": "사전 신청: bit.ly/devtalk-1217 (12월 15일 화요일 마감)",
+            "start": 116,
+            "end": 159
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "정원",
+                "value": "선착순 50명"
+              },
+              {
+                "label": "일시",
+                "value": "12/15(화)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "qZrr2q49zC",
+          "type": "todo",
+          "text": "입장 시 신청 문자 보여주기",
+          "detail": "입장 시 신청자 명단을 확인함",
+          "evidence": {
+            "quote": "※ 입장 시 신청자 명단을 확인하니 신청 문자를 보여 주세요.",
+            "start": 160,
+            "end": 194
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "신청 문자"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rloykwhwpS",
+          "type": "todo",
+          "text": "궁금한 질문은 신청 폼에 미리 남기기",
+          "detail": "미리 남기면 우선 답변",
+          "evidence": {
+            "quote": "※ 질문은 신청 폼에 미리 남기면 우선 답변해 드려요.",
+            "start": 195,
+            "end": 225
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "QYeHoHK-LV",
+          "type": "dont",
+          "text": "행사 중 연사 슬라이드 촬영하지 않기",
+          "evidence": {
+            "quote": "※ 행사 중 연사 슬라이드 촬영은 금지입니다.",
+            "start": 226,
+            "end": 251
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "file": "20.png",
+      "ms": 6721,
+      "score": {
+        "goldRequired": 5,
+        "hit": 4,
+        "predCounted": 6,
+        "tp": 4,
+        "dateTotal": 4,
+        "dateCorrect": 4,
+        "typeTotal": 5,
+        "typeCorrect": 4,
+        "evidenceTotal": 7,
+        "evidencePassed": 7,
+        "isNoticeCorrect": true,
+        "expectReviewTotal": 0,
+        "expectReviewHit": 0,
+        "missed": [
+          {
+            "type": "risk",
+            "text": "변경·취소는 12/15 17시까지, 당일 취소 시 비용",
+            "quote": "예약 변경·취소는 하루 전 오후 5시까지 가능하며, 당일 취소 시 검사비 일부가 부과됩니다."
+          }
+        ],
+        "extra": [
+          {
+            "type": "deadline",
+            "text": "12/15 17시까지 예약 변경·취소하기",
+            "quote": "예약 변경·취소는 하루 전 오후 5시까지 가능하며, 당일 취소 시 검사비 일부가 부과됩니다."
+          },
+          {
+            "type": "risk",
+            "text": "당일 취소 시 검사비 일부 부과",
+            "quote": "당일 취소 시 검사비 일부가 부과됩니다."
+          }
+        ],
+        "dateErrors": [],
+        "typeErrors": [
+          {
+            "text": "변경·취소는 12/15 17시까지, 당일 취소 시 비용",
+            "expected": "risk",
+            "actual": "deadline"
+          }
+        ],
+        "reviewMisses": []
+      },
+      "via": "primary",
+      "rawText": "1588-0000\n문자 메시지\n12월 14일 (월) 오전 11:02\n[Web발신]\n[밝은눈안과] 예약 안내\n이재은님, 12/16(수) 14:30 정밀 검진이 예약되었습니다.\n\n- 검사 30분 전까지 내원해 주세요.\n- 검진 전날 밤 12시 이후 금식(물 포함) 부탁드립니다.\n- 콘택트렌즈는 검사 3일 전부터 착용하지 마세요.\n- 신분증을 지참해 주세요.\n\n예약 변경·취소는 하루 전 오후 5시까지 가능하며, 당일 취소 시 검사비 일부가 부과됩니다.\n문의 02-000-0000",
+      "items": [
+        {
+          "id": "LtQ2hKT4kc",
+          "type": "deadline",
+          "text": "12/16 14:30 정밀 검진 받으러 가기",
+          "detail": "검사 30분 전까지 내원",
+          "due": {
+            "date": "2026-12-16",
+            "time": "14:30",
+            "raw": "12/16(수) 14:30"
+          },
+          "evidence": {
+            "quote": "이재은님, 12/16(수) 14:30 정밀 검진이 예약되었습니다.",
+            "start": 60,
+            "end": 96
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "일시",
+                "value": "12/16(수) 14:30"
+              },
+              {
+                "label": "장소",
+                "value": "밝은눈안과"
+              },
+              {
+                "label": "연락처",
+                "value": "02-000-0000"
+              }
+            ]
+          }
+        },
+        {
+          "id": "AKmUnHrchc",
+          "type": "deadline",
+          "text": "검사 30분 전까지 내원하기",
+          "detail": "검사 시작 30분 전 도착",
+          "due": {
+            "date": "2026-12-16",
+            "time": "14:00",
+            "raw": "검사 30분 전"
+          },
+          "evidence": {
+            "quote": "검사 30분 전까지 내원해 주세요.",
+            "start": 100,
+            "end": 119
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "장소",
+                "value": "밝은눈안과"
+              }
+            ]
+          }
+        },
+        {
+          "id": "zVrMuHqCZS",
+          "type": "deadline",
+          "text": "검진 전날 밤 12시 이후 금식하기",
+          "detail": "물도 포함해 금식",
+          "due": {
+            "date": "2026-12-15",
+            "time": "23:59",
+            "raw": "검진 전날 밤 12시 이후"
+          },
+          "evidence": {
+            "quote": "검진 전날 밤 12시 이후 금식(물 포함) 부탁드립니다.",
+            "start": 122,
+            "end": 153
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "CzTJEwADwF",
+          "type": "deadline",
+          "text": "12/13 이후 콘택트렌즈 착용 중단하기",
+          "detail": "검사 3일 전부터 착용 금지",
+          "due": {
+            "date": "2026-12-13",
+            "raw": "검사 3일 전부터"
+          },
+          "evidence": {
+            "quote": "콘택트렌즈는 검사 3일 전부터 착용하지 마세요.",
+            "start": 156,
+            "end": 182
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        },
+        {
+          "id": "kr3k5GD70z",
+          "type": "deadline",
+          "text": "12/15 17시까지 예약 변경·취소하기",
+          "detail": "당일 취소 시 검사비 일부 부과",
+          "due": {
+            "date": "2026-12-15",
+            "time": "17:00",
+            "raw": "하루 전 오후 5시까지"
+          },
+          "evidence": {
+            "quote": "예약 변경·취소는 하루 전 오후 5시까지 가능하며, 당일 취소 시 검사비 일부가 부과됩니다.",
+            "start": 200,
+            "end": 251
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "연락처",
+                "value": "02-000-0000"
+              }
+            ]
+          }
+        },
+        {
+          "id": "yEy81kfVRF",
+          "type": "todo",
+          "text": "신분증 챙기기",
+          "detail": "검사 당일 지참",
+          "evidence": {
+            "quote": "신분증을 지참해 주세요.",
+            "start": 185,
+            "end": 198
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": [
+              {
+                "label": "준비물",
+                "value": "신분증"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tfxYCHRBUT",
+          "type": "risk",
+          "text": "당일 취소 시 검사비 일부 부과",
+          "detail": "하루 전 17시 이후 취소 시 적용",
+          "evidence": {
+            "quote": "당일 취소 시 검사비 일부가 부과됩니다.",
+            "start": 229,
+            "end": 251
+          },
+          "needsReview": false,
+          "reviewReasons": [],
+          "origin": "ai",
+          "done": false,
+          "memo": {
+            "links": [],
+            "facts": []
+          }
+        }
+      ]
+    }
+  ]
+}
