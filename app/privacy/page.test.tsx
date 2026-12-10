@@ -21,13 +21,13 @@ describe("/privacy 개인정보처리방침", () => {
     ]);
   });
 
-  it("수집하는 정보: 구글 이메일·이름, 저장하는 공지 텍스트와 할 일, 다른 권한은 요청하지 않는다", () => {
+  it("수집하는 정보: 구글 이메일·이름, 저장하는 공지 텍스트와 할 일, 로그인할 때는 다른 권한을 요청하지 않는다", () => {
     render(<PrivacyPage />);
     const collect = screen.getByRole("region", { name: "1. 수집하는 정보" });
     expect(collect).toHaveTextContent("이메일 주소와 이름");
     expect(collect).toHaveTextContent("공지의 텍스트(원문)");
     expect(collect).toHaveTextContent("할 일, 마감, 메모");
-    expect(collect).toHaveTextContent("다른 권한은 요청하지 않아요");
+    expect(collect).toHaveTextContent("로그인할 때는 구글 캘린더 같은 다른 권한을 요청하지 않아요");
   });
 
   it("AI 분석을 위해 Anthropic API로 전송되고, 원본 이미지·파일은 저장하지 않는다고 밝힌다", () => {
@@ -57,5 +57,17 @@ describe("/privacy 개인정보처리방침", () => {
     );
     expect(screen.getByRole("link", { name: "홈으로 돌아가기" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "그래서 뭐 해? 홈" })).toHaveAttribute("href", "/");
+  });
+
+  it("구글 캘린더 연결: 선택했을 때만, 전용 캘린더만, 토큰은 암호화 저장, 해제·탈퇴 때 정리 (FR-30)", () => {
+    render(<PrivacyPage />);
+    const collect = screen.getByRole("region", { name: "1. 수집하는 정보" });
+    expect(collect).toHaveTextContent("[구글 캘린더 연결]을 눌렀을 때만 권한을 요청해요");
+    expect(collect).toHaveTextContent("다른 캘린더의 일정은 볼 수 없어요");
+    expect(collect).toHaveTextContent("갱신 토큰을 암호화해서 저장해요");
+    expect(collect).toHaveTextContent("구독 주소를 저장해요");
+    const keep = screen.getByRole("region", { name: "4. 보관 기간과 삭제" });
+    expect(keep).toHaveTextContent("저장한 토큰을 지우고 구글 쪽 권한도 철회해요");
+    expect(keep).toHaveTextContent("탈퇴하면 전용 캘린더도 함께 지워요");
   });
 });
