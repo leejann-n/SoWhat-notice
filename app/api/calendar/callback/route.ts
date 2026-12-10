@@ -5,7 +5,7 @@ import { CALENDAR_NAME, DEFAULT_REMINDERS, ZONE } from "@/lib/calendar/gcal";
 import { makeIcsToken } from "@/lib/calendar/token";
 import { encryptToken, readState } from "@/lib/server/crypto";
 import { googleCreds } from "@/lib/server/gcal/env";
-import { CALENDAR_SCOPE, createCalendar, exchangeCode } from "@/lib/server/gcal/google";
+import { CALENDAR_SCOPE, createCalendar, exchangeCode, findAppCalendar } from "@/lib/server/gcal/google";
 import { getAdminClient } from "@/lib/server/supabaseAdmin";
 import { getServerClient } from "@/lib/supabase/server";
 
@@ -41,8 +41,12 @@ export async function GET(request: NextRequest) {
     const found = await admin.from("calendar_links").select("google_calendar_id, google_refresh_token").eq("user_id", state.userId).maybeSingle();
     if (found.error) throw found.error;
     const existing = found.data as { google_calendar_id: string | null; google_refresh_token: string | null } | null;
-    // 다시 연결하는 경우 전용 캘린더를 그대로 쓴다. 없어졌으면 첫 동기화가 새로 만든다
-    const calendarId = existing?.google_calendar_id ?? (await createCalendar(CALENDAR_NAME, ZONE, tokens.access_token));
+    // 전용 캘린더는 하나만 쓴다. 저장된 id → 구글에 이미 만든 같은 이름의 캘린더 → 새로 만들기 순서.
+    // (저장된 캘린더가 구글에서 지워졌다면 첫 동기화가 새로 만든다)
+    const calendarId =
+      existing?.google_calendar_id ??
+      (await findAppCalendar(CALENDAR_NAME, tokens.access_token)) ??
+      (await createCalendar(CALENDAR_NAME, ZONE, tokens.access_token));
     const fields = {
       google_refresh_token: encryptToken(tokens.refresh_token),
       google_calendar_id: calendarId,

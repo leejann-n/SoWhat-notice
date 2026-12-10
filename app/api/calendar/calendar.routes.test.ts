@@ -9,6 +9,7 @@ const written: { op: string; table: string; value: unknown }[] = [];
 const sync = vi.fn();
 const exchange = vi.fn();
 const createCal = vi.fn();
+const findCal = vi.fn();
 
 vi.mock("@/lib/supabase/server", () => ({
   getServerClient: async () => ({
@@ -49,6 +50,7 @@ vi.mock("@/lib/server/gcal/google", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/server/gcal/google")>()),
   exchangeCode: (...a: unknown[]) => exchange(...a),
   createCalendar: (...a: unknown[]) => createCal(...a),
+  findAppCalendar: (...a: unknown[]) => findCal(...a),
 }));
 
 import { GET as callback } from "./callback/route";
@@ -75,6 +77,7 @@ beforeEach(() => {
   sync.mockResolvedValue({ status: "ok", count: 1, created: 1, updated: 0, removed: 0 });
   exchange.mockResolvedValue({ access_token: "at", refresh_token: "rt-secret", scope: SCOPE });
   createCal.mockResolvedValue("cal1");
+  findCal.mockResolvedValue(null);
 });
 
 const loc = (res: Response) => res.headers.get("location") ?? "";
@@ -113,6 +116,25 @@ describe("GET /api/calendar/callback", () => {
     expect(JSON.stringify(saved)).not.toContain("rt-secret");
     expect(saved).toMatchObject({ google_calendar_id: "cal1", reminders: ["30m"] });
     expect(String(saved.ics_token)).toHaveLength(32);
+  });
+  it("저장된 캘린더 id가 없어도 구글에 이미 만든 전용 캘린더가 있으면 새로 만들지 않고 그걸 쓴다", async () => {
+    findCal.mockResolvedValue("cal-existing");
+    await call(`code=c&state=${state()}`, "n1");
+    expect(findCal).toHaveBeenCalledWith("그래서 뭐 해?", "at");
+    expect(createCal).not.toHaveBeenCalled();
+    expect(written.find((w) => w.table === "calendar_links")!.value).toMatchObject({ google_calendar_id: "cal-existing" });
+  });
+  it("찾지 못하면(없음·조회 불가) 새로 만든다", async () => {
+    await call(`code=c&state=${state()}`, "n1");
+    expect(findCal).toHaveBeenCalledTimes(1);
+    expect(createCal).toHaveBeenCalledTimes(1);
+    expect(written.find((w) => w.table === "calendar_links")!.value).toMatchObject({ google_calendar_id: "cal1" });
+  });
+  it("저장된 id가 있으면 구글에 찾아보지도 만들지도 않는다", async () => {
+    rows.calendar_links = [{ google_calendar_id: "stored", google_refresh_token: null }];
+    await call(`code=c&state=${state()}`, "n1");
+    expect(findCal).not.toHaveBeenCalled();
+    expect(createCal).not.toHaveBeenCalled();
   });
   it("이미 구독 행이 있으면 그 행에 이어 쓰고 구독 토큰은 건드리지 않는다", async () => {
     rows.calendar_links = [{ google_calendar_id: null, google_refresh_token: null }];
@@ -170,7 +192,7 @@ describe("GET /api/calendar/status", () => {
     expect((await status()).status).toBe(401);
   });
   it("연결 상태를 돌려주고 토큰 값은 싣지 않는다", async () => {
-    rows.calendar_links = [{ google_calendar_id: "cal1", sync_state: "ok", last_synced_at: "2026-12-10T00:00:00Z", last_synced_count: 3, reminders: ["1d"] }];
+    rows.calendar_links = [{ google_calendar_id: "cal1", google_refresh_token: "v1.a.b.c", sync_state: "ok", last_synced_at: "2026-12-10T00:00:00Z", last_synced_count: 3, reminders: ["1d"] }];
     const body = await (await status()).json();
     expect(body).toEqual({ available: true, missing: [], connected: true, state: "ok", lastSyncedAt: "2026-12-10T00:00:00Z", count: 3, reminders: ["1d"] });
   });
@@ -181,6 +203,15 @@ describe("GET /api/calendar/status", () => {
     expect(JSON.parse(text)).toMatchObject({ available: false, missing: ["GOOGLE_CLIENT_SECRET", "TOKEN_ENCRYPTION_KEY(형식 오류)"] });
     expect(text).not.toContain("csecret");
     expect(text).not.toContain("short");
+  });
+  it("연결 여부는 토큰으로 본다: 캘린더 id만 남은 행(해제 뒤)은 연결 안 됨, 토큰 값은 응답에 없다", async () => {
+    rows.calendar_links = [{ google_calendar_id: "kept", google_refresh_token: null, sync_state: "idle", last_synced_count: 0, reminders: ["30m"] }];
+    expect(await (await status()).json()).toMatchObject({ connected: false });
+    rows.calendar_links = [{ google_calendar_id: "kept", google_refresh_token: "v1.secret.secret.secret", sync_state: "ok", last_synced_count: 1, reminders: ["30m"] }];
+    const res = await status();
+    const text = JSON.stringify(await res.json());
+    expect(JSON.parse(text)).toMatchObject({ connected: true });
+    expect(text).not.toContain("secret");
   });
   it("행이 없으면 연결 안 됨", async () => {
     expect(await (await status()).json()).toMatchObject({ connected: false, state: "idle" });

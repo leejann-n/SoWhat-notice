@@ -90,6 +90,28 @@ export async function createCalendar(name: string, timeZone: string, accessToken
   return ((await res.json()) as { id: string }).id;
 }
 
+/**
+ * 이미 만들어 둔 전용 캘린더를 이름으로 찾는다. 새로 만들기 전에 부른다(다른 환경에서 연결했거나 해제했다 다시 연결할 때 중복 방지).
+ * `calendar.app.created` 범위가 캘린더 목록 조회를 허용하지 않을 수 있어(403) 실패하면 null이다. 연결을 막지 않는다.
+ */
+export async function findAppCalendar(name: string, accessToken: string, fetcher: Fetch = fetch): Promise<string | null> {
+  try {
+    let pageToken: string | undefined;
+    do {
+      const query = new URLSearchParams({ minAccessRole: "owner", maxResults: "250" });
+      if (pageToken) query.set("pageToken", pageToken);
+      const res = await call(`/users/me/calendarList?${query}`, accessToken, fetcher);
+      const data = (await res.json()) as { items?: { id: string; summary?: string }[]; nextPageToken?: string };
+      const found = data.items?.find((c) => c.summary === name);
+      if (found) return found.id;
+      pageToken = data.nextPageToken;
+    } while (pageToken);
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function deleteCalendar(calendarId: string, accessToken: string, fetcher: Fetch = fetch): Promise<void> {
   try {
     await call(`/calendars/${encodeURIComponent(calendarId)}`, accessToken, fetcher, { method: "DELETE" });

@@ -38,9 +38,16 @@ export async function disconnectUser(
     }
   }
 
+  // 캘린더가 구글에 남아 있으면 id를 기억해 둔다. 다시 연결할 때 새 캘린더를 또 만들지 않고 같은 것을 쓴다
   await admin
     .from("calendar_links")
-    .update({ google_refresh_token: null, google_calendar_id: null, sync_state: "idle", last_synced_at: null, last_synced_count: 0 })
+    .update({
+      google_refresh_token: null,
+      ...(calendarDeleted ? { google_calendar_id: null } : {}),
+      sync_state: "idle",
+      last_synced_at: null,
+      last_synced_count: 0,
+    })
     .eq("user_id", userId);
   return { calendarDeleted };
 }

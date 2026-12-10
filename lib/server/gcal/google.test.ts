@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  authUrl, CALENDAR_SCOPE, createCalendar, deleteCalendar, deleteEvent, exchangeCode, GoogleError, isAuthRevoked,
+  authUrl, CALENDAR_SCOPE, createCalendar, deleteCalendar, deleteEvent, exchangeCode, findAppCalendar, GoogleError, isAuthRevoked,
   listAppEvents, refreshAccessToken, upsertEvent,
 } from "./google";
 import type { GoogleEventBody } from "@/lib/calendar/gcal";
@@ -73,5 +73,31 @@ describe("캘린더·일정", () => {
     const f = vi.fn().mockResolvedValue(err(410, "deleted"));
     await expect(deleteEvent("cal1", "ev1", "at", f)).resolves.toBeUndefined();
     await expect(deleteCalendar("cal1", "at", f)).resolves.toBeUndefined();
+  });
+});
+
+describe("findAppCalendar (이미 만든 전용 캘린더 찾기)", () => {
+  it("이름이 같은 내 캘린더의 id를 돌려준다", async () => {
+    const f = vi.fn().mockResolvedValue(
+      json({ items: [{ id: "primary", summary: "내 캘린더" }, { id: "cal-old", summary: "그래서 뭐 해?" }, { id: "cal-dup", summary: "그래서 뭐 해?" }] }),
+    );
+    expect(await findAppCalendar("그래서 뭐 해?", "at", f)).toBe("cal-old");
+    expect(String(f.mock.calls[0][0])).toContain("/users/me/calendarList");
+    expect(String(f.mock.calls[0][0])).toContain("minAccessRole=owner");
+  });
+  it("페이지를 넘겨 가며 찾는다", async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(json({ items: [{ id: "a", summary: "x" }], nextPageToken: "p2" }))
+      .mockResolvedValueOnce(json({ items: [{ id: "b", summary: "그래서 뭐 해?" }] }));
+    expect(await findAppCalendar("그래서 뭐 해?", "at", f)).toBe("b");
+  });
+  it("없으면 null", async () => {
+    const f = vi.fn().mockResolvedValue(json({ items: [{ id: "a", summary: "x" }] }));
+    expect(await findAppCalendar("그래서 뭐 해?", "at", f)).toBeNull();
+  });
+  it("범위가 목록 조회를 허용하지 않거나(403) 구글 오류면 null — 연결을 막지 않는다", async () => {
+    expect(await findAppCalendar("그래서 뭐 해?", "at", vi.fn().mockResolvedValue(err(403, "insufficientPermissions")))).toBeNull();
+    expect(await findAppCalendar("그래서 뭐 해?", "at", vi.fn().mockRejectedValue(new Error("network")))).toBeNull();
   });
 });
