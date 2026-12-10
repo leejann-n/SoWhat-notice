@@ -152,7 +152,7 @@ export function ChatInput({
         value={value}
         maxLength={QUESTION_MAX}
         disabled={disabled}
-        placeholder="쭉이에게 물어보세요 · 예) 다음 주 화요일에 뭐 있어?"
+        placeholder="쭉이에게 물어봐 주세요 · 예) 다음 주 화요일에 뭐 있어?"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

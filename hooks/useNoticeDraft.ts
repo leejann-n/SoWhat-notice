@@ -1,5 +1,6 @@
 "use client";
 
+import { GENERIC_ERROR } from "@/lib/copy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Notice } from "@/lib/core/types";
 import { loadPending } from "@/lib/client/pending";
@@ -11,7 +12,7 @@ export const AUTOSAVE_MS = 500;
 export type DraftStatus = "loading" | "ready" | "missing";
 
 const messageOf = (error: unknown) =>
-  error instanceof StoreError ? error.message : "문제가 생겼어요. 다시 시도해 주세요";
+  error instanceof StoreError ? error.message : GENERIC_ERROR;
 
 /**
  * 결과 화면이 고치는 공지 한 건 (FR-16·17).

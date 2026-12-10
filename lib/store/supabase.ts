@@ -10,13 +10,13 @@ import {
 } from "./repository";
 import { noticeSchema } from "./schema";
 
-export const SAVE_FAILED_MESSAGE = "저장하지 못했어요. 다시 시도할게요";
+export const SAVE_FAILED_MESSAGE = "저장하지 못했어요. 잠시 후 다시 시도해 주세요";
 export const MAX_RETRIES = 3;
 
 export interface SupabaseRepositoryOptions {
   /** 재시도 사이 대기. 테스트에서 바꾼다 */
   sleep?: (ms: number) => Promise<void>;
-  /** 재시도할 때마다 부른다 (attempt: 1부터). 화면이 "다시 시도할게요"를 보여 줄 때 쓴다 */
+  /** 재시도할 때마다 부른다 (attempt: 1부터). 약속형 문구(다시 시도하는 중임을 알리는 말)는 이 콜백으로 실제 재시도를 알릴 때만 쓴다 */
   onRetry?: (attempt: number) => void;
 }
 

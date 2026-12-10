@@ -1,4 +1,5 @@
 // /api/chat 호출 (FR-36). 요청을 꾸리고 NDJSON 스트림을 읽어 검증이 끝난 답을 돌려준다.
+import { GENERIC_ERROR } from "@/lib/copy";
 import {
   BODY_MAX_BYTES,
   HISTORY_TEXT_MAX,
@@ -62,7 +63,7 @@ export class ChatCancelled extends Error {
 }
 
 const OFFLINE = "인터넷 연결을 확인하고 다시 시도해 주세요";
-const UNKNOWN = "문제가 생겼어요. 잠시 후 다시 시도해 주세요";
+const UNKNOWN = GENERIC_ERROR;
 const CUT_OFF = "답이 중간에 끊겼어요. 다시 시도해 주세요";
 export type ChatStageName = "search" | "answer";
 

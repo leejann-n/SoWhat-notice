@@ -1,5 +1,6 @@
 "use client";
 
+import { GENERIC_ERROR } from "@/lib/copy";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -198,7 +199,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
         router.push(`/notice/${id}`);
         return;
       }
-      setError(failure instanceof Error ? failure.message : "문제가 생겼어요. 잠시 후 다시 시도해 주세요");
+      setError(failure instanceof Error ? failure.message : GENERIC_ERROR);
       setPhase("input");
     }
   }

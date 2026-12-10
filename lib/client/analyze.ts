@@ -1,4 +1,5 @@
 // /api/analyze 호출. NDJSON 스트림을 읽어 단계를 알리고 결과를 돌려준다 (FR-13).
+import { GENERIC_ERROR } from "@/lib/copy";
 import type { AnalyzeErrorBody, AnalyzeErrorCode, AnalyzeEvent, AnalyzeResult } from "@/lib/ai/protocol";
 
 export type AnalyzeInput =
@@ -36,7 +37,7 @@ export class AnalyzeCancelled extends Error {
 }
 
 const OFFLINE = "인터넷 연결을 확인하고 다시 시도해 주세요";
-const UNKNOWN = "문제가 생겼어요. 잠시 후 다시 시도해 주세요";
+const UNKNOWN = GENERIC_ERROR;
 const CUT_OFF = "분석이 중간에 끊겼어요. 다시 시도해 주세요";
 
 function toForm(input: AnalyzeInput): FormData {

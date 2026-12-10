@@ -54,7 +54,7 @@ export function FileInput({ picked, busy, message, onPick, onRemove }: FileInput
         )}
       >
         <FileText aria-hidden="true" className="size-7 text-ink-2" />
-        <span className="text-[15px] font-semibold">PDF·Word 파일을 끌어다 놓거나 눌러서 선택하세요</span>
+        <span className="text-[15px] font-semibold">PDF·Word 파일을 끌어다 놓거나 눌러서 선택해 주세요</span>
         <span className="text-[13px] text-muted">
           .pdf · .docx, 최대 10MB · 10쪽 · 스캔 PDF는 5쪽까지 이미지로 읽어요
         </span>

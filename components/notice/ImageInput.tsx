@@ -55,7 +55,7 @@ export function ImageInput({ images, messages, onAdd, onRemove }: ImageInputProp
         )}
       >
         <ImagePlus aria-hidden="true" className="size-7 text-ink-2" />
-        <span className="text-[15px] font-semibold">이미지를 끌어다 놓거나 눌러서 선택하세요</span>
+        <span className="text-[15px] font-semibold">이미지를 끌어다 놓거나 눌러서 선택해 주세요</span>
         <span className="text-[13px] text-muted">
           PNG · JPG · WEBP, 최대 {IMAGE_MAX_COUNT}장, 장당 10MB · Ctrl/⌘+V로 붙여넣기도 돼요
         </span>

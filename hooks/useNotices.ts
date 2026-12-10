@@ -1,11 +1,12 @@
 "use client";
 
+import { GENERIC_ERROR } from "@/lib/copy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Notice } from "@/lib/core/types";
 import { getRepository, StoreError, type NoticePatch, type NoticeRepository } from "@/lib/store";
 
 const messageOf = (error: unknown) =>
-  error instanceof StoreError ? error.message : "문제가 생겼어요. 다시 시도해 주세요";
+  error instanceof StoreError ? error.message : GENERIC_ERROR;
 
 /** 변경 함수는 성공하면 true, 실패하면 false를 주고 error에 안내 문구를 담는다 */
 export function useNotices(repository: NoticeRepository = getRepository()) {

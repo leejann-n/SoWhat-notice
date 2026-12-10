@@ -1,5 +1,6 @@
 "use client";
 
+import { GENERIC_ERROR } from "@/lib/copy";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -102,7 +103,7 @@ export function AskScreen() {
       ]);
     } catch (error) {
       if (error instanceof ChatCancelled) return;
-      const message = error instanceof ChatFailure ? error.message : "문제가 생겼어요. 잠시 후 다시 시도해 주세요";
+      const message = error instanceof ChatFailure ? error.message : GENERIC_ERROR;
       const retryable = !(error instanceof ChatFailure && error.code === "RATE_LIMITED");
       setTurns((list) => [
         ...list,
@@ -182,7 +183,7 @@ export function AskScreen() {
       <div className="flex items-center gap-3 lg:flex-col lg:items-start">
         <Mascot size={wide ? 120 : 72} />
         <h1 className="text-[20px] leading-snug font-extrabold break-keep lg:text-[24px]">
-          내 일정, 쭉이에게 물어보세요
+          내 일정, 쭉이에게 물어봐 주세요
         </h1>
       </div>
       {!empty && (
@@ -290,7 +291,7 @@ export function AskScreen() {
               onSubmit={() => void send(draft)}
             />
             <p className="text-center text-[12px] break-keep text-muted">
-              쭉이는 내가 던진 공지 안에서만 답해요. 중요한 내용은 출처를 눌러 확인하세요.
+              쭉이는 내가 던진 공지 안에서만 답해요. 중요한 내용은 출처를 눌러 확인해 주세요.
             </p>
           </div>
         </div>
