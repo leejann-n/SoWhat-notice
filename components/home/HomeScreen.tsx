@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SaveHint } from "@/components/auth/SaveHint";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { BottomSheet, Skeleton, Toast } from "@/components/ui";
 import { CalendarMenu } from "@/components/notice/CalendarMenu";
 import { MemoActions, MemoBody } from "@/components/notice/MemoBody";
@@ -283,11 +284,13 @@ export function HomeScreen({ name }: { name?: string }) {
               </div>
               <NoticeList notices={notices} onDelete={deleteNotice} />
             </div>
-            <footer className="pt-6 text-center">
-              <ClearAll />
-            </footer>
           </>
         )}
+
+        <footer className="flex flex-col items-center gap-3 pt-6 text-center">
+          {!loading && !empty && <ClearAll />}
+          <PrivacyLink />
+        </footer>
       </main>
       <BottomTabBar />
 

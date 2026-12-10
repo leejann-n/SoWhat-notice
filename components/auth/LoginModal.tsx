@@ -4,6 +4,7 @@
 import { Mail } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "@/components/home/Dialog";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { Button, Mascot } from "@/components/ui";
 import { LOGIN_COPY, callbackUrl, isValidEmail } from "@/lib/auth/login";
 import { getBrowserClient } from "@/lib/supabase/client";
@@ -172,6 +173,10 @@ export function LoginModal({ onClose, reason, notice, startWithEmail = false }: 
           {error}
         </p>
       )}
+
+      <p className="mt-4 text-center">
+        <PrivacyLink newTab />
+      </p>
     </Dialog>
   );
 }

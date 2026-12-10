@@ -73,6 +73,25 @@ describe("빈 상태 (FR-23)", () => {
   });
 });
 
+describe("개인정보처리방침 링크", () => {
+  it("빈 상태에서도 홈 하단에 보인다 (구글 앱 심사는 빈 홈을 본다)", async () => {
+    render(<HomeScreen />);
+    await screen.findByText("긴 공지는 쭉이한테 맡기고, 해야 할 것만 보세요");
+    const link = screen.getByRole("link", { name: "개인정보처리방침" });
+    expect(link).toHaveAttribute("href", "/privacy");
+    expect(link).not.toHaveAttribute("target");
+    expect(screen.queryByRole("button", { name: /모든 데이터 지우기/ })).not.toBeInTheDocument();
+  });
+
+  it("공지가 있으면 [모든 데이터 지우기]와 함께 보인다", async () => {
+    await seed(notice("n1", "특강 안내", [item("신청하기", "deadline", { date: "2026-12-10" })]));
+    render(<HomeScreen />);
+    await screen.findByText("신청하기");
+    expect(screen.getByRole("link", { name: "개인정보처리방침" })).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("button", { name: /모든 데이터 지우기/ })).toBeInTheDocument();
+  });
+});
+
 describe("인사와 요약 (7.1)", () => {
   it("오늘 남은 일이 있으면 개수를, 게스트는 이름 없이 알려 준다", async () => {
     await seed(

@@ -54,6 +54,21 @@ describe("LoginModal (7.8)", () => {
     expect(names).toEqual(expect.arrayContaining(["이메일로 계속하기", "로그인 없이 둘러보기"]));
   });
 
+  it("개인정보처리방침 링크가 모든 단계에서 보이고, 새 탭으로 열린다", async () => {
+    render(<LoginModal onClose={() => {}} />);
+    const link = () => screen.getByRole("link", { name: "개인정보처리방침" });
+    expect(link()).toHaveAttribute("href", "/privacy");
+    expect(link()).toHaveAttribute("target", "_blank");
+    expect(link()).toHaveAttribute("rel", expect.stringContaining("noopener"));
+
+    await userEvent.click(screen.getByRole("button", { name: /이메일로 계속하기/ }));
+    expect(link()).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("이메일"), "kim@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "로그인 링크 받기" }));
+    await screen.findByText("메일을 보냈어요");
+    expect(link()).toBeInTheDocument();
+  });
+
   it("구글 로그인은 돌아올 주소만 넘기고 캘린더 권한을 요청하지 않는다", async () => {
     render(<LoginModal onClose={() => {}} />);
     await userEvent.click(screen.getByRole("button", { name: /구글로 계속하기/ }));
