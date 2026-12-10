@@ -141,6 +141,37 @@ export function mismatchedDates(text: string, cards: ItemLite[]): string[] {
     .filter((date) => !allowed.has(date));
 }
 
+/** AI가 낸 날것의 답. query_kind·reference_id는 코드가 '참고' 카드를 검사하는 데 쓰고 화면에는 보내지 않는다 */
+export interface RawAnswer extends ChatAnswer {
+  /** 질문이 기간(이번 주·내일·12월 …)을 물었는지, 주제(시험 언제야?)를 물었는지 */
+  query_kind?: "period" | "topic";
+  /** 문장에서 '참고'로 붙인 카드의 id. 없으면 빈 값 */
+  reference_id?: string;
+}
+
+const REFERENCE_WORD = "참고";
+
+/**
+ * '참고' 카드 검사 (D40). 참고 카드는 질문이 기간일 때만, 오늘 이후 가장 가까운 미완료 마감 1개만 허용한다.
+ * 맞지 않으면 그 카드를 빼고 문장에서 '참고'가 든 문장도 지운다.
+ */
+export function dropInvalidReference(raw: RawAnswer, items: ItemLite[], today: string): ChatAnswer {
+  const { query_kind, reference_id, ...answer } = raw;
+  if (!reference_id || !answer.item_ids.includes(reference_id)) return answer;
+
+  const nearest = sortByDue(
+    items.filter((i) => i.type === "deadline" && !i.done && i.due !== undefined && i.due.date >= today),
+  )[0];
+  if (query_kind === "period" && nearest?.id === reference_id) return answer;
+
+  const sentences = answer.text.split(/(?<=[.!?。])\s+/).filter((sentence) => !sentence.includes(REFERENCE_WORD));
+  return {
+    ...answer,
+    text: sentences.join(" ").trim() || NOT_FOUND_TEXT,
+    item_ids: answer.item_ids.filter((id) => id !== reference_id),
+  };
+}
+
 export interface VerifiedAnswer {
   text: string;
   item_ids: string[];
@@ -155,10 +186,12 @@ export interface VerifiedAnswer {
  * - citations: 받은 원문에서 인용문을 찾은 것만. 원문에 적힌 그대로의 문장으로 바꾼다
  */
 export function verifyAnswer(
-  raw: ChatAnswer,
+  rawAnswer: RawAnswer,
   items: ItemLite[],
   notices: { id: string; rawText: string }[],
+  today?: string,
 ): VerifiedAnswer {
+  const raw = today === undefined ? rawAnswer : dropInvalidReference(rawAnswer, items, today);
   const byId = new Map(items.map((i) => [i.id, i]));
   const ids = [...new Set(raw.item_ids)].filter((id) => byId.has(id));
   const cards = sortByDue(ids.map((id) => byId.get(id)!));

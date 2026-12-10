@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CHECK_CARDS_TEXT,
   describeToday,
+  dropInvalidReference,
   extractDates,
   itemForCitation,
   mismatchedDates,
@@ -14,6 +15,7 @@ import {
   toItemLites,
   verifyAnswer,
 } from "./chat";
+import type { ItemLite, RawAnswer } from "./chat";
 import type { Item, Notice } from "./types";
 
 function item(partial: Partial<Item> & Pick<Item, "id" | "type" | "text">): Item {
@@ -229,5 +231,73 @@ describe("sourceChips", () => {
   });
   it("카드도 인용도 없으면 칩이 없다", () => {
     expect(sourceChips([N1], { item_ids: [], citations: [] })).toEqual([]);
+  });
+});
+
+describe("dropInvalidReference (D40)", () => {
+  const TODAY = "2026-12-10";
+  const lite = (id: string, over: Partial<ItemLite> = {}): ItemLite => ({
+    id,
+    noticeId: "n",
+    noticeTitle: "공지",
+    type: "deadline",
+    text: id,
+    due: { date: "2026-12-14", time: "22:00" },
+    done: false,
+    facts: [],
+    ...over,
+  });
+  const items = [
+    lite("near"),
+    lite("far", { due: { date: "2026-12-20" } }),
+    lite("past", { due: { date: "2026-12-01" } }),
+    lite("todo", { type: "todo", due: { date: "2026-12-11" } }),
+    lite("done", { done: true, due: { date: "2026-12-12" } }),
+  ];
+  const text = "이번 주에 낼 건 없어요. 참고로 가장 가까운 마감은 12/14예요.";
+  const raw = (over: Partial<RawAnswer> = {}): RawAnswer => ({
+    text,
+    item_ids: ["near"],
+    citations: [],
+    query_kind: "period",
+    reference_id: "near",
+    ...over,
+  });
+
+  it("기간 질문의 가장 가까운 미완료 마감은 그대로 둔다", () => {
+    expect(dropInvalidReference(raw(), items, TODAY)).toEqual({ text, item_ids: ["near"], citations: [] });
+  });
+  it("주제 질문이면 카드를 빼고 '참고' 문장을 지운다", () => {
+    const out = dropInvalidReference(raw({ query_kind: "topic" }), items, TODAY);
+    expect(out.item_ids).toEqual([]);
+    expect(out.text).toBe("이번 주에 낼 건 없어요.");
+  });
+  it.each([
+    ["가장 가까운 마감이 아니다", "far"],
+    ["이미 지난 마감이다", "past"],
+    ["마감이 아니라 할 일이다", "todo"],
+    ["이미 끝낸 마감이다", "done"],
+    ["저장된 항목에 없다", "ghost"],
+  ])("%s → 카드와 '참고' 문장을 뺀다", (_why, id) => {
+    const out = dropInvalidReference(raw({ item_ids: [id], reference_id: id }), items, TODAY);
+    expect(out.item_ids).toEqual([]);
+    expect(out.text).toBe("이번 주에 낼 건 없어요.");
+  });
+  it("참고가 아닌 다른 카드는 건드리지 않는다", () => {
+    const out = dropInvalidReference(raw({ item_ids: ["todo", "far"], reference_id: "far" }), items, TODAY);
+    expect(out.item_ids).toEqual(["todo"]);
+  });
+  it("남는 문장이 없으면 '찾지 못했어요'로 바꾼다", () => {
+    const out = dropInvalidReference(raw({ text: "참고로 가장 가까운 마감이에요.", query_kind: "topic" }), items, TODAY);
+    expect(out.text).toBe(NOT_FOUND_TEXT);
+  });
+  it("참고 표시(reference_id)가 없으면 그대로 둔다", () => {
+    const plain = { text: "마감은 두 개예요.", item_ids: ["near", "far"], citations: [] };
+    expect(dropInvalidReference({ ...plain, query_kind: "topic" }, items, TODAY)).toEqual(plain);
+  });
+  it("verifyAnswer에 오늘을 주면 같은 검사를 거친다", () => {
+    const v = verifyAnswer(raw({ query_kind: "topic" }), items, [], TODAY);
+    expect(v.item_ids).toEqual([]);
+    expect(v.text).toBe("이번 주에 낼 건 없어요.");
   });
 });

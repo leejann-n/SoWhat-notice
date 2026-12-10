@@ -268,3 +268,28 @@ describe("호출 제한 (하루 30회)", () => {
     expect(response.headers.get("retry-after")).toBe(String(body.retryAfter));
   });
 });
+
+describe("'참고' 카드 검사 (D40)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T04:00:00Z")); // 서울 12/9 13:00 → 가장 가까운 미완료 마감은 d2(12/9 23:00)
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const withReference = (text: string, item_ids: string[], query_kind: string, reference_id: string) =>
+    turn(toolUse("answer", { text, item_ids, citations: [], query_kind, reference_id }));
+  const TEXT = "이번 주 항목은 없어요. 참고로 가장 가까운 마감이에요.";
+
+  it("기간 질문의 가장 가까운 마감은 '참고'로 붙는다", async () => {
+    create.mockResolvedValueOnce(withReference(TEXT, ["d2"], "period", "d2"));
+    expect(done(await ask({ question: "다음 달 뭐 있어?" }))).toEqual({ text: TEXT, item_ids: ["d2"], citations: [] });
+  });
+  it("가장 가까운 마감이 아니면 카드와 '참고' 문장을 뺀다", async () => {
+    create.mockResolvedValueOnce(withReference(TEXT, ["d1"], "period", "d1"));
+    expect(done(await ask({ question: "다음 달 뭐 있어?" }))).toEqual({ text: "이번 주 항목은 없어요.", item_ids: [], citations: [] });
+  });
+  it("주제 질문에는 참고 카드를 붙이지 않는다", async () => {
+    create.mockResolvedValueOnce(withReference("시험은 없어요. 참고로 가장 가까운 마감이에요.", ["d2"], "topic", "d2"));
+    expect(done(await ask({ question: "시험 언제야?" }))).toEqual({ text: "시험은 없어요.", item_ids: [], citations: [] });
+  });
+});

@@ -4,11 +4,13 @@ import { z } from "zod";
 import { MAX_TOOL_CALLS, type ChatMessage } from "@/lib/chat/protocol";
 import type { ChatDataSource } from "@/lib/chat/source";
 import {
+  describeToday,
   searchItems,
   settleAnswer,
   verifyAnswer,
   type ChatAnswer,
   type ItemLite,
+  type RawAnswer,
   type VerifiedAnswer,
 } from "@/lib/core/chat";
 import { chatSystemPrompt, regenerationHint } from "./chatPrompt";
@@ -31,6 +33,10 @@ const answerInput = z.object({
   text: z.string().min(1).max(600),
   item_ids: z.array(z.string()).max(30),
   citations: z.array(z.object({ notice_id: z.string(), quote: z.string() })).max(5),
+  /** 질문이 기간을 물었는지 주제를 물었는지 (D40). 빠지면 주제로 본다 = '참고' 카드를 허용하지 않는다 */
+  query_kind: z.enum(["period", "topic"]).default("topic"),
+  /** '참고'로 붙인 카드의 id. 없으면 빈 문자열 */
+  reference_id: z.string().default(""),
 });
 
 const SEARCH_TOOL: Anthropic.Tool = {
@@ -79,8 +85,17 @@ const ANSWER_TOOL: Anthropic.Tool = {
           required: ["notice_id", "quote"],
         },
       },
+      query_kind: {
+        type: "string",
+        enum: ["period", "topic"],
+        description: "질문이 기간(이번 주·내일·다음 달·12월 등)을 물으면 period, 주제(시험 언제야?)를 물으면 topic",
+      },
+      reference_id: {
+        type: "string",
+        description: "'참고'로 붙인 카드의 id. 참고 카드가 없으면 빈 문자열",
+      },
     },
-    required: ["text", "item_ids", "citations"],
+    required: ["text", "item_ids", "citations", "query_kind", "reference_id"],
   },
 };
 
@@ -98,7 +113,7 @@ interface RunOptions {
 }
 
 interface RunResult {
-  answer: ChatAnswer;
+  answer: RawAnswer;
   /** 이번 대화에서 get_notice로 실제로 읽은 원문. 인용은 이 안에서만 확인한다 */
   read: { id: string; rawText: string }[];
 }
@@ -229,7 +244,7 @@ export async function answerQuestion(options: AnswerOptions): Promise<{ answer: 
   const items = await options.source.items();
   const attempt = async (hint = ""): Promise<VerifiedAnswer> => {
     const { answer, read } = await runWithFallback({ ...options, items, question: options.question + hint });
-    return verifyAnswer(answer, items, read);
+    return verifyAnswer(answer, items, read, describeToday(options.now).date);
   };
 
   let verified = await attempt();
