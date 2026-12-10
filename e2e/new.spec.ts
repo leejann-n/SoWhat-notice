@@ -127,8 +127,8 @@ test("이미지: 3장까지 번호가 붙고 4장째는 거부하며, 실행하�
   expect(requests[0].body.match(/name="images"/g)).toHaveLength(3);
 });
 
-test("PDF·Word 탭은 곧 지원돼요", async ({ page }) => {
+test("PDF·Word 탭은 파일을 고르기 전에는 실행할 수 없다 (자세한 시나리오는 file.spec.ts)", async ({ page }) => {
   await page.getByRole("radio", { name: "PDF·Word" }).click();
-  await expect(page.getByText("곧 지원돼요")).toBeVisible();
+  await expect(page.getByText(/PDF·Word 파일을 끌어다 놓거나/)).toBeVisible();
   await expect(page.getByRole("button", { name: /쭉 정리하기/ })).toBeDisabled();
 });

@@ -14,6 +14,9 @@ import {
   IMAGE_MAX_BYTES,
   IMAGE_MAX_COUNT,
   IMAGE_TYPES,
+  PDF_IMAGES_MAX_BYTES,
+  PDF_IMAGE_MAX_COUNT,
+  PDF_SOURCE,
   TEXT_MAX,
   TEXT_MIN,
   type AnalyzeErrorBody,
@@ -24,6 +27,7 @@ import {
 import { normalizeText } from "@/lib/core/normalize";
 import { postProcess } from "@/lib/core/pipeline";
 import { truncate } from "@/lib/core/review";
+import { FILE_MESSAGES } from "@/lib/files/rules";
 import { createRateLimiter } from "@/lib/server/rateLimit";
 
 export const maxDuration = 60;
@@ -68,6 +72,10 @@ async function readInput(request: Request): Promise<Input> {
   if (form.has("file") || hasText === images.length > 0) {
     throw invalid("공지 글이나 이미지 중 하나만 보내 주세요");
   }
+  // PDF 쪽 이미지는 브라우저가 쪽을 그려 보낸 것이다. 이 경우만 5장까지 받는다 (D48)
+  const source = form.get("source");
+  const fromPdf = source === PDF_SOURCE;
+  if (source !== null && (!fromPdf || hasText)) throw invalid();
 
   const noticeDate = form.get("noticeDate");
   if (typeof noticeDate !== "string" || !isDate(noticeDate)) {
@@ -83,7 +91,11 @@ async function readInput(request: Request): Promise<Input> {
     return { noticeDate, text: normalized };
   }
 
-  if (images.length > IMAGE_MAX_COUNT) throw invalid("최대 3장까지 올릴 수 있어요");
+  if (fromPdf) {
+    if (images.length > PDF_IMAGE_MAX_COUNT) throw invalid(FILE_MESSAGES.scanPages);
+  } else if (images.length > IMAGE_MAX_COUNT) {
+    throw invalid("최대 3장까지 올릴 수 있어요");
+  }
   const files = images.map((image) => {
     if (
       typeof image === "string" ||
@@ -95,6 +107,9 @@ async function readInput(request: Request): Promise<Input> {
     if (image.size > IMAGE_MAX_BYTES) throw new RequestError("TOO_LARGE");
     return image;
   });
+  if (fromPdf && files.reduce((sum, file) => sum + file.size, 0) > PDF_IMAGES_MAX_BYTES) {
+    throw new RequestError("TOO_LARGE", FILE_MESSAGES.tooBig);
+  }
   return { noticeDate, images: files };
 }
 

@@ -7,6 +7,10 @@ export const IMAGE_MAX_COUNT = 3;
 export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export type ImageType = (typeof IMAGE_TYPES)[number];
+/** 스캔 PDF의 쪽 이미지(source=pdf)는 5장까지, 합계 3.5MB 이내다. Vercel 본문 4.5MB 제한 아래로 둔다 (D48) */
+export const PDF_IMAGE_MAX_COUNT = 5;
+export const PDF_IMAGES_MAX_BYTES = 3.5 * 1024 * 1024;
+export const PDF_SOURCE = "pdf";
 
 /** code별 상태와 문구 (FR-05·06·12). 화면은 응답의 message를 그대로 보여 주면 된다 */
 export const ANALYZE_ERRORS = {

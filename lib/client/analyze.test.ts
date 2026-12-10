@@ -58,6 +58,16 @@ describe("analyze", () => {
     const form = fetchMock.mock.calls[1][1].body as FormData;
     expect((form.getAll("images") as File[]).map((f) => f.name)).toEqual(["a.jpg", "b.jpg"]);
     expect(form.has("text")).toBe(false);
+    expect(form.has("source")).toBe(false);
+  });
+
+  it("PDF 쪽 이미지는 source=pdf를 함께 보낸다 (D48)", async () => {
+    fetchMock.mockImplementation(async () => streamed([lines([{ stage: "done", result }])]));
+    const page = new File(["a"], "page-1.jpg", { type: "image/jpeg" });
+    await analyze({ images: [page], noticeDate: "2026-12-09", source: "pdf" });
+    const form = fetchMock.mock.calls[0][1].body as FormData;
+    expect(form.get("source")).toBe("pdf");
+    expect((form.getAll("images") as File[]).map((f) => f.name)).toEqual(["page-1.jpg"]);
   });
 
   it("스트림의 error 줄은 message를 그대로 오류로 낸다 (D18)", async () => {
