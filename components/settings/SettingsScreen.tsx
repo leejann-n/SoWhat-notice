@@ -1,6 +1,6 @@
 "use client";
 
-// 설정 (FR-25·27·28·31): 계정, 이 브라우저의 공지 옮기기, 캘린더 구독, 회원 탈퇴
+// 설정 (FR-25·27·28·31): 계정, 이 브라우저의 공지 옮기기, 구글 캘린더 연결·구독, 회원 탈퇴
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -8,6 +8,7 @@ import { migrationMessage } from "@/components/auth/MigratePrompt";
 import { Dialog } from "@/components/home/Dialog";
 import { BottomTabBar, TopNav } from "@/components/home/TopNav";
 import { Button } from "@/components/ui";
+import { CalendarConnect } from "@/components/settings/CalendarConnect";
 import { CalendarSubscribe } from "@/components/settings/CalendarSubscribe";
 import { focusRing } from "@/components/ui/styles";
 import { setFlash } from "@/lib/client/flash";
@@ -97,6 +98,8 @@ export function SettingsScreen() {
             </div>
           </section>
         )}
+
+        <CalendarConnect />
 
         <CalendarSubscribe />
 
