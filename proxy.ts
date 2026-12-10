@@ -4,6 +4,27 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const hasAuthCookie = (request: NextRequest) => request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
 
+// 로그인 풀림 조사용 진단 로그. 토큰·쿠키 값은 절대 남기지 않고 이름·상태·오류 코드만 남긴다.
+const isRefreshCall = (input: RequestInfo | URL) => String(input instanceof Request ? input.url : input).includes("/auth/v1/token?grant_type=refresh_token");
+
+async function loggedFetch(input: RequestInfo | URL, init?: RequestInit) {
+  if (!isRefreshCall(input)) return fetch(input, init);
+  console.info("[auth] 갱신 시도");
+  try {
+    const res = await fetch(input, init);
+    if (res.ok) console.info("[auth] 갱신 성공");
+    else {
+      const body = (await res.clone().json().catch(() => null)) as { code?: unknown; error_code?: unknown } | null;
+      const code = String(body?.code ?? body?.error_code ?? "-").slice(0, 60);
+      console.warn(`[auth] 갱신 실패: ${code} (status ${res.status})`);
+    }
+    return res;
+  } catch (e) {
+    console.warn(`[auth] 갱신 실패: 네트워크 오류 ${(e as Error).name}`);
+    throw e;
+  }
+}
+
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -11,9 +32,12 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {
+    global: { fetch: loggedFetch },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list, headers) => {
+        const removed = list.filter(({ name, value, options }) => name.startsWith("sb-") && (value === "" || options?.maxAge === 0)).map((c) => c.name);
+        if (removed.length > 0) console.warn(`[auth] sb- 쿠키 삭제 응답: ${[...new Set(removed)].join(", ")} (${request.nextUrl.pathname})`);
         list.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
@@ -24,12 +48,14 @@ export async function proxy(request: NextRequest) {
   });
 
   // 토큰이 만료됐으면 여기서 새로 받아 쿠키에 쓴다
-  const { error } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
   // 로그인 쿠키가 있는데 갱신에 실패하면(예: 갱신 토큰 재사용·만료) 로그아웃처럼 보인다. 원인 코드만 남긴다(토큰은 남기지 않는다)
   if (error && hasAuthCookie(request)) {
     const code = (error as { code?: string }).code ?? error.name;
     console.warn(`[auth] 세션 갱신 실패: ${code} (status ${(error as { status?: number }).status ?? "-"})`);
   }
+  // 오류도 사용자도 없는데 쿠키가 있다: 라이브러리가 쿠키 속 세션을 못 쓰고 버린 경우(모양 불량·조각 문제 등)
+  if (!error && !data && hasAuthCookie(request)) console.warn(`[auth] 세션 없음: 로그인 쿠키는 있지만 읽을 수 있는 세션이 없어요 (${request.nextUrl.pathname})`);
   return response;
 }
 

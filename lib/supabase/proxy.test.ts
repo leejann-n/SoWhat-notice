@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type SetAll = (list: { name: string; value: string; options?: Record<string, unknown> }[], headers?: Record<string, string>) => void;
 let setAll: SetAll;
+let authFetch: typeof fetch | undefined;
 const getClaims = vi.fn();
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: (_u: string, _k: string, opts: { cookies: { setAll: SetAll } }) => {
+  createServerClient: (_u: string, _k: string, opts: { cookies: { setAll: SetAll }; global?: { fetch?: typeof fetch } }) => {
     setAll = opts.cookies.setAll;
+    authFetch = opts.global?.fetch;
     return { auth: { getClaims } };
   },
 }));
@@ -72,5 +74,89 @@ describe("proxy: 로그인 세션 갱신", () => {
     const response = await proxy(new NextRequest("https://app.example/"));
     expect(response.status).toBe(200);
     expect(getClaims).not.toHaveBeenCalled();
+  });
+});
+
+describe("proxy: 진단 로그 (로그인 풀림 조사)", () => {
+  const logged = (spy: { mock: { calls: unknown[][] } }) => spy.mock.calls.flat().join(" ");
+
+  it("갱신 요청을 보낼 때 '갱신 시도', 성공이면 '갱신 성공'을 남기고 토큰은 남기지 않는다", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const real = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ access_token: "SECRET-AT", refresh_token: "SECRET-RT" }), { status: 200 }));
+    await proxy(new NextRequest("https://app.example/", { headers: { cookie: "sb-x-auth-token=abc" } }));
+    await authFetch!("https://x.supabase.co/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: "SECRET-RT" }) });
+    const out = logged(info);
+    expect(out).toContain("갱신 시도");
+    expect(out).toContain("갱신 성공");
+    expect(out).not.toContain("SECRET");
+    real.mockRestore();
+    info.mockRestore();
+  });
+
+  it("갱신이 거절되면 '갱신 실패(코드)'를 남긴다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const real = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ code: "refresh_token_not_found", message: "Invalid Refresh Token: SECRET" }), { status: 400 }));
+    await proxy(new NextRequest("https://app.example/", { headers: { cookie: "sb-x-auth-token=abc" } }));
+    await authFetch!("https://x.supabase.co/auth/v1/token?grant_type=refresh_token", { method: "POST" });
+    const out = logged(warn);
+    expect(out).toContain("갱신 실패");
+    expect(out).toContain("refresh_token_not_found");
+    expect(out).toContain("400");
+    expect(out).not.toContain("SECRET");
+    real.mockRestore();
+    warn.mockRestore();
+  });
+
+  it("갱신과 상관없는 인증 요청은 로그에 남기지 않는다", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const real = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    await proxy(new NextRequest("https://app.example/"));
+    await authFetch!("https://x.supabase.co/auth/v1/user");
+    expect(logged(info)).not.toContain("갱신");
+    real.mockRestore();
+    info.mockRestore();
+  });
+
+  it("sb- 쿠키를 지우라는 응답(maxAge 0 또는 빈 값)을 내려 줄 때 '쿠키 삭제 응답'과 이름을 남긴다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    getClaims.mockImplementation(async () => {
+      setAll([{ name: "sb-x-auth-token.0", value: "", options: { maxAge: 0 } }, { name: "sb-x-auth-token.1", value: "", options: { maxAge: 0 } }], {});
+      return { data: null, error: null };
+    });
+    await proxy(new NextRequest("https://app.example/", { headers: { cookie: "sb-x-auth-token.0=a; sb-x-auth-token.1=b" } }));
+    const out = logged(warn);
+    expect(out).toContain("쿠키 삭제 응답");
+    expect(out).toContain("sb-x-auth-token.0");
+    expect(out).toContain("sb-x-auth-token.1");
+    warn.mockRestore();
+  });
+
+  it("값을 새로 쓰는 응답은 삭제 로그를 남기지 않는다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    getClaims.mockImplementation(async () => {
+      setAll([{ name: "sb-x-auth-token", value: "new", options: { maxAge: 34560000 } }], {});
+      return { data: null, error: null };
+    });
+    await proxy(new NextRequest("https://app.example/", { headers: { cookie: "sb-x-auth-token=old" } }));
+    expect(logged(warn)).not.toContain("쿠키 삭제 응답");
+    warn.mockRestore();
+  });
+
+  it("로그인 쿠키가 있는데 오류도 사용자도 없으면(세션 모양 불량 등) '세션 없음'을 남긴다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    getClaims.mockResolvedValue({ data: null, error: null });
+    await proxy(new NextRequest("https://app.example/", { headers: { cookie: "sb-x-auth-token=abc" } }));
+    expect(logged(warn)).toContain("세션 없음");
+    warn.mockRestore();
+  });
+
+  it("로그인 쿠키가 없는 게스트 요청은 아무것도 남기지 않는다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    await proxy(new NextRequest("https://app.example/"));
+    expect(warn).not.toHaveBeenCalled();
+    expect(info).not.toHaveBeenCalled();
+    warn.mockRestore();
+    info.mockRestore();
   });
 });
