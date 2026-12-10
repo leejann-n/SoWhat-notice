@@ -73,13 +73,13 @@ describe("useNotices", () => {
     const done = () => current().notices[0].items.map((i) => i.done);
 
     await act(async () => {
-      await current().toggleDone("a", "item-1");
-      await current().toggleDone("a", "item-2");
+      await current().toggleDone("a", "a-1");
+      await current().toggleDone("a", "a-2");
     });
     expect(done()).toEqual([true, false]);
 
     await act(async () => {
-      await current().toggleDone("a", "item-1");
+      await current().toggleDone("a", "a-1");
     });
     expect(done()).toEqual([false, false]);
   });

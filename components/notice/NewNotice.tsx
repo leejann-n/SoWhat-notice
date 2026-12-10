@@ -11,6 +11,7 @@ import { savePending } from "@/lib/client/pending";
 import { createStagePacer, type StagePacer } from "@/lib/client/stagePacer";
 import { resizeImage } from "@/lib/client/resizeImage";
 import { todayInSeoul } from "@/lib/core/dates";
+import { nanoid } from "nanoid";
 import { exampleBResult } from "@/lib/exampleResult";
 import { EXAMPLE_B } from "@/lib/examples";
 import { AnalyzingView } from "./AnalyzingView";
@@ -126,7 +127,10 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
       if (failure instanceof AnalyzeCancelled || controller.signal.aborted) return;
       // 예시 공지는 AI가 실패해도 미리 저장한 결과로 체험할 수 있다 (FR-23)
       if (mode === "text" && text === EXAMPLE_B) {
-        const id = savePending({ result: exampleBResult(noticeDate), noticeDate, source: "text", example: true });
+        // 예시를 여러 번 저장해도 항목 id가 겹치지 않게 새 id를 붙인다 (D46)
+        const example = exampleBResult(noticeDate);
+        const fresh = { ...example, items: example.items.map((item) => ({ ...item, id: nanoid(10) })) };
+        const id = savePending({ result: fresh, noticeDate, source: "text", example: true });
         router.push(`/notice/${id}`);
         return;
       }

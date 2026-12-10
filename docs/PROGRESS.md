@@ -28,9 +28,9 @@
 | FR-22 | 공지 목록과 삭제 | Must | 완료 | 던진 공지 카드, 메뉴 [삭제] → 확인 → 5초 되돌리기, 통합 목록에서 제거·복구 |
 | FR-23 | 빈 상태와 예시 체험 | Must | 완료 | 빈 상태, `/new?example=b`, 분석 실패 시 `lib/exampleResult` 결과 + "예시 결과예요", E2E 첫 화면→저장→홈 카드 |
 | FR-24 | 게스트 저장 (브라우저) | Must | 완료 | 왕복·깨진 JSON 복구 단위 테스트, 화면 연결 |
-| FR-25 | 회원가입 · 로그인 | Should | 대기 | |
-| FR-26 | 클라우드 저장 · 기기 간 동기화 | Should | 대기 | |
-| FR-27 | 게스트 데이터 옮기기 | Should | 대기 | |
+| FR-25 | 회원가입 · 로그인 | Should | 진행 중 | STEP 10: 세션 갱신(`proxy.ts`)·`/auth/callback`·AuthProvider 완료. 로그인 모달·헤더 메뉴는 다음 단계 (D42·D44) |
+| FR-26 | 클라우드 저장 · 기기 간 동기화 | Should | 진행 중 | 마이그레이션·RLS(D43), `lib/store/supabase.ts`(낙관적·재시도 3회·포커스·updated_at), `getRepository()` 선택 완료. local과 공통 테스트 통과. 실제 Supabase 연결 확인은 키를 넣은 뒤 |
+| FR-27 | 게스트 데이터 옮기기 | Should | 대기 | STEP 10 6번 |
 | FR-28 | 데이터 초기화 · 회원 탈퇴 | Must | 완료 | 게스트: 홈 맨 아래 [모든 데이터 지우기] → "지우기" 입력 확인 → clearAll(E2E). 회원 탈퇴는 로그인(Should) 단계에서 |
 | FR-29 | 캘린더에 한 번 추가 | Must | 완료 | `lib/calendar/{event,ics,googleLink}` 단위 테스트, 결과 화면 헤더·메모 [📅 캘린더] 메뉴(.ics 다운로드·구글 링크), E2E |
 | FR-30 | 구글 캘린더 자동 동기화 | Should | 대기 | |
@@ -81,6 +81,11 @@ Must FR의 "확인" 문장(PRD 13장)을 하나씩 대조했다. 근거는 단�
 - 키보드만으로 던지기 → 결과 → 저장: E2E `v1`(Ctrl+Enter, Tab으로 [저장]에 닿아 Enter).
 - 대비: `muted`(3.4:1)와 유형 색 글자(마감 3.9·놓치면 3.4)가 4.5:1에 못 미쳐 글자용 색을 따로 뒀다(`docs/DESIGN.md` "접근성 보정"). `app/globals.test.ts`가 대비를 계산해 지킨다.
 - 모바일 360px: E2E `v1`이 홈·던지기·결과·달력에서 가로 넘침 0을 확인한다.
+
+로그인과 클라우드 저장 (STEP 10) — 1~5번 완료, 6~14번 남음
+- 완료(2026-12-10): `supabase/migrations/001_init.sql`+`supabase/tests/rls.sql`, `lib/supabase/{client,server,callback}.ts`, `proxy.ts`, `/auth/callback`, `lib/store/{db,supabase,supabaseDb,rows,contract}.ts`, `getRepository()`/`setActiveUser()`, `components/auth/AuthProvider`. 결정 D42~D45.
+- 확인 못 한 것: 마이그레이션·`rls.sql`은 아직 실제 Supabase에서 실행하지 않았다(키·SQL 실행 전). `supabaseDb.ts`의 SQL 호출은 모의 없이 단위 테스트하지 못했고(행 변환만 테스트), 실제 DB에 연결해 확인한다.
+- 남음: 로그인 모달(구글 주 버튼)·헤더, 게스트 데이터 옮기기, 회원 탈퇴, 캘린더·공유 게이트와 첫 저장 안내(D44), 챗봇 회원 경로, 통합 테스트, `vercel.json`·`docs/DEPLOY.md`, e2e 1회.
 
 ## 다음 단계 메모
 
