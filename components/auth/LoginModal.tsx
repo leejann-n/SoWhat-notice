@@ -142,7 +142,7 @@ export function LoginModal({ onClose, reason, notice, startWithEmail = false }: 
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             placeholder="name@example.com"
-            className="h-11 rounded-lg border border-line-2 bg-surface px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className="h-11 rounded-lg border border-field bg-surface px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ink"
           />
           <Button type="submit" disabled={busy} className="w-full">
             {busy ? "보내는 중이에요" : "로그인 링크 받기"}

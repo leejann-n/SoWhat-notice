@@ -143,7 +143,7 @@ export function ChatInput({
         event.preventDefault();
         if (canSend) onSubmit();
       }}
-      className="flex items-end gap-2 rounded-[10px] border border-line-2 bg-surface p-2"
+      className="flex items-end gap-2 rounded-[10px] border border-field bg-surface p-2"
     >
       <textarea
         ref={area}

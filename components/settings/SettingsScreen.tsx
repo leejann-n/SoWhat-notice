@@ -168,7 +168,7 @@ function DeleteAccount() {
             value={word}
             onChange={(event) => setWord(event.target.value)}
             placeholder={CONFIRM_WORD}
-            className={`mt-3 h-10 w-full rounded-lg border border-line-2 px-3 text-[15px] ${focusRing}`}
+            className={`mt-3 h-10 w-full rounded-lg border border-field px-3 text-[15px] ${focusRing}`}
           />
           {error && (
             <p role="alert" className="mt-2 text-[13px] text-deadline-t">

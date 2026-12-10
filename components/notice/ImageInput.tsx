@@ -51,7 +51,7 @@ export function ImageInput({ images, messages, onAdd, onRemove }: ImageInputProp
         onDrop={onDrop}
         className={clsx(
           "flex cursor-pointer flex-col items-center gap-1.5 rounded-[10px] border-2 border-dashed px-4 py-8 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink",
-          dragging ? "border-ink bg-lime-s" : "border-line-2 bg-surface",
+          dragging ? "border-ink bg-lime-s" : "border-field bg-surface",
         )}
       >
         <ImagePlus aria-hidden="true" className="size-7 text-ink-2" />

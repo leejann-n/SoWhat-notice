@@ -274,7 +274,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
                 setError(null);
               }}
               onKeyDown={onKeyDown}
-              className="ruled min-h-[280px] w-full resize-y rounded-lg border border-line bg-surface py-0 pr-4 pl-4 text-[15px] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="ruled min-h-[280px] w-full resize-y rounded-lg border border-field bg-surface py-0 pr-4 pl-4 text-[15px] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[13px]">
               <p role="status" className={clsx("font-semibold", overBy > 0 ? "text-risk-t" : "text-transparent")}>

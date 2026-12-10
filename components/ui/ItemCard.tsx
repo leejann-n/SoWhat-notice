@@ -89,7 +89,7 @@ export function ItemCard({
             data-no-open
             aria-label={`${item.text} 완료`}
             className={clsx(
-              "peer size-6 appearance-none rounded-md border-[1.5px] border-line-2 bg-surface checked:border-ink checked:bg-ink",
+              "peer size-6 appearance-none rounded-md border-[1.5px] border-field bg-surface checked:border-ink checked:bg-ink",
               readOnly ? "cursor-default" : "cursor-pointer",
               focusRing,
             )}

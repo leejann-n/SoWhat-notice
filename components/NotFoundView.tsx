@@ -5,7 +5,7 @@ import { focusRing } from "@/components/ui/styles";
 /** 404 공통 화면: 앱 전체 404와 없는 공유 링크가 같은 모습·같은 말투를 쓴다 */
 export function NotFoundView({ title, description }: { title: string; description: string }) {
   return (
-    <main id="main-content" tabIndex={-1} className="grid min-h-dvh place-items-center p-6 text-center outline-none">
+    <main className="grid min-h-dvh place-items-center p-6 text-center">
       <div className="flex flex-col items-center gap-3">
         <Mascot size={140} title="쭉이" />
         <h1 className="text-[18px] font-bold break-keep">{title}</h1>

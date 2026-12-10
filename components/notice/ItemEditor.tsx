@@ -14,7 +14,7 @@ interface ItemEditorProps {
 }
 
 const field =
-  "h-10 w-full rounded-lg border border-line-2 bg-surface px-3 text-[15px] placeholder:text-muted";
+  "h-10 w-full rounded-lg border border-field bg-surface px-3 text-[15px] placeholder:text-muted";
 
 /** 카드 안에서 바로 고치는 폼 (FR-16): 유형 · 문장 · 보충 설명 · 마감 일시 */
 export function ItemEditor({ mode, initial, onSubmit, onCancel }: ItemEditorProps) {
