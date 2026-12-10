@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui";
 import { focusRing } from "@/components/ui/styles";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { getRepository } from "@/lib/store";
 import { Dialog } from "./Dialog";
 
@@ -10,6 +11,7 @@ const CONFIRM_WORD = "지우기";
 
 /** 맨 아래 [모든 데이터 지우기] (FR-28). "지우기"를 입력해야 실행하고, 끝나면 화면을 새로 불러온다 */
 export function ClearAll() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState("");
   const [failed, setFailed] = useState(false);
@@ -39,7 +41,9 @@ export function ClearAll() {
       {open && (
         <Dialog title="모든 데이터를 지울까요?" onClose={() => setOpen(false)}>
           <p className="mt-2 text-[15px] break-keep text-ink-2">
-            이 브라우저에 저장한 공지와 설정이 모두 사라지고 되돌릴 수 없어요. 계속하려면 &lsquo;{CONFIRM_WORD}&rsquo;를
+            {user
+              ? "내 계정에 저장한 공지가 모두 사라지고 되돌릴 수 없어요(다른 기기에서도 사라져요). 계속하려면"
+              : "이 브라우저에 저장한 공지와 설정이 모두 사라지고 되돌릴 수 없어요. 계속하려면"} &lsquo;{CONFIRM_WORD}&rsquo;를
             입력해 주세요.
           </p>
           <input

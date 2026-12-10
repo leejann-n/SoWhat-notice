@@ -8,6 +8,7 @@ import { Button, BottomSheet, SegmentedControl, Toast } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useNoticeDraft } from "@/hooks/useNoticeDraft";
 import { setFlash } from "@/lib/client/flash";
+import { armSaveHint } from "@/lib/client/saveHint";
 import { loadPending } from "@/lib/client/pending";
 import { acknowledgeItem, addItem, editItem, removeItem, restoreItem, type Draft } from "@/lib/core/items";
 import type { Item } from "@/lib/core/types";
@@ -163,6 +164,7 @@ export function NoticeResult({ id }: { id: string }) {
     const ok = await save();
     if (ok) {
       setFlash("저장했어요");
+      armSaveHint(); // 게스트가 처음 저장하면 홈에서 로그인 안내를 한 번 보여 준다 (D44)
       router.push("/");
     } else {
       setSaving(false);
