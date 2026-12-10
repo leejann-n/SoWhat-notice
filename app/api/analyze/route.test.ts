@@ -100,6 +100,19 @@ describe("정상 분석", () => {
     expect(all.at(-1)).toMatchObject({ stage: "done", result: { rawText: EXAMPLE_NOTICE } });
   });
 
+  it("PDF 쪽 이미지(source=pdf)는 5장까지 쪽별로 읽어 '---'로 잇는다 (D48)", async () => {
+    create.mockImplementation(async (body: { system?: string }) =>
+      body.system?.includes("받아 적는다") ? said(EXAMPLE_NOTICE) : ok,
+    );
+    const pages = [image("image/jpeg"), image("image/jpeg"), image("image/jpeg"), image("image/jpeg"), image("image/jpeg")];
+    const all = await events(await POST(request({ source: "pdf", images: pages })));
+    expect(all.at(-1)).toMatchObject({ stage: "done" });
+    // 쪽마다 한 번씩 읽고(5) 항목 추출 한 번
+    expect(create).toHaveBeenCalledTimes(6);
+    const done = all.at(-1) as { result: { rawText: string } };
+    expect(done.result.rawText.split("\n---\n")).toHaveLength(5);
+  });
+
   it("로그에는 본문 없이 글자 수·시간·성공 여부만 남긴다", async () => {
     await events(await POST(request({ text: EXAMPLE_NOTICE })));
     expect(logs).toHaveLength(1);
@@ -137,6 +150,38 @@ describe("입력 오류 (시작 전: 실제 상태 코드)", () => {
 
   it.each([20, 5000])("%i자는 통과한다", async (length) => {
     expect((await POST(request({ text: "가".repeat(length) }))).status).toBe(200);
+  });
+
+  it("source=pdf여도 6장은 400, 스캔 쪽수 안내", async () => {
+    const pages = Array.from({ length: 6 }, () => image("image/jpeg"));
+    const response = await POST(request({ source: "pdf", images: pages }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      code: "INVALID_INPUT",
+      message: "스캔된 문서는 5쪽까지 읽을 수 있어요. 필요한 쪽만 저장해서 던져 주세요",
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("source=pdf 쪽 이미지는 합계 3.5MB까지, 넘으면 413", async () => {
+    const half = Math.floor((3.5 * 1024 * 1024) / 2);
+    const fits = await POST(request({ source: "pdf", images: [image("image/jpeg", half), image("image/jpeg", half)] }));
+    expect(fits.status).toBe(200);
+    await fits.text();
+    const over = await POST(
+      request({ source: "pdf", images: [image("image/jpeg", half), image("image/jpeg", half + 2)] }),
+    );
+    expect(over.status).toBe(413);
+    expect(await over.json()).toMatchObject({ code: "TOO_LARGE" });
+  });
+
+  it.each([
+    ["알 수 없는 source", { source: "docx", images: [image()] }],
+    ["글과 함께 source=pdf", { source: "pdf", text: "가".repeat(30) }],
+  ])("%s는 400", async (_, fields) => {
+    const response = await POST(request(fields));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "INVALID_INPUT" });
   });
 
   it("10MB를 넘는 이미지는 413 TOO_LARGE", async () => {
