@@ -8,7 +8,7 @@ function Page() {
     <>
       <SkipLink />
       <header>
-        <a href="/">홈</a>
+        <button>홈</button>
       </header>
       <main>
         <h1>제목</h1>
@@ -46,5 +46,30 @@ describe("SkipLink (QUALITY K2)", () => {
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
     expect(screen.getByRole("link", { name: "본문으로 건너뛰기" })).toBeInTheDocument();
+  });
+});
+
+describe("건너뛰기 링크의 목적지 (axe skip-link)", () => {
+  it('모든 화면의 <main>에는 id="main-content"가 있다(링크가 가리키는 곳이 실제로 있어야 한다)', async () => {
+    const { readdirSync, readFileSync, statSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const bad: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        if (name === "dev") continue;
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.tsx$/.test(name) && !/\.test\.tsx$/.test(name)) {
+          for (const m of readFileSync(path, "utf8").matchAll(/<main\b[^>]*>/g)) if (!m[0].includes('id="main-content"')) bad.push(`${path}: ${m[0].slice(0, 40)}`);
+        }
+      }
+    };
+    ["app", "components"].forEach(walk);
+    expect(bad).toEqual([]);
+  });
+
+  it("링크는 '바로 가기' 내비게이션 안에 있다(axe region)", () => {
+    render(<Page />);
+    expect(screen.getByRole("navigation", { name: "바로 가기" })).toContainElement(screen.getByRole("link", { name: "본문으로 건너뛰기" }));
   });
 });

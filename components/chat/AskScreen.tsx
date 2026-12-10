@@ -211,7 +211,7 @@ export function AskScreen() {
   return (
     <>
       <TopNav current="ask" />
-      <main className="mx-auto flex h-[calc(100dvh-3.5rem)] w-full max-w-[1200px] flex-col gap-4 px-4 pt-4 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
+      <main id="main-content" className="mx-auto flex h-[calc(100dvh-3.5rem)] w-full max-w-[1200px] flex-col gap-4 px-4 pt-4 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
         <aside className={turns.length > 0 ? "hidden shrink-0 lg:block" : "shrink-0"}>{hero}</aside>
 
         <div className="flex min-h-0 flex-1 flex-col gap-3">

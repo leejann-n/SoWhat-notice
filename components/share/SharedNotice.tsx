@@ -66,7 +66,7 @@ export function SharedNotice({
   const sourceHidden = !wide && tab !== "source";
 
   return (
-    <main className="flex h-dvh flex-col">
+    <main id="main-content" className="flex h-dvh flex-col">
       <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-3 sm:px-6">
         <Link href="/" aria-label="그래서 뭐 해? 홈" className={`rounded-md text-[16px] font-extrabold ${focusRing}`}>
           그래서 <Marker animate={false}>뭐 해?</Marker>

@@ -226,14 +226,14 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
 
   if (phase === "analyzing") {
     return (
-      <main className="mx-auto w-full max-w-[720px] px-4 py-8">
+      <main id="main-content" className="mx-auto w-full max-w-[720px] px-4 py-8">
         <AnalyzingView stage={stage} textInput={textLike} onCancel={cancel} />
       </main>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-[720px] px-4 py-8">
+    <main id="main-content" className="mx-auto w-full max-w-[720px] px-4 py-8">
       <h1 className="text-[24px] leading-snug font-extrabold">
         쭉이에게 무엇을 <Marker>던질까요?</Marker>
       </h1>

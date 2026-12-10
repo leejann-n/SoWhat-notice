@@ -49,7 +49,7 @@ export function SettingsScreen() {
   return (
     <>
       <TopNav current="settings" />
-      <main className="mx-auto w-full max-w-[640px] space-y-8 px-4 py-6 pb-28 sm:px-6 sm:pb-12">
+      <main id="main-content" className="mx-auto w-full max-w-[640px] space-y-8 px-4 py-6 pb-28 sm:px-6 sm:pb-12">
         <h1 className="text-[24px] font-extrabold">설정</h1>
 
         <section aria-labelledby="account-title" className="space-y-3">
