@@ -51,11 +51,11 @@ export function ImageInput({ images, messages, onAdd, onRemove }: ImageInputProp
         onDrop={onDrop}
         className={clsx(
           "flex cursor-pointer flex-col items-center gap-1.5 rounded-[10px] border-2 border-dashed px-4 py-8 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink",
-          dragging ? "border-ink bg-lime-s" : "border-line-2 bg-surface",
+          dragging ? "border-ink bg-lime-s" : "border-field bg-surface",
         )}
       >
         <ImagePlus aria-hidden="true" className="size-7 text-ink-2" />
-        <span className="text-[15px] font-semibold">이미지를 끌어다 놓거나 눌러서 선택하세요</span>
+        <span className="text-[15px] font-semibold">이미지를 끌어다 놓거나 눌러서 선택해 주세요</span>
         <span className="text-[13px] text-muted">
           PNG · JPG · WEBP, 최대 {IMAGE_MAX_COUNT}장, 장당 10MB · Ctrl/⌘+V로 붙여넣기도 돼요
         </span>

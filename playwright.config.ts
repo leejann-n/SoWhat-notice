@@ -1,4 +1,4 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
 // 기본 E2E는 빌드한 앱(next build && next start)으로 돌린다. 배포와 같은 모습을 보기 위해서다.
 // /dev/ui 쇼케이스는 개발 환경에서만 열리므로 개발 서버를 쓰는 별도 프로젝트로 분리한다 (D32).
@@ -26,6 +26,13 @@ export default defineConfig({
     // 빌드한 앱
     { name: "desktop", testIgnore: SHOWCASE, use: { ...desktop, baseURL: `http://localhost:${APP_PORT}` } },
     { name: "mobile", testIgnore: SHOWCASE, use: { ...mobile, baseURL: `http://localhost:${APP_PORT}` } },
+    // 개발 서버 (쇼케이스만)
+    // Safari 엔진(WebKit): 핵심 흐름(던지기 → 결과 → 체크)만 돌린다. 실패하면 고치지 않고 docs/QUALITY.md에 목록만 남긴다
+    {
+      name: "webkit",
+      testMatch: /core-flow\.spec\.ts/,
+      use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 800 }, baseURL: `http://localhost:${APP_PORT}` },
+    },
     // 개발 서버 (쇼케이스만)
     { name: "showcase-desktop", testMatch: SHOWCASE, use: { ...desktop, baseURL: `http://localhost:${DEV_PORT}` } },
     { name: "showcase-mobile", testMatch: SHOWCASE, use: { ...mobile, baseURL: `http://localhost:${DEV_PORT}` } },

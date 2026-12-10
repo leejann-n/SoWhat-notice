@@ -73,12 +73,12 @@ describe("공지가 없을 때", () => {
 describe("첫 화면", () => {
   it("쭉이·제목·추천 질문 4개(오늘 마감이 있으면 맨 위)·한계 안내·입력 안내", async () => {
     await renderWithNotice();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("내 일정, 쭉이에게 물어보세요");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("내 일정, 쭉이에게 물어봐 주세요");
     const list = screen.getByRole("heading", { name: "이렇게 물어볼 수 있어요" }).parentElement!;
     const buttons = within(list).getAllByRole("button").map((b) => b.textContent);
     expect(buttons).toEqual(["오늘 끝내야 할 거 뭐야?", "이번 주 마감 알려줘", "놓치면 안 되는 거 있어?", "과제 공지에서 뭘 해야 해?"]);
-    expect(box()).toHaveAttribute("placeholder", "쭉이에게 물어보세요 · 예) 다음 주 화요일에 뭐 있어?");
-    expect(screen.getByText("쭉이는 내가 던진 공지 안에서만 답해요. 중요한 내용은 출처를 눌러 확인하세요.")).toBeInTheDocument();
+    expect(box()).toHaveAttribute("placeholder", "쭉이에게 물어봐 주세요 · 예) 다음 주 화요일에 뭐 있어?");
+    expect(screen.getByText("쭉이는 내가 던진 공지 안에서만 답해요. 중요한 내용은 출처를 눌러 확인해 주세요.")).toBeInTheDocument();
   });
 
   it("[묻기] 탭이 현재 페이지로 표시된다", async () => {

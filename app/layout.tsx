@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { FlashToast } from "@/components/FlashToast";
+import { SkipLink } from "@/components/SkipLink";
 import "./globals.css";
 
 // 가변 폰트 파일을 npm 패키지(pretendard)에서 가져와 자체 호스팅한다 (D31)
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="ko" className={pretendard.variable}>
       <body className="min-h-screen antialiased">
+        <SkipLink />
         <AuthProvider>{children}</AuthProvider>
         <FlashToast />
       </body>

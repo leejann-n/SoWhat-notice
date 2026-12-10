@@ -178,16 +178,16 @@ export function NoticeResult({ id }: { id: string }) {
 
   if (status === "loading") {
     return (
-      <main className="grid min-h-dvh place-items-center text-[15px] text-ink-2" aria-busy="true">
+      <main id="main-content" className="grid min-h-dvh place-items-center text-[15px] text-ink-2" aria-busy="true">
         불러오는 중이에요
       </main>
     );
   }
   if (status === "missing" || !notice) {
     return (
-      <main className="grid min-h-dvh place-items-center p-6 text-center">
+      <main id="main-content" className="grid min-h-dvh place-items-center p-6 text-center">
         <div className="space-y-3">
-          <p className="text-[18px] font-bold">{error ?? "공지를 찾지 못했어요"}</p>
+          <h1 className="text-[18px] font-bold">{error ?? "공지를 찾지 못했어요"}</h1>
           <p className="text-[15px] text-ink-2">던지기에서 다시 정리해 보세요</p>
           <Button onClick={() => router.push("/new")}>＋ 던지기</Button>
         </div>
@@ -226,7 +226,7 @@ export function NoticeResult({ id }: { id: string }) {
   const sourceHidden = !wide && tab !== "source";
 
   return (
-    <main className="flex h-dvh flex-col">
+    <main id="main-content" className="flex h-dvh flex-col">
       <NoticeHeader
         title={notice.title}
         reviewCount={reviewItems.length}

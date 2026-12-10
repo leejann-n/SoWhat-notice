@@ -70,7 +70,7 @@ export function NoticeHeader({
                 setEditing(false);
               }
             }}
-            className={`h-10 min-w-0 flex-1 rounded-lg border border-line-2 px-3 text-[20px] font-extrabold ${focusRing}`}
+            className={`h-10 min-w-0 flex-1 rounded-lg border border-field px-3 text-[20px] font-extrabold ${focusRing}`}
           />
         ) : (
           <>

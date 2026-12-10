@@ -171,9 +171,9 @@ export function MemoBody({ item, noticeTitle, now, onNote, onShowSource }: MemoB
           maxLength={NOTE_MAX}
           rows={4}
           onChange={(event) => onNote(event.target.value)}
-          placeholder="나만 볼 메모를 적어 두세요"
+          placeholder="나만 볼 메모를 적어 주세요"
           className={clsx(
-            "w-full resize-none rounded-lg border border-line-2 bg-surface px-3 py-2 text-[15px] placeholder:text-muted",
+            "w-full resize-none rounded-lg border border-field bg-surface px-3 py-2 text-[15px] placeholder:text-muted",
             focusRing,
           )}
         />

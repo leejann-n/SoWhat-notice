@@ -26,6 +26,17 @@ describe.each(PANELS)("%s", (_, Panel) => {
     expect(dialog).toHaveAttribute("aria-modal", "true");
   });
 
+  it("열면 첫 버튼에 포커스가 가고, Tab은 창 안에서만 돈다 (Dialog와 같은 규칙)", async () => {
+    render(<Panel open onClose={() => {}} title="메모">{body}</Panel>);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    expect(document.activeElement?.tagName).toBe("BUTTON");
+    for (let i = 0; i < 6; i++) {
+      await userEvent.tab();
+      expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    }
+  });
+
   it("ESC로 닫는다", async () => {
     const onClose = vi.fn();
     render(<Panel open onClose={onClose} title="메모">{body}</Panel>);

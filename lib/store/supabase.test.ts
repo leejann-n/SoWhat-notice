@@ -53,8 +53,8 @@ describe("낙관적 업데이트 (FR-26)", () => {
     const error = await repo.updateItem("a", "a-1", { done: true }).catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(StoreError);
-    expect((error as Error).message).toBe("저장하지 못했어요. 다시 시도할게요");
-    expect(SAVE_FAILED_MESSAGE).toBe("저장하지 못했어요. 다시 시도할게요");
+    expect((error as Error).message).toBe("저장하지 못했어요. 잠시 후 다시 시도해 주세요");
+    expect(SAVE_FAILED_MESSAGE).toBe("저장하지 못했어요. 잠시 후 다시 시도해 주세요");
     db.failNext(0);
     expect((await repo.get("a"))!.items[0].done).toBe(false);
     expect((await repo.list()).notices[0].items[0].done).toBe(false);

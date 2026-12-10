@@ -218,7 +218,7 @@ export function HomeScreen({ name }: { name?: string }) {
   return (
     <>
       <TopNav />
-      <main className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 pb-28 sm:px-6 sm:pb-12">
+      <main id="main-content" className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 pb-28 sm:px-6 sm:pb-12">
         <SaveHint />
         {recovered && (
           <div

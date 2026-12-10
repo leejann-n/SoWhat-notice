@@ -8,6 +8,7 @@
   --color-surface: #ffffff;
   --color-line: #e6e6e1;
   --color-line-2: #d6d6d0;
+  --color-field: #85868b; /* 입력칸·체크박스 경계: 흰 바탕 3.6:1, 배경(canvas) 3.3:1 (WCAG 1.4.11) */
   --color-lime: #d4f75c;
   --color-lime-d: #9cc41a;
   --color-lime-s: #eefbc4;

@@ -8,7 +8,7 @@ const theme = css.slice(css.indexOf("@theme"));
 describe("globals.css (DESIGN.md 1·4장)", () => {
   it.each([
     ["ink", "#111111"], ["ink-2", "#45464a"], ["muted", "#6b6c72"], ["canvas", "#f5f5f2"],
-    ["surface", "#ffffff"], ["line", "#e6e6e1"], ["line-2", "#d6d6d0"],
+    ["surface", "#ffffff"], ["line", "#e6e6e1"], ["line-2", "#d6d6d0"], ["field", "#85868b"],
     ["lime", "#d4f75c"], ["lime-d", "#9cc41a"], ["lime-s", "#eefbc4"],
     ["deadline", "#e5484d"], ["deadline-s", "#ffe4e2"], ["deadline-hl", "#ffdcd8"],
     ["todo", "#2f6fe0"], ["todo-s", "#e3edff"], ["todo-hl", "#d3e3ff"],
@@ -71,5 +71,48 @@ describe("글자 대비 4.5:1 (PRD 14장)", () => {
     ["dont-t", "surface"], ["dont-t", "dont-s"],
   ])("%s 글자는 %s 위에서 4.5:1 이상", (fg, bg) => {
     expect(ratio(color(fg), color(bg))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("입력 요소 경계 대비 3:1 (WCAG 1.4.11, QUALITY C1)", () => {
+  const color = (name: string) => theme.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`))![1];
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) =>
+      c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: string, b: string) => {
+    const [hi, lo] = [luminance(color(a)), luminance(color(b))].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  it.each(["surface", "canvas"])("field(입력 경계)는 %s 위에서 3:1 이상이다", (bg) => {
+    expect(ratio("field", bg)).toBeGreaterThanOrEqual(3);
+  });
+  it("옛 테두리(line-2)는 3:1에 못 미친다 — 그래서 입력 요소에는 쓰지 않는다", () => {
+    expect(ratio("line-2", "surface")).toBeLessThan(3);
+  });
+});
+
+describe("입력 요소는 field 테두리를 쓴다", () => {
+  const files = [
+    "components/ui/ItemCard.tsx",
+    "components/notice/NewNotice.tsx",
+    "components/notice/ItemEditor.tsx",
+    "components/notice/MemoBody.tsx",
+    "components/notice/NoticeHeader.tsx",
+    "components/notice/FileInput.tsx",
+    "components/notice/ImageInput.tsx",
+    "components/auth/LoginModal.tsx",
+    "components/home/ClearAll.tsx",
+    "components/settings/SettingsScreen.tsx",
+    "components/chat/ChatParts.tsx",
+  ];
+  it.each(files)("%s", (file) => {
+    const source = readFileSync(file, "utf8");
+    expect(source).toContain("border-field");
+    // 입력칸·체크박스·입력창 줄에는 옛 테두리가 남지 않는다
+    const stale = source.split(/\r?\n/).filter((line) => /(<input|<textarea|type="checkbox"|const FIELD)/.test(line) && line.includes("border-line"));
+    expect(stale).toEqual([]);
   });
 });

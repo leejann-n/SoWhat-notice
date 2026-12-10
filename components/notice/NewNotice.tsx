@@ -1,8 +1,10 @@
 "use client";
 
+import { GENERIC_ERROR } from "@/lib/copy";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Dialog } from "@/components/home/Dialog";
 import { Button, Marker, SegmentedControl } from "@/components/ui";
 import { TEXT_MAX, TEXT_MIN } from "@/lib/ai/protocol";
 import { AnalyzeCancelled, analyze, type AnalyzeInput, type Stage } from "@/lib/client/analyze";
@@ -46,6 +48,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
   const [phase, setPhase] = useState<"input" | "analyzing">("input");
   const [stage, setStage] = useState<Stage>("read");
   const [error, setError] = useState<string | null>(null);
+  const [confirmOver, setConfirmOver] = useState(false);
 
   const textarea = useRef<HTMLTextAreaElement>(null);
   const running = useRef<AbortController | null>(null);
@@ -53,6 +56,8 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
   const picking = useRef(0); // 늦게 끝난 이전 파일 읽기를 버리려고
 
   const trimmed = text.trim().length;
+  const overBy = mode === "text" ? Math.max(0, text.length - TEXT_MAX) : 0;
+  const overMessage = `${number(TEXT_MAX)}자까지만 읽어요. 나머지 ${number(overBy)}자는 빠져요`;
   const canSubmit =
     phase === "input" &&
     ((mode === "text" && trimmed >= TEXT_MIN) ||
@@ -121,6 +126,16 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
     setFileBusy(false);
   }
 
+  /** [쭉 정리하기]·다시 시도·Ctrl+Enter의 입구. 5,000자를 넘으면 빠지는 분량을 먼저 알리고 확인을 받는다 */
+  function request() {
+    if (!canSubmit) return;
+    if (overBy > 0) {
+      setConfirmOver(true);
+      return;
+    }
+    void start();
+  }
+
   async function start() {
     if (!canSubmit) return;
     const controller = new AbortController();
@@ -142,7 +157,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
       let input: AnalyzeInput;
       let source: PendingSource = "text";
       if (mode === "text") {
-        input = { text, noticeDate };
+        input = { text: text.slice(0, TEXT_MAX), noticeDate }; // 5,000자 넘는 부분은 확인을 받은 뒤 뺀다
       } else if (mode === "file" && picked) {
         const { reading } = picked;
         if (reading.kind === "text") {
@@ -184,7 +199,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
         router.push(`/notice/${id}`);
         return;
       }
-      setError(failure instanceof Error ? failure.message : "문제가 생겼어요. 잠시 후 다시 시도해 주세요");
+      setError(failure instanceof Error ? failure.message : GENERIC_ERROR);
       setPhase("input");
     }
   }
@@ -205,20 +220,20 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      void start();
+      request();
     }
   }
 
   if (phase === "analyzing") {
     return (
-      <main className="mx-auto w-full max-w-[720px] px-4 py-8">
+      <main id="main-content" className="mx-auto w-full max-w-[720px] px-4 py-8">
         <AnalyzingView stage={stage} textInput={textLike} onCancel={cancel} />
       </main>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-[720px] px-4 py-8">
+    <main id="main-content" className="mx-auto w-full max-w-[720px] px-4 py-8">
       <h1 className="text-[24px] leading-snug font-extrabold">
         쭉이에게 무엇을 <Marker>던질까요?</Marker>
       </h1>
@@ -241,7 +256,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
           className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-deadline/40 bg-deadline-s px-4 py-3 text-[15px]"
         >
           <p className="min-w-0 flex-1 break-keep">{error}</p>
-          <Button size="sm" variant="line" disabled={!canSubmit} onClick={() => void start()}>
+          <Button size="sm" variant="line" disabled={!canSubmit} onClick={request}>
             다시 시도
           </Button>
         </div>
@@ -254,20 +269,19 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
               ref={textarea}
               aria-label="공지 글"
               value={text}
-              maxLength={TEXT_MAX}
               placeholder="단톡방이나 게시판의 공지를 여기에 붙여 넣어 주세요"
               onChange={(event) => {
-                setText(event.target.value.slice(0, TEXT_MAX));
+                setText(event.target.value);
                 setError(null);
               }}
               onKeyDown={onKeyDown}
-              className="ruled min-h-[280px] w-full resize-y rounded-lg border border-line bg-surface py-0 pr-4 pl-4 text-[15px] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="ruled min-h-[280px] w-full resize-y rounded-lg border border-field bg-surface py-0 pr-4 pl-4 text-[15px] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[13px]">
-              <p className={clsx("font-semibold", text.length >= TEXT_MAX ? "text-risk-t" : "text-transparent")} aria-live="polite">
-                {text.length >= TEXT_MAX ? "5,000자까지 넣을 수 있어요" : "."}
+              <p role="status" className={clsx("font-semibold", overBy > 0 ? "text-risk-t" : "text-transparent")}>
+                {overBy > 0 ? overMessage : "."}
               </p>
-              <p className="tabular-nums text-muted">
+              <p className={clsx("tabular-nums", overBy > 0 ? "font-semibold text-risk-t" : "text-muted")}>
                 {number(text.length)} / {number(TEXT_MAX)}자
               </p>
             </div>
@@ -299,12 +313,31 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
         <Button variant="text" size="sm" onClick={fillExample}>
           예시 공지 넣기
         </Button>
-        <Button className="ml-auto" disabled={!canSubmit} onClick={() => void start()}>
+        <Button className="ml-auto" disabled={!canSubmit} onClick={request}>
           쭉 정리하기 →
         </Button>
       </div>
 
       <p className="mt-6 text-[13px] break-keep text-muted">{NOTICE}</p>
+
+      {confirmOver && (
+        <Dialog title="글이 길어요" onClose={() => setConfirmOver(false)}>
+          <p className="mt-2 text-[15px] break-keep text-ink-2">{overMessage}</p>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button variant="line" onClick={() => setConfirmOver(false)}>
+              취소
+            </Button>
+            <Button
+              onClick={() => {
+                setConfirmOver(false);
+                void start();
+              }}
+            >
+              이대로 정리하기
+            </Button>
+          </div>
+        </Dialog>
+      )}
     </main>
   );
 }

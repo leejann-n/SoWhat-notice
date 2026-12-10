@@ -52,7 +52,7 @@ test("예시 A: 카드 7개가 마감 → 할 일 → 놓치면 → 금지 순�
   await throwNotice(page, exampleA());
   await toCardsTab(page, info);
 
-  await expect(page.getByRole("heading", { level: 3 })).toHaveText(["마감1", "할 일4", "놓치면1", "금지1"]);
+  await expect(page.locator("h2[id^=group-]")).toHaveText(["마감1", "할 일4", "놓치면1", "금지1"]);
   await expect(page.locator("li[data-item-id]")).toHaveText([
     /PRD 문서 제출하기/,
     /제목 형식/,

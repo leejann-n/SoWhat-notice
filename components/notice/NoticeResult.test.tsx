@@ -82,8 +82,8 @@ beforeEach(async () => {
 describe("결과 화면: 그룹과 카드", () => {
   it("마감 → 할 일 → 놓치면 순서로 그룹 제목에 개수를 보여 주고 빈 그룹(금지)은 숨긴다", async () => {
     render(<NoticeResult id={seedPending()} />);
-    const headings = await screen.findAllByRole("heading", { level: 3 });
-    expect(headings.map((h) => h.textContent)).toEqual(["마감1", "할 일1", "놓치면1"]);
+    const headings = await screen.findAllByRole("heading", { level: 2 });
+    expect(headings.map((h) => h.textContent)).toEqual(["원문 · 12/9(수) 기준", "마감1", "할 일1", "놓치면1"]);
     expect(screen.getByText("원문 · 12/9(수) 기준")).toBeInTheDocument();
   });
 
@@ -308,7 +308,7 @@ describe("결과 화면: 저장 (FR-17)", () => {
 
   it("없는 공지는 안내를 보여 준다", async () => {
     render(<NoticeResult id="nothing000" />);
-    expect(await screen.findByText("공지를 찾지 못했어요")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "공지를 찾지 못했어요" })).toBeInTheDocument();
   });
 
   it("저장 실패(용량 초과)는 안내 줄로 보여 주고 머무른다", async () => {

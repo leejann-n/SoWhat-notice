@@ -84,7 +84,7 @@ test("공유를 멈추면 같은 링크가 바로 열리지 않는다", async ({
   await request.get(`${FAKE}/__stop/${STOPPABLE}`); // [공유 중지]가 DB에서 하는 일
   await page.reload();
   await expect(page.getByText(GONE)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "공유 특강 안내" })).toHaveCount(0); // 이제 404 화면에도 h1(안내 문구)이 있다
   await context.close();
 });
 

@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-8 pb-16">
+      <main id="main-content" className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-8 pb-16">
         <h1 className="text-[24px] leading-snug font-extrabold">
           <Marker>개인정보처리방침</Marker>
         </h1>

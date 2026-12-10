@@ -4,10 +4,9 @@ import clsx from "clsx";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useModalFocus } from "@/hooks/useModalFocus";
 import { focusRing } from "./styles";
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const SWIPE_CLOSE_PX = 80;
 
 export interface OverlayProps {
@@ -30,53 +29,21 @@ export function Overlay({
 }: OverlayProps & { variant: "bottom" | "side" }) {
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const close = useRef(onClose);
-  useEffect(() => void (close.current = onClose));
-
   const [drag, setDrag] = useState<number | null>(null);
   const startY = useRef<number | null>(null);
 
+  useModalFocus(dialog, open, onClose);
+
   useEffect(() => {
     if (!open) return;
-    const before = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    dialog.current?.focus();
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close.current();
-      }
-    };
-    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
-      before?.focus?.();
     };
   }, [open]);
 
   if (!open) return null;
-
-  function trapTab(event: React.KeyboardEvent) {
-    if (event.key !== "Tab" || !dialog.current) return;
-    const items = [...dialog.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
-    if (!items.length) {
-      event.preventDefault();
-      return;
-    }
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === dialog.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
 
   const swipe = {
     onPointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -113,7 +80,6 @@ export function Overlay({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        onKeyDown={trapTab}
         style={variant === "bottom" && drag ? { transform: `translateY(${drag}px)` } : undefined}
         className={clsx(
           "absolute flex flex-col bg-surface shadow-[0_-6px_30px_rgba(0,0,0,0.15)] outline-none",

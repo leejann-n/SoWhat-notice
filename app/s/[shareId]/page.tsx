@@ -23,7 +23,7 @@ export default async function SharedPage({ params }: { params: Promise<{ shareId
     lookup = await loadSharedNotice(getAdminClient(), shareId, new Date());
   } catch {
     return (
-      <main className="grid min-h-dvh place-items-center p-6 text-center">
+      <main id="main-content" className="grid min-h-dvh place-items-center p-6 text-center">
         <div className="space-y-2">
           <p className="text-[18px] font-bold">지금은 불러오지 못했어요</p>
           <p className="text-[15px] text-ink-2">잠시 후 다시 열어 주세요</p>

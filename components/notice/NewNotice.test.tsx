@@ -121,15 +121,68 @@ describe("텍스트 입력 (FR-01)", () => {
     expect(screen.queryByText("조금 더 긴 공지를 넣어 주세요")).toBeNull();
   });
 
-  it("5,000자 다음 글자는 입력되지 않고 안내가 뜬다", async () => {
-    render(<NewNotice />);
-    textbox().focus();
-    await userEvent.paste("가".repeat(5001));
-    expect((textbox() as HTMLTextAreaElement).value).toHaveLength(5000);
-    expect(screen.getByText("5,000 / 5,000자")).toBeInTheDocument();
-    expect(screen.getByText("5,000자까지 넣을 수 있어요")).toBeInTheDocument();
-    await userEvent.type(textbox(), "나");
-    expect((textbox() as HTMLTextAreaElement).value).toHaveLength(5000);
+  describe("5,000자 초과 (QUALITY 6번)", () => {
+    const paste = async (count: number) => {
+      render(<NewNotice />);
+      textbox().focus();
+      await userEvent.paste("가".repeat(count));
+    };
+
+    it("조용히 자르지 않는다: 5,200자를 붙이면 그대로 남고, 글자 수와 '나머지 200자는 빠져요' 안내가 먼저 보인다", async () => {
+      await paste(5200);
+      expect((textbox() as HTMLTextAreaElement).value).toHaveLength(5200);
+      expect(screen.getByText("5,200 / 5,000자")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("5,000자까지만 읽어요. 나머지 200자는 빠져요");
+      expect(submit()).toBeEnabled();
+    });
+
+    it("정확히 5,000자까지는 안내도 확인 창도 없이 바로 시작한다", async () => {
+      fetchMock.mockResolvedValue(controlled().response);
+      await paste(5000);
+      expect(screen.queryByText(/까지만 읽어요/)).toBeNull();
+      await userEvent.click(submit());
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(fetchMock).toHaveBeenCalledOnce();
+    });
+
+    it("초과한 채로 [쭉 정리하기]를 누르면 확인 창이 먼저 뜨고, 확인 전에는 보내지 않는다", async () => {
+      await paste(5200);
+      await userEvent.click(submit());
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveTextContent("5,000자까지만 읽어요. 나머지 200자는 빠져요");
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("[취소]하면 보내지 않고 글은 그대로다(고쳐서 줄일 수 있다)", async () => {
+      await paste(5200);
+      await userEvent.click(submit());
+      await userEvent.click(screen.getByRole("button", { name: "취소" }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect((textbox() as HTMLTextAreaElement).value).toHaveLength(5200);
+    });
+
+    it("[이대로 정리하기]를 누르면 앞 5,000자만 보내고 진행한다", async () => {
+      fetchMock.mockResolvedValue(controlled().response);
+      await paste(5200);
+      await userEvent.click(submit());
+      await userEvent.click(screen.getByRole("button", { name: "이대로 정리하기" }));
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect((fetchMock.mock.calls[0][1].body as FormData).get("text")).toBe("가".repeat(5000));
+    });
+
+    it("Ctrl+Enter로 시작해도 같은 확인을 거친다", async () => {
+      await paste(5200);
+      await userEvent.keyboard("{Control>}{Enter}{/Control}");
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("글을 5,000자 이하로 줄이면 안내가 사라진다", async () => {
+      await paste(5200);
+      await userEvent.type(textbox(), "{Backspace>200/}");
+      expect(screen.queryByText(/까지만 읽어요/)).toBeNull();
+    });
   });
 
   it("Ctrl+Enter와 ⌘+Enter로 분석을 시작한다", async () => {

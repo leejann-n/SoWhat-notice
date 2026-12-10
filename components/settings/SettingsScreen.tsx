@@ -49,7 +49,7 @@ export function SettingsScreen() {
   return (
     <>
       <TopNav current="settings" />
-      <main className="mx-auto w-full max-w-[640px] space-y-8 px-4 py-6 pb-28 sm:px-6 sm:pb-12">
+      <main id="main-content" className="mx-auto w-full max-w-[640px] space-y-8 px-4 py-6 pb-28 sm:px-6 sm:pb-12">
         <h1 className="text-[24px] font-extrabold">설정</h1>
 
         <section aria-labelledby="account-title" className="space-y-3">
@@ -168,7 +168,7 @@ function DeleteAccount() {
             value={word}
             onChange={(event) => setWord(event.target.value)}
             placeholder={CONFIRM_WORD}
-            className={`mt-3 h-10 w-full rounded-lg border border-line-2 px-3 text-[15px] ${focusRing}`}
+            className={`mt-3 h-10 w-full rounded-lg border border-field px-3 text-[15px] ${focusRing}`}
           />
           {error && (
             <p role="alert" className="mt-2 text-[13px] text-deadline-t">

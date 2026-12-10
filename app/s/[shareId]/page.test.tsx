@@ -70,7 +70,8 @@ describe("/s/[shareId] 페이지 (FR-32)", () => {
   });
   it("없는 링크 화면: '사라졌거나 잘못된 링크예요'", () => {
     render(<SharedGone />);
-    expect(screen.getByText("사라졌거나 잘못된 링크예요")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("사라졌거나 잘못된 링크예요");
+    expect(screen.getByRole("img", { name: "쭉이" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "홈으로" })).toHaveAttribute("href", "/");
   });
 });
