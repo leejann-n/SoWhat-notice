@@ -27,8 +27,8 @@ describe("desiredEvents", () => {
   it("마감 30분 전~마감 시각, 서울 시간대, 체크리스트와 앱 링크", () => {
     expect(event.itemId).toBe("d1");
     expect(event.body.summary).toBe("[마감] PRD 문서 제출");
-    expect(event.body.start).toEqual({ dateTime: "2026-12-09T12:00:00", timeZone: "Asia/Seoul" });
-    expect(event.body.end).toEqual({ dateTime: "2026-12-09T12:30:00", timeZone: "Asia/Seoul" });
+    expect(event.body.start).toEqual({ dateTime: "2026-12-09T12:00:00+09:00", timeZone: "Asia/Seoul" });
+    expect(event.body.end).toEqual({ dateTime: "2026-12-09T12:30:00+09:00", timeZone: "Asia/Seoul" });
     expect(event.body.description).toContain("☐ 제목을 [이름]");
     expect(event.body.description).toContain("앱에서 보기: https://app.test/notice/n1");
     expect(event.body.reminders).toEqual({ useDefault: false, overrides: [{ method: "popup", minutes: 0 }] });
@@ -55,6 +55,18 @@ describe("desiredEvents", () => {
     expect(fp(desiredEvents([moved], opts))).not.toBe(base);
     const done = { ...NOTICE, items: NOTICE.items.map((i) => (i.id === "d1" ? { ...i, done: true } : i)) };
     expect(fp(desiredEvents([done], opts))).not.toBe(base);
+  });
+});
+
+describe("서울 19:00 마감 → 구글 일정 18:30~19:00 (Asia/Seoul)", () => {
+  it("시각에 +09:00 오프셋과 Asia/Seoul을 함께 보내 어느 쪽으로 읽어도 같은 순간이다", () => {
+    const item = makeItem({ id: "s", type: "deadline", text: "특강", due: { date: "2026-12-10", time: "19:00", raw: "" } });
+    const [event] = desiredEvents([{ id: "n", title: "t", items: [item] }], opts);
+    expect(event.body.start).toEqual({ dateTime: "2026-12-10T18:30:00+09:00", timeZone: "Asia/Seoul" });
+    expect(event.body.end).toEqual({ dateTime: "2026-12-10T19:00:00+09:00", timeZone: "Asia/Seoul" });
+    // 같은 순간을 UTC로 바꾸면 09:30Z~10:00Z (구글이 오프셋을 보고 계산하는 값)
+    expect(new Date((event.body.start as { dateTime: string }).dateTime).toISOString()).toBe("2026-12-10T09:30:00.000Z");
+    expect(new Date((event.body.end as { dateTime: string }).dateTime).toISOString()).toBe("2026-12-10T10:00:00.000Z");
   });
 });
 

@@ -34,9 +34,11 @@ function fakeAdmin(): SupabaseClient {
 }
 
 /** 구글 서버를 흉내 낸다: 캘린더 하나, 일정 목록, 호출 기록 */
-function fakeGoogle(opts: { revoked?: boolean; calendarGone?: boolean; failCreates?: boolean } = {}) {
+function fakeGoogle(opts: { revoked?: boolean; calendarGone?: boolean; failCreates?: boolean; onFirstWrite?: () => void } = {}) {
   const events = new Map<string, { id: string; extendedProperties: { private: { fp: string } }; summary: string }>();
   const calls: string[] = [];
+  const sent: { method: string; body: Row }[] = [];
+  let wrote = false;
   const state = { calendarCreated: 0, calendarGone: opts.calendarGone ?? false };
   const fetcher = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = new URL(String(input));
@@ -54,13 +56,20 @@ function fakeGoogle(opts: { revoked?: boolean; calendarGone?: boolean; failCreat
     if (state.calendarGone) return json({ error: { errors: [{ reason: "notFound" }] } }, 404);
     if (method === "GET") return json({ items: [...events.values()] });
     const body = init.body ? (JSON.parse(String(init.body)) as { id: string; summary: string; extendedProperties: { private: { fp: string } } }) : null;
+    if (body && (method === "POST" || method === "PUT")) {
+      sent.push({ method, body: body as unknown as Row });
+      if (!wrote) {
+        wrote = true;
+        opts.onFirstWrite?.(); // 동기화 도중에 사용자가 항목을 고치는 상황
+      }
+    }
     if (opts.failCreates && method === "POST") return json({ error: { errors: [{ reason: "backendError" }] } }, 500);
     if (method === "POST" && body) events.set(body.id, body);
     if (method === "PUT" && body) events.set(body.id, body);
     if (method === "DELETE") events.delete(url.pathname.split("/").pop()!);
     return json({});
   }) as typeof fetch;
-  return { fetcher, events, calls, state };
+  return { fetcher, events, calls, state, sent };
 }
 
 const deps = (fetcher: typeof fetch) => ({ admin: fakeAdmin(), appOrigin: "https://app.test", clientId: "c", clientSecret: "s", fetcher });
@@ -153,5 +162,76 @@ describe("syncUser (FR-30)", () => {
     expect(await syncUser("u1", deps(g.fetcher))).toEqual({ status: "error" });
     expect(tables.calendar_links[0].sync_state).toBe("error");
     expect(tables.calendar_links[0].last_synced_at).toBeUndefined();
+  });
+});
+
+describe("시각과 완료 표시 (버그 수정)", () => {
+  const timed = (done = false) => item("u1", "a", "2026-12-10", { due_time: "19:00:00", done });
+  const times = (body: Row) => [body.start, body.end];
+  const expected = [
+    { dateTime: "2026-12-10T18:30:00+09:00", timeZone: "Asia/Seoul" },
+    { dateTime: "2026-12-10T19:00:00+09:00", timeZone: "Asia/Seoul" },
+  ];
+
+  it("만들 때(POST)도 고칠 때(PUT)도 서울 19:00 마감은 18:30~19:00 Asia/Seoul로 보낸다", async () => {
+    tables.items = [timed()];
+    const g = fakeGoogle();
+    await syncUser("u1", deps(g.fetcher));
+    expect(g.sent.map((s) => s.method)).toEqual(["POST"]);
+    expect(times(g.sent[0].body)).toEqual(expected);
+
+    tables.items = [timed(true)];
+    await syncUser("u1", deps(g.fetcher));
+    expect(g.sent.map((s) => s.method)).toEqual(["POST", "PUT"]);
+    expect(times(g.sent[1].body)).toEqual(expected);
+    expect(g.sent[1].body.summary).toBe("✓ [마감] 마감 a");
+  });
+
+  it("지웠던 일정 id가 남아 409로 되살릴 때도 같은 시각으로 보낸다", async () => {
+    tables.items = [timed()];
+    const bodies: Row[] = [];
+    const stored: Row[] = []; // 구글에 실제로 들어간 일정
+    let posted = false;
+    const fetcher = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+      const url = new URL(String(input));
+      const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
+      if (url.hostname === "oauth2.googleapis.com") return json({ access_token: "at" });
+      if ((init.method ?? "GET") === "GET") return json({ items: stored });
+      const body = JSON.parse(String(init.body)) as Row;
+      bodies.push(body);
+      if (init.method === "POST" && !posted) {
+        posted = true;
+        return json({ error: { errors: [{ reason: "duplicate" }] } }, 409);
+      }
+      stored.splice(0, stored.length, body);
+      return json({});
+    }) as typeof fetch;
+    await syncUser("u1", deps(fetcher));
+    expect(bodies).toHaveLength(2); // POST(409) 뒤 PUT으로 되살림. 그 뒤에는 차이가 없어 멈춘다
+    for (const body of bodies) expect(times(body)).toEqual(expected);
+  });
+
+  it("동기화 도중에 완료로 바뀌어도 낡은 값으로 끝내지 않고 ✓까지 따라잡는다", async () => {
+    tables.items = [timed(false)];
+    const g = fakeGoogle({ onFirstWrite: () => (tables.items = [timed(true)]) });
+    const result = await syncUser("u1", deps(g.fetcher));
+    expect(result).toMatchObject({ status: "ok" });
+    expect(g.events.get(eventIdFor("u1", "a"))?.summary).toBe("✓ [마감] 마감 a");
+  });
+
+  it("끝없이 고치지 않는다: 계속 바뀌어도 세 번까지만 다시 맞춘다", async () => {
+    let flip = false;
+    tables.items = [timed(false)];
+    const g = fakeGoogle();
+    const original = g.fetcher;
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if ((init?.method ?? "GET") !== "GET") {
+        flip = !flip;
+        tables.items = [timed(flip)];
+      }
+      return original(input, init);
+    }) as typeof fetch;
+    await syncUser("u1", deps(fetcher));
+    expect(g.sent.length).toBeLessThanOrEqual(3);
   });
 });
