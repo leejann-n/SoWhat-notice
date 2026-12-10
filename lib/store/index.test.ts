@@ -3,11 +3,14 @@ import { createFakeDb } from "./fakeDb";
 import { makeNotice } from "./fixtures";
 import { getLocalRepository, getRepository, markAuthReady, resetAuthForTests, setActiveUser } from "./index";
 
+const requestSync = vi.fn();
+vi.mock("@/lib/client/calendarSync", () => ({ requestCalendarSync: () => requestSync() }));
 vi.mock("@/lib/supabase/client", () => ({ getBrowserClient: () => ({}) }));
 const fake = createFakeDb();
 vi.mock("./supabaseDb", () => ({ createSupabaseDb: () => fake }));
 
 afterEach(() => {
+  requestSync.mockClear();
   setActiveUser(null);
   localStorage.clear();
   fake.rows.clear();
@@ -75,5 +78,29 @@ describe("로그인 확인 전의 요청 (회원이 게스트 저장소를 읽�
     window.dispatchEvent(new StorageEvent("storage", { key: "sowhat:v1:notices" }));
     expect(callback).toHaveBeenCalledTimes(1);
     off();
+  });
+});
+
+describe("캘린더 동기화 요청 (FR-30)", () => {
+  beforeEach(() => markAuthReady());
+
+  it("회원이 저장·수정·삭제하면 동기화를 부탁한다", async () => {
+    setActiveUser("user-1");
+    const repo = getRepository();
+    await repo.save(makeNotice("a"));
+    await repo.update("a", { title: "바뀐 제목" });
+    await repo.remove("a");
+    expect(requestSync).toHaveBeenCalledTimes(3);
+  });
+
+  it("게스트는 부탁하지 않는다", async () => {
+    await getRepository().save(makeNotice("a"));
+    expect(requestSync).not.toHaveBeenCalled();
+  });
+
+  it("쓰기가 실패하면 부탁하지 않는다", async () => {
+    setActiveUser("user-1");
+    await expect(getRepository().update("없는공지", { title: "x" })).rejects.toThrow();
+    expect(requestSync).not.toHaveBeenCalled();
   });
 });

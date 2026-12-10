@@ -1,0 +1,217 @@
+import { randomBytes } from "node:crypto";
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeState } from "@/lib/server/crypto";
+
+const getUser = vi.fn();
+const rows: { calendar_links: Record<string, unknown>[] } = { calendar_links: [] };
+const written: { op: string; table: string; value: unknown }[] = [];
+const sync = vi.fn();
+const exchange = vi.fn();
+const createCal = vi.fn();
+
+vi.mock("@/lib/supabase/server", () => ({
+  getServerClient: async () => ({
+    auth: { getUser },
+    from: (table: string) => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: rows.calendar_links[0] ?? null, error: null }) }) }),
+      update: (value: unknown) => ({
+        eq: async () => {
+          written.push({ op: "update", table, value });
+          return { error: null };
+        },
+      }),
+    }),
+  }),
+}));
+vi.mock("@/lib/server/supabaseAdmin", () => ({
+  getAdminClient: () => ({
+    from: (table: string) => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: rows.calendar_links[0] ?? null, error: null }) }),
+        not: () => ({ neq: async () => ({ data: [{ user_id: "u1" }, { user_id: "u2" }], error: null }) }),
+      }),
+      insert: async (value: unknown) => {
+        written.push({ op: "insert", table, value });
+        return { error: null };
+      },
+      update: (value: unknown) => ({
+        eq: async () => {
+          written.push({ op: "update", table, value });
+          return { error: null };
+        },
+      }),
+    }),
+  }),
+}));
+vi.mock("@/lib/server/gcal/sync", () => ({ syncUser: (...a: unknown[]) => sync(...a) }));
+vi.mock("@/lib/server/gcal/google", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/server/gcal/google")>()),
+  exchangeCode: (...a: unknown[]) => exchange(...a),
+  createCalendar: (...a: unknown[]) => createCal(...a),
+}));
+
+import { GET as callback } from "./callback/route";
+import { GET as connect } from "./connect/route";
+import { POST as reminders } from "./reminders/route";
+import { POST as syncRoute } from "./sync/route";
+import { GET as status } from "./status/route";
+import { GET as cron } from "../cron/calendar/route";
+
+const ORIGIN = "http://localhost:3000";
+const SCOPE = "https://www.googleapis.com/auth/calendar.app.created";
+const KEY = randomBytes(32).toString("base64");
+process.env.TOKEN_ENCRYPTION_KEY = KEY; // it.each 인자가 beforeEach보다 먼저 계산되므로 키를 먼저 정해 둔다
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  written.length = 0;
+  rows.calendar_links = [];
+  process.env.TOKEN_ENCRYPTION_KEY = KEY;
+  process.env.GOOGLE_CLIENT_ID = "cid";
+  process.env.GOOGLE_CLIENT_SECRET = "csecret";
+  process.env.CRON_SECRET = "cron-secret";
+  getUser.mockResolvedValue({ data: { user: { id: "u1", email: "a@b.c" } } });
+  sync.mockResolvedValue({ status: "ok", count: 1, created: 1, updated: 0, removed: 0 });
+  exchange.mockResolvedValue({ access_token: "at", refresh_token: "rt-secret", scope: SCOPE });
+  createCal.mockResolvedValue("cal1");
+});
+
+const loc = (res: Response) => res.headers.get("location") ?? "";
+const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
+  new Request(`${ORIGIN}${path}`, { method: "POST", headers: { host: "localhost:3000", origin: ORIGIN, ...headers }, body: JSON.stringify(body) });
+
+describe("GET /api/calendar/connect", () => {
+  it("로그인한 사용자를 구글 동의 화면으로 보내고 nonce 쿠키를 심는다", async () => {
+    const res = await connect(new NextRequest(`${ORIGIN}/api/calendar/connect`));
+    const url = new URL(loc(res));
+    expect(url.hostname).toBe("accounts.google.com");
+    expect(url.searchParams.get("scope")).toBe(SCOPE);
+    expect(url.searchParams.get("redirect_uri")).toBe(`${ORIGIN}/api/calendar/callback`);
+    expect(res.cookies.get("sw_gcal_nonce")?.value).toBeTruthy();
+  });
+  it("로그인하지 않았으면 구글로 보내지 않고 설정으로 돌려보낸다", async () => {
+    getUser.mockResolvedValue({ data: { user: null } });
+    expect(loc(await connect(new NextRequest(`${ORIGIN}/api/calendar/connect`)))).toBe(`${ORIGIN}/settings?calendar=login`);
+  });
+  it("서버 설정이 없으면 unavailable", async () => {
+    delete process.env.GOOGLE_CLIENT_ID;
+    expect(loc(await connect(new NextRequest(`${ORIGIN}/api/calendar/connect`)))).toContain("calendar=unavailable");
+  });
+});
+
+describe("GET /api/calendar/callback", () => {
+  const call = (query: string, cookie?: string) =>
+    callback(new NextRequest(`${ORIGIN}/api/calendar/callback?${query}`, { headers: cookie ? { cookie: `sw_gcal_nonce=${cookie}` } : {} }));
+  const state = (user = "u1", nonce = "n1", at = Date.now()) => encodeURIComponent(makeState(user, nonce, at));
+
+  it("정상: 토큰을 암호화해 저장하고 connected로 돌아간다 (refresh token 원문은 저장하지 않는다)", async () => {
+    const res = await call(`code=c&state=${state()}`, "n1");
+    expect(loc(res)).toBe(`${ORIGIN}/settings?calendar=connected`);
+    const saved = written.find((w) => w.table === "calendar_links")!.value as Record<string, unknown>;
+    expect(saved.google_refresh_token).toMatch(/^v1\./);
+    expect(JSON.stringify(saved)).not.toContain("rt-secret");
+    expect(saved).toMatchObject({ google_calendar_id: "cal1", reminders: ["30m"] });
+    expect(String(saved.ics_token)).toHaveLength(32);
+  });
+  it("이미 구독 행이 있으면 그 행에 이어 쓰고 구독 토큰은 건드리지 않는다", async () => {
+    rows.calendar_links = [{ google_calendar_id: null, google_refresh_token: null }];
+    await call(`code=c&state=${state()}`, "n1");
+    const w = written.find((x) => x.table === "calendar_links")!;
+    expect(w.op).toBe("update");
+    expect(w.value).not.toHaveProperty("ics_token");
+    expect(w.value).toMatchObject({ reminders: ["30m"] });
+  });
+  it("다시 연결할 때는 알림 선택과 기존 전용 캘린더를 유지한다", async () => {
+    rows.calendar_links = [{ google_calendar_id: "oldcal", google_refresh_token: "v1.x.y.z" }];
+    await call(`code=c&state=${state()}`, "n1");
+    const value = written.find((x) => x.table === "calendar_links")!.value as Record<string, unknown>;
+    expect(value.google_calendar_id).toBe("oldcal");
+    expect(value).not.toHaveProperty("reminders");
+    expect(createCal).not.toHaveBeenCalled();
+  });
+  it("사용자가 거절하면 denied", async () => {
+    expect(loc(await call("error=access_denied", "n1"))).toContain("calendar=denied");
+    expect(exchange).not.toHaveBeenCalled();
+  });
+  it("캘린더 권한을 빼고 허용했거나 refresh token이 없으면 연결로 치지 않는다", async () => {
+    exchange.mockResolvedValue({ access_token: "at", refresh_token: "rt", scope: "openid email" });
+    expect(loc(await call(`code=c&state=${state()}`, "n1"))).toContain("calendar=denied");
+    exchange.mockResolvedValue({ access_token: "at", scope: SCOPE });
+    expect(loc(await call(`code=c&state=${state()}`, "n1"))).toContain("calendar=denied");
+    expect(written).toEqual([]);
+  });
+  it.each([
+    ["쿠키 없음", `code=c&state=${state()}`, undefined],
+    ["다른 브라우저의 nonce", `code=c&state=${state()}`, "other"],
+    ["서명이 틀린 state", "code=c&state=abc.def", "n1"],
+    ["만료된 state", `code=c&state=${state("u1", "n1", Date.now() - 11 * 60 * 1000)}`, "n1"],
+    ["state 없음", "code=c", "n1"],
+    ["code 없음", `state=${state()}`, "n1"],
+  ])("거절: %s", async (_name, query, cookie) => {
+    expect(loc(await call(query, cookie))).toContain("calendar=failed");
+    expect(exchange).not.toHaveBeenCalled();
+    expect(written).toEqual([]);
+  });
+  it("state의 사용자와 지금 로그인한 사용자가 다르면 거절", async () => {
+    getUser.mockResolvedValue({ data: { user: { id: "attacker" } } });
+    expect(loc(await call(`code=c&state=${state("u1")}`, "n1"))).toContain("calendar=failed");
+    expect(written).toEqual([]);
+  });
+  it("구글 오류는 failed", async () => {
+    exchange.mockRejectedValue(new Error("x"));
+    expect(loc(await call(`code=c&state=${state()}`, "n1"))).toContain("calendar=failed");
+  });
+});
+
+describe("GET /api/calendar/status", () => {
+  it("로그인하지 않으면 401", async () => {
+    getUser.mockResolvedValue({ data: { user: null } });
+    expect((await status()).status).toBe(401);
+  });
+  it("연결 상태를 돌려주고 토큰 값은 싣지 않는다", async () => {
+    rows.calendar_links = [{ google_calendar_id: "cal1", sync_state: "ok", last_synced_at: "2026-12-10T00:00:00Z", last_synced_count: 3, reminders: ["1d"] }];
+    const body = await (await status()).json();
+    expect(body).toEqual({ available: true, connected: true, state: "ok", lastSyncedAt: "2026-12-10T00:00:00Z", count: 3, reminders: ["1d"] });
+  });
+  it("행이 없으면 연결 안 됨", async () => {
+    expect(await (await status()).json()).toMatchObject({ connected: false, state: "idle" });
+  });
+});
+
+describe("POST /api/calendar/sync · reminders", () => {
+  it("다른 사이트에서 온 요청과 비로그인 요청은 거절", async () => {
+    expect((await syncRoute(post("/api/calendar/sync", {}, { origin: "https://evil.example" }))).status).toBe(403);
+    getUser.mockResolvedValue({ data: { user: null } });
+    expect((await syncRoute(post("/api/calendar/sync", {}))).status).toBe(401);
+    expect(sync).not.toHaveBeenCalled();
+  });
+  it("요청에 다른 사용자 id가 있어도 세션의 사용자만 동기화한다", async () => {
+    await syncRoute(post("/api/calendar/sync", { userId: "someone-else" }));
+    expect(sync).toHaveBeenCalledWith("u1", expect.objectContaining({ appOrigin: ORIGIN }));
+  });
+  it("알림을 알려진 값만 저장하고 바로 동기화한다", async () => {
+    const res = await reminders(post("/api/calendar/reminders", { reminders: ["1d", "bogus"] }));
+    expect(await res.json()).toMatchObject({ reminders: ["1d"] });
+    expect(written[0].value).toEqual({ reminders: ["1d"] });
+    expect(sync).toHaveBeenCalledTimes(1);
+    expect((await reminders(post("/api/calendar/reminders", { reminders: "x" }))).status).toBe(400);
+  });
+});
+
+describe("GET /api/cron/calendar", () => {
+  const call = (auth?: string) => cron(new Request(`${ORIGIN}/api/cron/calendar`, { headers: auth ? { authorization: auth } : {} }));
+  it("비밀 값이 맞아야 실행한다", async () => {
+    expect((await call()).status).toBe(401);
+    expect((await call("Bearer wrong")).status).toBe(401);
+    expect(sync).not.toHaveBeenCalled();
+    const res = await call("Bearer cron-secret");
+    expect(await res.json()).toEqual({ ok: 2, error: 0, reconnect: 0, left: 0 });
+    expect(sync).toHaveBeenCalledTimes(2);
+  });
+  it("CRON_SECRET이 비어 있으면 누구도 못 부른다", async () => {
+    delete process.env.CRON_SECRET;
+    expect((await call("Bearer undefined")).status).toBe(401);
+    expect((await call("Bearer ")).status).toBe(401);
+  });
+});

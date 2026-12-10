@@ -21,6 +21,7 @@ vi.mock("@/lib/supabase/client", () => ({
     },
   }),
 }));
+vi.mock("@/components/settings/CalendarConnect", () => ({ CalendarConnect: () => null })); // 이 화면의 동작만 시험한다
 vi.mock("@/lib/store/calendarLink", () => ({
   getOrCreateIcsToken: async () => "t".repeat(32),
   regenerateIcsToken: async () => "n".repeat(32),

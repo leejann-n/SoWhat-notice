@@ -17,7 +17,18 @@
 | `ANTHROPIC_FALLBACK_MODEL` | `claude-haiku-5-5` | 기본 모델이 두 번 실패하면 쓰는 대체 모델 |
 
 로그인과 클라우드 저장(Should 단계)을 켜려면 아래 **1-1. Supabase**의 환경 변수 3개도 넣어요. 안 넣으면 로그인 버튼이 보이지 않고 게스트 모드(브라우저 저장)로만 동작해요.
-구글 캘린더 동기화용 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`TOKEN_ENCRYPTION_KEY`·`CRON_SECRET`은 캘린더 동기화 단계(FR-30)에서 쓰므로 **지금은 입력하지 않아요.**
+구글 캘린더 자동 동기화(FR-30)를 켜려면 아래 **1-2**의 환경 변수 4개도 넣어요. 안 넣으면 설정 화면이 "지금은 연결할 수 없어요. 구독 링크를 이용해 주세요"라고 안내하고, 구독 링크(FR-31)는 그대로 써요.
+
+### 1-2. 구글 캘린더 동기화 (모두 서버 전용, `NEXT_PUBLIC_` 금지)
+
+| 이름 | 값 | 설명 |
+|---|---|---|
+| `GOOGLE_CLIENT_ID` | 구글 로그인에 쓰는 OAuth 클라이언트의 **클라이언트 ID** | Supabase에 넣은 것과 같은 값이에요 |
+| `GOOGLE_CLIENT_SECRET` | 같은 클라이언트의 **보안 비밀** | 채팅·코드에 붙여 넣지 않아요 |
+| `TOKEN_ENCRYPTION_KEY` | 무작위 32바이트(base64) | 구글 refresh token을 암호화하는 키예요. `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`로 만들어요. **잃어버리면 저장된 연결은 풀 수 없어서 모두 다시 연결해야 해요** |
+| `CRON_SECRET` | 무작위 문자열 | 하루 1번 도는 크론(`/api/cron/calendar`)을 지키는 값이에요. 위와 같은 방법으로 만들어요. Vercel이 이 값을 자동으로 붙여 크론을 불러요 |
+
+`.env.local`에도 같은 이름으로 넣어요(한 줄에 `이름=값`). 바꾼 뒤에는 Redeploy가 필요해요.
 
 ### 1-1. Supabase (로그인·클라우드 저장)
 
@@ -45,7 +56,7 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
 
 ## 2-1. Supabase 설정 순서 (처음 한 번)
 
-1. **데이터베이스 만들기**: Supabase **SQL Editor → New query**에 `supabase/migrations/001_init.sql` 전체를 붙여 넣고 **Run**을 눌러요. 이어서 `002_items_unique_id.sql`도 같은 방법으로 실행해요(번호 순서대로, 여러 번 실행해도 괜찮아요).
+1. **데이터베이스 만들기**: Supabase **SQL Editor → New query**에 `supabase/migrations/001_init.sql` 전체를 붙여 넣고 **Run**을 눌러요. 이어서 `002_items_unique_id.sql`, `003_calendar_sync.sql`도 같은 방법으로 실행해요(번호 순서대로, 여러 번 실행해도 괜찮아요). 003은 구글 캘린더 동기화 상태 열을 더해요.
 2. **보안 확인**: `supabase/tests/rls.sql`을 붙여 넣고 **Run**을 눌러요. 결과에 `RLS OK`가 나오면 통과예요(데이터는 남지 않아요). 오류가 나면 그 문구를 알려 주세요.
 3. **로그인 주소 등록**: **Authentication → URL Configuration**에서
    - **Site URL**: `https://sowhat-notice.vercel.app`
@@ -68,6 +79,18 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
    - **승인된 리디렉션 URI**: `https://○○○.supabase.co/auth/v1/callback` (○○○는 내 Supabase 프로젝트 주소. Supabase의 **Authentication → Sign In / Providers → Google** 화면에 "Callback URL"로 그대로 보여요)
 5. 만들면 나오는 **클라이언트 ID**와 **클라이언트 보안 비밀**을 복사해 Supabase의 **Google** 설정에 붙여 넣고 켠 뒤 저장해요(Vercel 환경 변수에는 넣지 않아요).
 6. **누구나 로그인하게 하려면 "프로덕션으로 게시"를 해요.** OAuth 동의 화면(또는 대상 메뉴)에서 **앱 게시 / Publish app**을 누르면 테스트 사용자가 아닌 사람도 로그인할 수 있어요. 기본 범위(email, profile, openid)만 쓰면 구글의 앱 검수 없이 바로 게시돼요. 게시 전에는 테스트 사용자로 추가한 사람만 로그인돼요.
+
+## 2-3. 구글 캘린더 연결 (Google Cloud Console, 2-2에서 만든 같은 프로젝트)
+
+1. [console.cloud.google.com](https://console.cloud.google.com)에서 2-2의 프로젝트를 골라요.
+2. **API 및 서비스 → 라이브러리**에서 `Google Calendar API`를 검색해 **사용**을 눌러요.
+3. **Google Auth Platform → 데이터 액세스(또는 OAuth 동의 화면 → 범위)**에서 **범위 추가 또는 삭제**를 눌러요. `Google Calendar API`의 `.../auth/calendar.app.created`(이 앱이 만든 캘린더만 만들고 관리)를 체크하고 **업데이트 → 저장**해요. 민감한 범위 목록에 나타나요.
+4. **사용자 인증 정보 → 2-2에서 만든 OAuth 클라이언트 ID**를 열어 **승인된 리디렉션 URI**에 두 개를 더 추가하고 **저장**해요(기존 Supabase 주소는 그대로 둬요).
+   - `https://sowhat-notice.vercel.app/api/calendar/callback`
+   - `http://localhost:3000/api/calendar/callback`
+5. 이 클라이언트의 **클라이언트 ID·보안 비밀**을 Vercel 환경 변수 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`에 넣고, `TOKEN_ENCRYPTION_KEY`·`CRON_SECRET`도 넣은 뒤 Redeploy해요.
+6. 앱이 이미 **프로덕션으로 게시**돼 있어도 민감한 범위는 구글의 앱 확인을 받기 전까지 "확인되지 않은 앱" 경고 화면이 나와요. 연결할 때 **고급 → (앱 이름)(안전하지 않음)으로 이동**을 누르면 진행돼요. 확인되지 않은 앱은 사용자 수가 100명으로 제한돼요. 구글에 확인을 신청하려면 동의 화면에 범위 사용 이유와 시연 영상이 필요해요.
+7. 크론은 `vercel.json`에 하루 1번(한국 시각 새벽 3시) 설정돼 있어요. Hobby 요금제는 하루 1번만 허용돼요. **Settings → Cron Jobs**에서 등록됐는지 확인해요. 저장·설정 화면을 열 때도 바로 따라잡아요.
 
 ## 3. 주의 사항
 
@@ -110,5 +133,8 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
 | 구글 로그인에서 "액세스 차단됨"이 나와요 | OAuth 동의 화면이 테스트 상태예요. 테스트 사용자에 추가하거나 **프로덕션으로 게시**해요 |
 | 매직 링크 메일이 안 와요 | 스팸함, Supabase 기본 메일 한도(위 주의), 커스텀 SMTP 연결 |
 | 구글 로그인이 실패하거나 Supabase 요청이 이상한 주소로 가요 | `NEXT_PUBLIC_SUPABASE_URL`이 `https://○○○.supabase.co`까지만인지 확인해요. 끝에 `/rest/v1/`이 붙어 있으면 지우고 Redeploy해요(실제로 겪은 일이에요) |
+| 설정에서 "지금은 연결할 수 없어요"가 나와요 | `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`TOKEN_ENCRYPTION_KEY`(32바이트 base64)가 Vercel에 있는지, 넣은 뒤 Redeploy했는지 |
+| 구글 화면에서 `redirect_uri_mismatch`가 나와요 | 2-3의 4번: 승인된 리디렉션 URI에 `/api/calendar/callback` 주소가 정확히 있는지(끝 슬래시 없이) |
+| 연결했는데 "동기화가 잠시 안 됐어요"가 계속돼요 | Calendar API 사용 설정(2-3의 2번), `003_calendar_sync.sql` 실행 여부, Vercel Logs의 `/api/calendar/sync` |
 | 로그인 버튼이 안 보여요 | `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`가 비어 있어요(바꾼 뒤 Redeploy) |
 | 로그인은 되는데 저장이 안 돼요 | `001_init.sql`·`002_items_unique_id.sql` 실행 여부, `rls.sql` 결과 |

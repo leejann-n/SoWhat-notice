@@ -12,6 +12,11 @@ test.describe("/dev/ui 쇼케이스", () => {
     // 개발 서버는 load 이벤트가 늦을 때가 있어 DOM이 준비되면 시작하고, 요소는 expect가 기다린다
     await page.goto("/dev/ui", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("ui-overlay")).toBeVisible();
+    // 서버가 그린 화면은 보여도 React가 아직 이벤트를 연결하지 않았을 수 있다(개발 서버는 느리다).
+    // 그 사이에 누른 클릭은 사라지므로 버튼에 React 속성이 붙을 때까지 기다린다
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("button")].every((b) => Object.keys(b).some((k) => k.startsWith("__reactProps"))),
+    );
     await page.evaluate(() => document.fonts.ready);
   });
 
