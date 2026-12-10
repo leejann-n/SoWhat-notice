@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { SharedNotice } from "@/components/share/SharedNotice";
 import { loadSharedNotice } from "@/lib/server/share";
 import { getAdminClient } from "@/lib/server/supabaseAdmin";
+import { getServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -31,5 +32,15 @@ export default async function SharedPage({ params }: { params: Promise<{ shareId
     );
   }
   if (lookup.status === "gone") notFound();
-  return <SharedNotice notice={lookup.notice} expiresAt={lookup.expiresAt} />;
+
+  // 주인이 자기 링크를 열었으면 [내 목록에 담기] 대신 내 공지로 보낸다(담으면 공지·캘린더 일정이 두 배가 된다).
+  // 로그인 확인이 실패해도 공유 화면은 열린다. 주인이 아닌 사람에게는 공지 id를 넘기지 않는다.
+  let ownNoticeId: string | undefined;
+  try {
+    const { data } = await (await getServerClient()).auth.getUser();
+    if (data.user?.id === lookup.ownerId) ownNoticeId = lookup.noticeId;
+  } catch {
+    ownNoticeId = undefined;
+  }
+  return <SharedNotice notice={lookup.notice} expiresAt={lookup.expiresAt} ownNoticeId={ownNoticeId} />;
 }
