@@ -24,6 +24,6 @@ export async function POST(request: Request) {
   const creds = googleCreds();
   const sync = creds
     ? await syncUser(data.user.id, { admin: getAdminClient(), appOrigin: new URL(request.url).origin, ...creds })
-    : { status: "not_connected" as const };
+    : { status: "unavailable" as const };
   return Response.json({ reminders, sync });
 }

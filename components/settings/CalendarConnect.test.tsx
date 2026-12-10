@@ -23,12 +23,14 @@ const iso = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).t
 const base = { available: true, connected: false, state: "idle", lastSyncedAt: null, count: 0, reminders: ["30m"] };
 
 let status: Record<string, unknown>;
+let syncAnswer: Record<string, unknown> = { status: "ok", count: 4 };
 const calls: { url: string; body?: unknown }[] = [];
 const respond = (body: unknown, ok = true) => Promise.resolve(new Response(JSON.stringify(body), { status: ok ? 200 : 500 }));
 
 beforeEach(() => {
   signedIn = user;
   status = { ...base };
+  syncAnswer = { status: "ok", count: 4 };
   calls.length = 0;
   localStorage.clear();
   window.history.replaceState(null, "", "/settings");
@@ -37,7 +39,7 @@ beforeEach(() => {
     vi.fn((url: string, init?: RequestInit) => {
       calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
       if (url === "/api/calendar/status") return respond(status);
-      if (url === "/api/calendar/sync") return respond({ status: "ok", count: 4 });
+      if (url === "/api/calendar/sync") return respond(syncAnswer);
       if (url === "/api/calendar/reminders") return respond({ reminders: [] });
       if (url === "/api/calendar/disconnect") {
         status = { ...base }; // 해제하면 서버 상태도 미연결이 된다
@@ -67,11 +69,38 @@ describe("구글 캘린더 자동 동기화 (FR-30)", () => {
     expect(screen.getByText(/Google에서 확인하지 않은 앱.*\[고급\] → \[이동\]을 눌러 진행해 주세요/)).toBeInTheDocument();
   });
 
-  it("서버 설정이 없으면 연결 링크 대신 구독 링크를 안내한다", async () => {
-    status = { ...base, available: false };
+  it("서버 설정이 없으면 '관리자 설정이 필요해요'와 빠진 설정 이름을 보여 주고 연결 링크는 숨긴다", async () => {
+    status = { ...base, available: false, missing: ["GOOGLE_CLIENT_ID", "TOKEN_ENCRYPTION_KEY(형식 오류)"] };
     renderIt();
-    expect(await screen.findByText(/구독 링크를 이용해 주세요/)).toBeInTheDocument();
+    const notice = await screen.findByTestId("gcal-admin-notice");
+    expect(notice).toHaveTextContent("관리자 설정이 필요해요");
+    expect(notice).toHaveTextContent("빠진 설정: GOOGLE_CLIENT_ID, TOKEN_ENCRYPTION_KEY(형식 오류)");
     expect(screen.queryByRole("link", { name: "구글 캘린더 연결" })).toBeNull();
+  });
+
+  it("연결 안 됨(서버 설정은 있음)은 관리자 문구 없이 [구글 캘린더 연결]만 보인다 — 두 경우가 구분된다", async () => {
+    renderIt();
+    expect(await screen.findByRole("link", { name: "구글 캘린더 연결" })).toBeInTheDocument();
+    expect(screen.queryByTestId("gcal-admin-notice")).toBeNull();
+    expect(screen.queryByText(/관리자 설정이 필요해요/)).toBeNull();
+  });
+
+  it("연결돼 있어도 서버 설정이 없으면 상태와 함께 관리자 문구를 보여 주고, 화면을 열어도 동기화를 시도하지 않는다", async () => {
+    status = { ...base, available: false, missing: ["TOKEN_ENCRYPTION_KEY"], connected: true, state: "idle" };
+    renderIt();
+    expect(await screen.findByTestId("gcal-admin-notice")).toBeInTheDocument();
+    expect(screen.getByTestId("gcal-status")).toBeInTheDocument();
+    expect(posted("/api/calendar/sync")).toHaveLength(0);
+  });
+
+  it("[지금 동기화]가 unavailable로 돌아오면 관리자 문구를 보여 주고 연결 표시는 지우지 않는다", async () => {
+    status = { ...base, connected: true, state: "ok", lastSyncedAt: iso(1), count: 1 };
+    localStorage.setItem("sowhat:gcal", "1");
+    renderIt();
+    syncAnswer = { status: "unavailable" };
+    await userEvent.click(await screen.findByRole("button", { name: "지금 동기화" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("관리자 설정이 필요해요");
+    expect(localStorage.getItem("sowhat:gcal")).toBe("1");
   });
 
   it("거절하고 돌아오면(?calendar=denied) 구독 링크를 안내하고 주소에서 표시를 지운다", async () => {

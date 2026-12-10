@@ -17,7 +17,7 @@
 | `ANTHROPIC_FALLBACK_MODEL` | `claude-haiku-5-5` | 기본 모델이 두 번 실패하면 쓰는 대체 모델 |
 
 로그인과 클라우드 저장(Should 단계)을 켜려면 아래 **1-1. Supabase**의 환경 변수 3개도 넣어요. 안 넣으면 로그인 버튼이 보이지 않고 게스트 모드(브라우저 저장)로만 동작해요.
-구글 캘린더 자동 동기화(FR-30)를 켜려면 아래 **1-2**의 환경 변수 4개도 넣어요. 안 넣으면 설정 화면이 "지금은 연결할 수 없어요. 구독 링크를 이용해 주세요"라고 안내하고, 구독 링크(FR-31)는 그대로 써요.
+구글 캘린더 자동 동기화(FR-30)를 켜려면 아래 **1-2**의 환경 변수 4개도 넣어요. 안 넣으면 설정 화면이 "관리자 설정이 필요해요"와 함께 **빠진 설정의 이름**을 보여 주고, 구독 링크(FR-31)는 그대로 써요.
 
 ### 1-2. 구글 캘린더 동기화 (모두 서버 전용, `NEXT_PUBLIC_` 금지)
 
@@ -136,7 +136,7 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
 | 구글 로그인에서 "액세스 차단됨"이 나와요 | OAuth 동의 화면이 테스트 상태예요. 테스트 사용자에 추가하거나 **프로덕션으로 게시**해요 |
 | 매직 링크 메일이 안 와요 | 스팸함, Supabase 기본 메일 한도(위 주의), 커스텀 SMTP 연결 |
 | 구글 로그인이 실패하거나 Supabase 요청이 이상한 주소로 가요 | `NEXT_PUBLIC_SUPABASE_URL`이 `https://○○○.supabase.co`까지만인지 확인해요. 끝에 `/rest/v1/`이 붙어 있으면 지우고 Redeploy해요(실제로 겪은 일이에요) |
-| 설정에서 "지금은 연결할 수 없어요"가 나와요 | `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`·`TOKEN_ENCRYPTION_KEY`(32바이트 base64)가 Vercel에 있는지, 넣은 뒤 Redeploy했는지 |
+| 설정에서 "관리자 설정이 필요해요"가 나와요 | 그 아래 **"빠진 설정: …"** 에 적힌 이름을 Vercel에 넣어요. `TOKEN_ENCRYPTION_KEY(형식 오류)`면 값이 32바이트 base64가 아니에요(`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`로 다시 만들어요). 넣은 뒤 Redeploy해요. 이 문구가 없고 [구글 캘린더 연결] 버튼이 보이면 서버 설정은 있고 아직 연결만 안 한 거예요 |
 | 구글 화면에서 `redirect_uri_mismatch`가 나와요 | 2-3의 4번: 승인된 리디렉션 URI에 `/api/calendar/callback` 주소가 정확히 있는지(끝 슬래시 없이) |
 | 연결했는데 "동기화가 잠시 안 됐어요"가 계속돼요 | Calendar API 사용 설정(2-3의 2번), `003_calendar_sync.sql` 실행 여부, Vercel Logs의 `/api/calendar/sync` |
 | 로그인 버튼이 안 보여요 | `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`가 비어 있어요(바꾼 뒤 Redeploy) |
