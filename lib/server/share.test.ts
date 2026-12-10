@@ -9,6 +9,7 @@ let tables: Record<string, Row[]>;
 const selects: { table: string; columns: string }[] = [];
 const eqs: { table: string; col: string; val: unknown }[] = [];
 const updates: { table: string; patch: Row }[] = [];
+let persist = true;
 
 function fake(): SupabaseClient {
   const from = (table: string) => {
@@ -30,7 +31,7 @@ function fake(): SupabaseClient {
       update: (p: Row) => {
         patch = p;
         updates.push({ table, patch: p });
-        rows.forEach((r) => Object.assign(r, p));
+        if (persist) rows.forEach((r) => Object.assign(r, p));
         return q;
       },
       then: (resolve: (v: unknown) => void) => resolve({ data: rows, error: null }),
@@ -54,6 +55,7 @@ beforeEach(() => {
   selects.length = 0;
   eqs.length = 0;
   updates.length = 0;
+  persist = true;
   tables = { notices: [notice()], items: [item("u1", "a"), item("someone-else", "z")] };
 });
 
@@ -114,6 +116,11 @@ describe("createShare / stopShare", () => {
     tables.notices = [notice({ share_expires_at: "2026-12-01T00:00:00+00:00" })];
     const info = await createShare(fake(), "n1", NOW, makeId);
     expect(info?.shareId).toBe("NEWNEWNEWNEWNEWNEWNEW");
+  });
+  it("저장했다고 했는데 다시 읽어 보니 없으면 성공으로 돌려주지 않고 던진다", async () => {
+    tables.notices = [notice({ share_id: null, share_expires_at: null })];
+    persist = false;
+    await expect(createShare(fake(), "n1", NOW, makeId)).rejects.toThrow();
   });
   it("내 공지가 아니거나 저장 전이면 null", async () => {
     tables.notices = [];
