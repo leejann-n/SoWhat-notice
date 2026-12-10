@@ -172,7 +172,15 @@ describe("GET /api/calendar/status", () => {
   it("연결 상태를 돌려주고 토큰 값은 싣지 않는다", async () => {
     rows.calendar_links = [{ google_calendar_id: "cal1", sync_state: "ok", last_synced_at: "2026-12-10T00:00:00Z", last_synced_count: 3, reminders: ["1d"] }];
     const body = await (await status()).json();
-    expect(body).toEqual({ available: true, connected: true, state: "ok", lastSyncedAt: "2026-12-10T00:00:00Z", count: 3, reminders: ["1d"] });
+    expect(body).toEqual({ available: true, missing: [], connected: true, state: "ok", lastSyncedAt: "2026-12-10T00:00:00Z", count: 3, reminders: ["1d"] });
+  });
+  it("서버 설정이 빠지면 available=false와 빠진 설정의 이름만 알려 준다(값은 싣지 않는다)", async () => {
+    delete process.env.GOOGLE_CLIENT_SECRET;
+    process.env.TOKEN_ENCRYPTION_KEY = "short";
+    const text = JSON.stringify(await (await status()).json());
+    expect(JSON.parse(text)).toMatchObject({ available: false, missing: ["GOOGLE_CLIENT_SECRET", "TOKEN_ENCRYPTION_KEY(형식 오류)"] });
+    expect(text).not.toContain("csecret");
+    expect(text).not.toContain("short");
   });
   it("행이 없으면 연결 안 됨", async () => {
     expect(await (await status()).json()).toMatchObject({ connected: false, state: "idle" });
@@ -189,6 +197,11 @@ describe("POST /api/calendar/sync · reminders", () => {
   it("요청에 다른 사용자 id가 있어도 세션의 사용자만 동기화한다", async () => {
     await syncRoute(post("/api/calendar/sync", { userId: "someone-else" }));
     expect(sync).toHaveBeenCalledWith("u1", expect.objectContaining({ appOrigin: ORIGIN }));
+  });
+  it("서버 설정이 없으면 동기화는 not_connected가 아니라 unavailable로 답한다", async () => {
+    delete process.env.GOOGLE_CLIENT_ID;
+    expect(await (await syncRoute(post("/api/calendar/sync", {}))).json()).toEqual({ status: "unavailable" });
+    expect(sync).not.toHaveBeenCalled();
   });
   it("알림을 알려진 값만 저장하고 바로 동기화한다", async () => {
     const res = await reminders(post("/api/calendar/reminders", { reminders: ["1d", "bogus"] }));

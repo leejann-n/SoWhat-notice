@@ -26,6 +26,7 @@ describe("connectResultMessage", () => {
     expect(connectResultMessage("denied")?.text).toContain("구독 링크");
     expect(connectResultMessage("failed")?.text).toContain("구독 링크");
     expect(connectResultMessage("connected")?.tone).toBe("ok");
+    expect(connectResultMessage("unavailable")?.text).toContain("관리자 설정이 필요해요");
     expect(connectResultMessage("zzz")).toBeNull();
     expect(connectResultMessage(null)).toBeNull();
   });

@@ -23,7 +23,7 @@ function isConnected(): boolean {
 }
 
 export interface SyncResponse {
-  status: "ok" | "error" | "reconnect" | "not_connected";
+  status: "ok" | "error" | "reconnect" | "not_connected" | "unavailable";
   count?: number;
 }
 

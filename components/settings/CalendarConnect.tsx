@@ -7,11 +7,13 @@ import { Dialog } from "@/components/home/Dialog";
 import { Button } from "@/components/ui";
 import { focusRing } from "@/components/ui/styles";
 import { REMINDER_KEYS, type ReminderKey } from "@/lib/calendar/gcal";
-import { connectResultMessage, syncStatusText, TRIAL_NOTICE, type SyncState } from "@/lib/calendar/syncStatus";
+import { ADMIN_NOTICE, connectResultMessage, syncStatusText, TRIAL_NOTICE, type SyncState } from "@/lib/calendar/syncStatus";
 import { setCalendarConnected, syncCalendarNow } from "@/lib/client/calendarSync";
 
 interface Status {
   available: boolean;
+  /** 서버에 없는 설정의 이름(값은 아님). available이 false일 때만 채워진다 */
+  missing?: string[];
   connected: boolean;
   state: SyncState;
   lastSyncedAt: string | null;
@@ -49,6 +51,7 @@ export function CalendarConnect() {
     setBusy(true);
     const result = await syncCalendarNow();
     if (result.status === "not_connected") setCalendarConnected(false);
+    if (result.status === "unavailable") setMessage({ text: ADMIN_NOTICE, tone: "warn" });
     await load();
     setBusy(false);
   }, [load]);
@@ -67,7 +70,7 @@ export function CalendarConnect() {
       const first = await load();
       if (result) setMessage(result);
       // 방금 연결했거나 지난 동기화가 실패했으면 이 화면을 연 김에 바로 따라잡는다
-      if (first?.connected && (result?.tone === "ok" || first.state === "error" || first.state === "idle")) await sync();
+      if (first?.available && first.connected && (result?.tone === "ok" || first.state === "error" || first.state === "idle")) await sync();
     })();
   }, [userId, load, sync]);
 
@@ -129,7 +132,12 @@ export function CalendarConnect() {
 
         {!user && <Button onClick={() => requireLogin("구글 캘린더 연결은 로그인하면 쓸 수 있어요")}>로그인하고 연결하기</Button>}
         {user && status && !status.available && (
-          <p className="text-[14px] break-keep text-ink-2">지금은 연결할 수 없어요. 아래 구독 링크를 이용해 주세요.</p>
+          <div role="note" data-testid="gcal-admin-notice" className="space-y-1 rounded-lg bg-canvas px-3 py-2">
+            <p className="text-[14px] font-semibold break-keep">{ADMIN_NOTICE}</p>
+            {status.missing && status.missing.length > 0 && (
+              <p className="text-[13px] break-all text-muted">빠진 설정: {status.missing.join(", ")}</p>
+            )}
+          </div>
         )}
         {user && status?.available && !status.connected && (
           <a href="/api/calendar/connect" className={linkClass}>

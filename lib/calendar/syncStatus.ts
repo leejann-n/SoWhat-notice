@@ -33,12 +33,15 @@ export function connectResultMessage(code: string | null): { text: string; tone:
     case "failed":
       return { text: "연결하지 못했어요. 잠시 후 다시 시도하거나 아래 구독 링크를 써 주세요", tone: "warn" };
     case "unavailable":
-      return { text: "지금은 구글 캘린더를 연결할 수 없어요. 아래 구독 링크를 써 주세요", tone: "warn" };
+      return { text: ADMIN_NOTICE, tone: "warn" };
     case "login":
       return { text: "로그인한 뒤 연결해 주세요", tone: "warn" };
     default:
       return null;
   }
 }
+
+/** 서버에 구글 캘린더 설정(환경 변수)이 없을 때. "연결 안 됨"과 다른 상황이다 */
+export const ADMIN_NOTICE = "관리자 설정이 필요해요. 이 서버에 구글 캘린더 설정이 없어서 지금은 연결하거나 동기화할 수 없어요. 아래 구독 링크는 그대로 쓸 수 있어요";
 
 export const TRIAL_NOTICE = "'Google에서 확인하지 않은 앱' 경고가 나올 수 있어요. [고급] → [이동]을 눌러 진행해 주세요";
