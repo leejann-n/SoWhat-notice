@@ -66,17 +66,20 @@ function filter(rows, params) {
 // ---- 로그인(Auth) 흉내: 갱신 토큰 회전·재사용 감지(간격 10초)를 실제 Supabase처럼 센다 (세션 풀림 조사용) ----
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 export const AUTH_USER = { id: U1, aud: "authenticated", role: "authenticated", email: "e2e@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
-const makeSession = (seq, expiresInSec) => {
+// big: 사용자 정보(구글 프로필 등)가 커서 세션 쿠키가 여러 조각(.0 .1 …)으로 나뉘는 경우를 흉내 낸다
+const makeSession = (seq, expiresInSec, big = auth.big) => {
   const exp = Math.floor(Date.now() / 1000) + expiresInSec;
   return {
     access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: U1, aud: "authenticated", role: "authenticated", email: AUTH_USER.email, exp, session_id: "s1" })}.sig${seq}`,
-    token_type: "bearer", expires_in: expiresInSec, expires_at: exp, refresh_token: `rt-${seq}`, user: AUTH_USER,
+    token_type: "bearer", expires_in: expiresInSec, expires_at: exp, refresh_token: `rt-${seq}`, user: big ? { ...AUTH_USER, user_metadata: { avatar: "x".repeat(big) } } : AUTH_USER,
   };
 };
-let auth = { seq: 1, used: new Map(), revoked: false, log: [] };
-const resetAuth = () => (auth = { seq: 1, used: new Map(), revoked: false, log: [] });
+let auth = { seq: 1, used: new Map(), revoked: false, log: [], big: 0, mode: "ok" };
+const resetAuth = () => (auth = { seq: 1, used: new Map(), revoked: false, log: [], big: 0, mode: "ok" });
 
 function refresh(token) {
+  if (auth.mode === "fail400") { auth.log.push({ token, result: "rejected-400" }); return [400, { code: "refresh_token_not_found", message: "Invalid Refresh Token: Refresh Token Not Found" }]; }
+  if (auth.mode === "fail500") { auth.log.push({ token, result: "server-500" }); return [500, { message: "boom" }]; }
   const used = auth.used.get(token);
   if (auth.revoked) { auth.log.push({ token, result: "revoked" }); return [400, { code: "refresh_token_not_found", message: "Invalid Refresh Token" }]; }
   if (used) {
@@ -101,6 +104,8 @@ createServer((request, response) => {
   if (url.pathname === "/__auth/session") {
     // 만료된 접근 토큰 + 처음 갱신 토큰 (쿠키에 넣어 쓴다)
     resetAuth();
+    auth.big = Number(url.searchParams.get("big") ?? 0);
+    auth.mode = url.searchParams.get("mode") ?? "ok"; // ok | fail400(갱신이 400으로 거절) | fail500(서버 오류)
     return send(200, { ...makeSession(1, -600), refresh_token: "rt-1" });
   }
   if (url.pathname === "/__auth/log") return send(200, { revoked: auth.revoked, log: auth.log });
