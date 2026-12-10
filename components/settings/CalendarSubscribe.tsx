@@ -13,20 +13,18 @@ import { getBrowserClient } from "@/lib/supabase/client";
 export function CalendarSubscribe() {
   const { user, requireLogin } = useAuth();
   const userId = user?.id ?? null;
-  const [token, setToken] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{ userId: string; token: string } | null>(null);
+  const token = loaded && loaded.userId === userId ? loaded.token : null;
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!userId) {
-      setToken(null);
-      return;
-    }
+    if (!userId) return;
     let cancelled = false;
     getOrCreateIcsToken(getBrowserClient(), userId)
-      .then((value) => !cancelled && setToken(value))
+      .then((value) => !cancelled && setLoaded({ userId, token: value }))
       .catch(() => !cancelled && setError("구독 주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요"));
     return () => {
       cancelled = true;
@@ -50,7 +48,7 @@ export function CalendarSubscribe() {
     setBusy(true);
     setError(null);
     try {
-      setToken(await regenerateIcsToken(getBrowserClient(), userId));
+      setLoaded({ userId, token: await regenerateIcsToken(getBrowserClient(), userId) });
       setStatus("새 링크를 만들었어요. 이전 링크는 더 이상 쓸 수 없어요");
       setConfirming(false);
     } catch {
