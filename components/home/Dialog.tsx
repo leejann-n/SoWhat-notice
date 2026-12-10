@@ -1,8 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useModalFocus } from "@/hooks/useModalFocus";
 
 interface DialogProps {
   title: string;
@@ -11,25 +12,11 @@ interface DialogProps {
   className?: string;
 }
 
-/** 가운데 확인 창. ESC·바깥 클릭으로 닫고, 열릴 때 안으로 포커스를 옮긴다 */
+/** 가운데 확인 창. ESC·바깥 클릭으로 닫고, 포커스 규칙은 useModalFocus (열면 첫 버튼, 창 안에서만 Tab, 닫으면 복귀) */
 export function Dialog({ title, onClose, children, className }: DialogProps) {
   const titleId = useId();
   const box = useRef<HTMLDivElement>(null);
-  const close = useRef(onClose);
-  useEffect(() => void (close.current = onClose));
-
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    box.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close.current();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      before?.focus?.();
-    };
-  }, []);
+  useModalFocus(box, true, onClose);
 
   return createPortal(
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
