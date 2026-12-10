@@ -69,3 +69,17 @@ test("설정 탭: 비로그인이면 안내와 로그인 버튼, 탈퇴 버튼�
   await expect(page.getByText(/로그인하지 않았어요/)).toBeVisible();
   await expect(page.getByRole("button", { name: "회원 탈퇴" })).toHaveCount(0);
 });
+
+test("설정의 캘린더 구독: 비로그인이면 링크 대신 로그인 모달이 열린다 (FR-31)", async ({ page }) => {
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "캘린더 구독" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "애플 캘린더에 추가" })).toHaveCount(0);
+  await page.getByRole("button", { name: "로그인하고 링크 만들기" }).click();
+  await expect(page.getByRole("dialog", { name: "어디서든 이어서 보려면" })).toBeVisible();
+});
+
+test("구독 피드 주소: 모르는 토큰은 404 (FR-31)", async ({ request }) => {
+  const res = await request.get(`/cal/${"z".repeat(32)}.ics`);
+  expect([404, 503]).toContain(res.status());
+  expect(await res.text()).not.toContain("BEGIN:VEVENT");
+});
