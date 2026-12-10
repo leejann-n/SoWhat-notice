@@ -12,7 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "eval": "tsx eval/run.ts",
-    "eval:chat": "node -e \"console.log('eval:chat: 아직 준비 중이에요 (FR-37)')\""
+    "eval:chat": "tsx eval/chat/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
