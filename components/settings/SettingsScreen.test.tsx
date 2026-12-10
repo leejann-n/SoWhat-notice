@@ -21,6 +21,10 @@ vi.mock("@/lib/supabase/client", () => ({
     },
   }),
 }));
+vi.mock("@/lib/store/calendarLink", () => ({
+  getOrCreateIcsToken: async () => "t".repeat(32),
+  regenerateIcsToken: async () => "n".repeat(32),
+}));
 vi.mock("@/lib/store/supabaseDb", () => ({ createSupabaseDb: () => db }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a>,
