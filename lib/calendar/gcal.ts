@@ -24,8 +24,9 @@ export interface GoogleEventBody {
 }
 
 const isoDate = (compact: string) => `${compact.slice(0, 4)}-${compact.slice(4, 6)}-${compact.slice(6, 8)}`;
+/** 서울 시각 + 오프셋. 대한민국은 서머타임이 없어 +09:00 고정이라, 구글이 timeZone을 어떻게 읽든 같은 순간이 된다 */
 const isoDateTime = (compact: string) =>
-  `${isoDate(compact)}T${compact.slice(9, 11)}:${compact.slice(11, 13)}:${compact.slice(13, 15)}`;
+  `${isoDate(compact)}T${compact.slice(9, 11)}:${compact.slice(11, 13)}:${compact.slice(13, 15)}+09:00`;
 
 /**
  * 알림은 일정 시작 기준 몇 분 전이다.

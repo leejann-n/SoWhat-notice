@@ -36,6 +36,7 @@ interface LinkRow {
 }
 
 const CONCURRENCY = 5;
+const MAX_PASSES = 3;
 
 async function pool<T>(items: T[], run: (item: T) => Promise<void>): Promise<number> {
   let failed = 0;
@@ -90,26 +91,40 @@ export async function syncUser(userId: string, deps: SyncDeps): Promise<SyncResu
       await record(admin, userId, { google_calendar_id: calendarId });
     }
 
-    const desired = desiredEvents(await loadNotices(admin, userId), {
-      reminders: parseReminders(link.reminders),
-      appOrigin: deps.appOrigin,
-      hash: (text) => sha(text).slice(0, 16),
-    }).map((d) => ({ ...d, id: eventIdFor(userId, d.itemId) }));
-    const plan = planSync(desired, existing);
+    // 일정을 고치는 동안 사용자가 항목을 또 바꿨거나 다른 동기화가 겹쳐도 낡은 값으로 끝나지 않게,
+    // 차이가 없어질 때까지 (최대 MAX_PASSES번) 다시 읽고 맞춘다
     const cal = calendarId;
+    let count = 0;
+    let created = 0;
+    let updated = 0;
+    let removed = 0;
+    let failed = 0;
+    for (let pass = 0; pass < MAX_PASSES; pass++) {
+      if (pass > 0) existing = await listAppEvents(cal, accessToken, fetcher);
+      const desired = desiredEvents(await loadNotices(admin, userId), {
+        reminders: parseReminders(link.reminders),
+        appOrigin: deps.appOrigin,
+        hash: (text) => sha(text).slice(0, 16),
+      }).map((d) => ({ ...d, id: eventIdFor(userId, d.itemId) }));
+      const plan = planSync(desired, existing);
+      count = desired.length;
+      if (plan.create.length + plan.update.length + plan.remove.length === 0) break;
+      created += plan.create.length;
+      updated += plan.update.length;
+      removed += plan.remove.length;
+      failed =
+        (await pool(plan.create, (d) => upsertEvent(cal, d.id, d.body, "create", accessToken, fetcher))) +
+        (await pool(plan.update, (d) => upsertEvent(cal, d.id, d.body, "update", accessToken, fetcher))) +
+        (await pool(plan.remove, (id) => deleteEvent(cal, id, accessToken, fetcher)));
+      if (failed > 0) break;
+    }
 
-    const failed =
-      (await pool(plan.create, (d) => upsertEvent(cal, d.id, d.body, "create", accessToken, fetcher))) +
-      (await pool(plan.update, (d) => upsertEvent(cal, d.id, d.body, "update", accessToken, fetcher))) +
-      (await pool(plan.remove, (id) => deleteEvent(cal, id, accessToken, fetcher)));
-
-    const count = desired.length;
     if (failed > 0) {
       await record(admin, userId, { sync_state: "error" });
       return { status: "error" };
     }
     await record(admin, userId, { sync_state: "ok", last_synced_at: new Date().toISOString(), last_synced_count: count });
-    return { status: "ok", count, created: plan.create.length, updated: plan.update.length, removed: plan.remove.length };
+    return { status: "ok", count, created, updated, removed };
   } catch (e) {
     if (isAuthRevoked(e)) {
       await record(admin, userId, { sync_state: "reconnect" });
