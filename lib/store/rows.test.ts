@@ -6,7 +6,7 @@ const USER = "00000000-0000-0000-0000-0000000000a1";
 
 describe("행 변환", () => {
   it("공지 → 행 → 공지로 값이 그대로 돌아온다", () => {
-    const notice = makeNotice("a", { shareId: "share-1" });
+    const notice = makeNotice("a", { shareId: "share-1", shareExpiresAt: "2027-01-09T03:00:00.000Z" });
     const rows = notice.items.map((item, i) => toItemRow(notice.id, item, i, USER));
     expect(fromRows(toNoticeRow(notice, USER), rows)).toEqual(notice);
   });

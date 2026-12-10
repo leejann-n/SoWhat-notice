@@ -53,4 +53,5 @@ export interface Notice {
   updatedAt: string;
   source: "text" | "image" | "pdf" | "docx";
   shareId?: string; // 공유 링크 생성 시
+  shareExpiresAt?: string; // 공유 링크 만료 시각(ISO). 발급 후 30일
 }

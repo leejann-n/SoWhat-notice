@@ -9,6 +9,7 @@ export interface NoticeRow {
   raw_text: string;
   notice_date: string;
   share_id: string | null;
+  share_expires_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -42,6 +43,7 @@ export function toNoticeRow(notice: Notice, userId: string): NoticeRow {
     raw_text: notice.rawText,
     notice_date: notice.noticeDate,
     share_id: notice.shareId ?? null,
+    share_expires_at: notice.shareExpiresAt ?? null,
     created_at: notice.createdAt,
     updated_at: notice.updatedAt,
   };
@@ -99,6 +101,7 @@ export function toNoticeColumns(
   if ("rawText" in patch) columns.raw_text = patch.rawText;
   if ("noticeDate" in patch) columns.notice_date = patch.noticeDate;
   if ("shareId" in patch) columns.share_id = patch.shareId ?? null;
+  if ("shareExpiresAt" in patch) columns.share_expires_at = patch.shareExpiresAt ?? null;
   if ("createdAt" in patch) columns.created_at = patch.createdAt;
   if ("updatedAt" in patch) columns.updated_at = patch.updatedAt;
   return columns;
@@ -139,5 +142,6 @@ export function fromRows(row: NoticeRow, itemRows: ItemRow[]): Notice {
     source: row.source,
   };
   if (row.share_id !== null) notice.shareId = row.share_id;
+  if (row.share_expires_at) notice.shareExpiresAt = iso(row.share_expires_at);
   return notice;
 }
