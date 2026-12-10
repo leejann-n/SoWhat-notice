@@ -4,6 +4,7 @@
 // 로그인 상태를 처음 알기 전(AuthProvider가 세션을 읽는 동안)에 온 요청은 기다렸다가 맞는 저장소로 보낸다.
 // 그래서 화면은 로그인 확인을 기다리지 않고 바로 그려도 되고(서버 렌더·404 상태도 그대로),
 // 회원이 잠깐 게스트 저장소를 읽는 일도 없다.
+import { requestCalendarSync } from "@/lib/client/calendarSync";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { createLocalRepository } from "./local";
 import type { NoticeRepository } from "./repository";
@@ -46,14 +47,21 @@ const afterAuth = async (): Promise<NoticeRepository> => {
   return current();
 };
 
+/** 쓰기가 끝나면 구글 캘린더 동기화를 부탁한다. 연결한 회원이 아니면 요청 함수가 아무 일도 하지 않는다 (FR-30) */
+async function changed<T>(write: Promise<T>): Promise<T> {
+  const result = await write;
+  if (member) requestCalendarSync();
+  return result;
+}
+
 const gateway: NoticeRepository = {
   list: async () => (await afterAuth()).list(),
   get: async (id) => (await afterAuth()).get(id),
-  save: async (notice) => (await afterAuth()).save(notice),
-  update: async (id, patch) => (await afterAuth()).update(id, patch),
-  remove: async (id) => (await afterAuth()).remove(id),
-  updateItem: async (noticeId, itemId, patch) => (await afterAuth()).updateItem(noticeId, itemId, patch),
-  clearAll: async () => (await afterAuth()).clearAll(),
+  save: async (notice) => changed((await afterAuth()).save(notice)),
+  update: async (id, patch) => changed((await afterAuth()).update(id, patch)),
+  remove: async (id) => changed((await afterAuth()).remove(id)),
+  updateItem: async (noticeId, itemId, patch) => changed((await afterAuth()).updateItem(noticeId, itemId, patch)),
+  clearAll: async () => changed((await afterAuth()).clearAll()),
   acknowledgeRecovery: async () => (await afterAuth()).acknowledgeRecovery(),
   subscribe(callback) {
     let off: (() => void) | undefined;
