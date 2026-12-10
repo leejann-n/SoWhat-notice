@@ -187,7 +187,7 @@ export function NoticeResult({ id }: { id: string }) {
     return (
       <main className="grid min-h-dvh place-items-center p-6 text-center">
         <div className="space-y-3">
-          <p className="text-[18px] font-bold">{error ?? "공지를 찾지 못했어요"}</p>
+          <h1 className="text-[18px] font-bold">{error ?? "공지를 찾지 못했어요"}</h1>
           <p className="text-[15px] text-ink-2">던지기에서 다시 정리해 보세요</p>
           <Button onClick={() => router.push("/new")}>＋ 던지기</Button>
         </div>

@@ -36,14 +36,14 @@ export function ItemGroups(props: ItemGroupsProps) {
         const meta = TYPE_META[group.type];
         return (
           <section key={group.type} aria-labelledby={`group-${group.type}`} className="space-y-2.5">
-            <h3
+            <h2
               id={`group-${group.type}`}
               className={clsx("flex items-baseline gap-1.5 text-[18px] font-bold")}
             >
               <meta.icon aria-hidden="true" className={clsx("size-[18px] self-center", meta.text)} />
               {meta.label}
               <span className={clsx("num", meta.text)}>{group.items.length}</span>
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               {group.items.map((item) => {
                 const flashing = flashIds.has(item.id);

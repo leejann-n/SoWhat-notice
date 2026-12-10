@@ -8,6 +8,7 @@ export function HomeEmpty() {
   const router = useRouter();
   return (
     <EmptyState
+      as="h1"
       title="긴 공지는 쭉이한테 맡기고, 해야 할 것만 보세요"
       description="로그인 없이 바로 써 볼 수 있어요"
       action={
