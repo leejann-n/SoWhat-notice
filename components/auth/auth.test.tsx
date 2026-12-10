@@ -1,0 +1,162 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { User } from "@supabase/supabase-js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AccountMenu } from "./AccountMenu";
+import { AuthProvider, useAuth } from "./AuthProvider";
+import { LoginModal } from "./LoginModal";
+
+const auth = {
+  signInWithOAuth: vi.fn(),
+  signInWithOtp: vi.fn(),
+  signOut: vi.fn(),
+  getSession: vi.fn(),
+  onAuthStateChange: vi.fn(),
+};
+vi.mock("@/lib/supabase/client", () => ({
+  isSupabaseConfigured: () => true,
+  getBrowserClient: () => ({ auth }),
+}));
+vi.mock("@/lib/store", () => ({
+  setActiveUser: vi.fn(),
+  markAuthReady: vi.fn(),
+  getLocalRepository: () => ({ list: async () => ({ notices: [], recovered: false }) }),
+  getRepository: () => ({}),
+}));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>{children}</a>
+  ),
+}));
+
+const member = { id: "u1", email: "kim@example.com", user_metadata: { name: "김재은" } } as unknown as User;
+
+function session(user: User | null) {
+  auth.getSession.mockResolvedValue({ data: { session: user ? { user } : null } });
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  auth.signInWithOAuth.mockResolvedValue({ error: null });
+  auth.signInWithOtp.mockResolvedValue({ error: null });
+  auth.signOut.mockResolvedValue({});
+  auth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
+  session(null);
+});
+afterEach(() => vi.clearAllMocks());
+
+describe("LoginModal (7.8)", () => {
+  it("문구와 버튼 3개, 구글이 맨 위", () => {
+    render(<LoginModal onClose={() => {}} />);
+    expect(screen.getByText("어디서든 이어서 보려면")).toBeInTheDocument();
+    const names = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(names.indexOf("G구글로 계속하기")).toBe(0);
+    expect(names).toEqual(expect.arrayContaining(["이메일로 계속하기", "로그인 없이 둘러보기"]));
+  });
+
+  it("구글 로그인은 돌아올 주소만 넘기고 캘린더 권한을 요청하지 않는다", async () => {
+    render(<LoginModal onClose={() => {}} />);
+    await userEvent.click(screen.getByRole("button", { name: /구글로 계속하기/ }));
+    expect(auth.signInWithOAuth).toHaveBeenCalledTimes(1);
+    const arg = auth.signInWithOAuth.mock.calls[0][0];
+    expect(arg.provider).toBe("google");
+    expect(arg.options.redirectTo).toContain("/auth/callback?next=");
+    expect(JSON.stringify(arg)).not.toMatch(/calendar|scopes/i);
+  });
+
+  it("이메일: 잘못된 주소는 보내지 않고, 올바르면 매직 링크를 보낸다", async () => {
+    render(<LoginModal onClose={() => {}} />);
+    await userEvent.click(screen.getByRole("button", { name: /이메일로 계속하기/ }));
+    await userEvent.type(screen.getByLabelText("이메일"), "nope");
+    await userEvent.click(screen.getByRole("button", { name: "로그인 링크 받기" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("이메일 주소를 확인해 주세요");
+    expect(auth.signInWithOtp).not.toHaveBeenCalled();
+
+    await userEvent.clear(screen.getByLabelText("이메일"));
+    await userEvent.type(screen.getByLabelText("이메일"), "kim@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "로그인 링크 받기" }));
+    expect(auth.signInWithOtp).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "kim@example.com" }),
+    );
+    expect(await screen.findByText("메일을 보냈어요")).toBeInTheDocument();
+  });
+
+  it("메일 발송이 한도에 걸리면 구글을 안내한다", async () => {
+    auth.signInWithOtp.mockResolvedValue({ error: { status: 429 } });
+    render(<LoginModal onClose={() => {}} startWithEmail />);
+    await userEvent.type(screen.getByLabelText("이메일"), "kim@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "로그인 링크 받기" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("구글로 계속해 주세요");
+  });
+
+  it("[로그인 없이 둘러보기]는 창만 닫는다", async () => {
+    const onClose = vi.fn();
+    render(<LoginModal onClose={onClose} />);
+    await userEvent.click(screen.getByRole("button", { name: "로그인 없이 둘러보기" }));
+    expect(onClose).toHaveBeenCalled();
+    expect(auth.signInWithOAuth).not.toHaveBeenCalled();
+  });
+});
+
+describe("AccountMenu (헤더)", () => {
+  it("비로그인이면 [로그인]이 보이고 누르면 로그인 창이 열린다", async () => {
+    render(<AuthProvider><AccountMenu /></AuthProvider>);
+    await userEvent.click(await screen.findByRole("button", { name: "로그인" }));
+    expect(await screen.findByRole("dialog", { name: "어디서든 이어서 보려면" })).toBeInTheDocument();
+  });
+
+  it("로그인하면 이니셜 아바타와 메뉴(설정, 로그아웃)", async () => {
+    session(member);
+    render(<AuthProvider><AccountMenu /></AuthProvider>);
+    const avatar = await screen.findByRole("button", { name: "내 계정 메뉴" });
+    expect(avatar).toHaveTextContent("김");
+    await userEvent.click(avatar);
+    expect(screen.getByRole("menuitem", { name: "설정" })).toHaveAttribute("href", "/settings");
+    await userEvent.click(screen.getByRole("menuitem", { name: "로그아웃" }));
+    expect(auth.signOut).toHaveBeenCalled();
+  });
+});
+
+describe("requireLogin (캘린더 동기화·공유 게이트, D44)", () => {
+  function Probe() {
+    const { requireLogin } = useAuth();
+    return <button onClick={() => (document.title = String(requireLogin("공유하려면 로그인이 필요해요")))}>누르기</button>;
+  }
+
+  it("비로그인이면 false와 함께 이유가 적힌 로그인 창을 연다", async () => {
+    render(<AuthProvider><Probe /></AuthProvider>);
+    await userEvent.click(await screen.findByRole("button", { name: "누르기" }));
+    expect(document.title).toBe("false");
+    expect(await screen.findByText("공유하려면 로그인이 필요해요")).toBeInTheDocument();
+  });
+
+  it("로그인 상태면 true이고 창은 열리지 않는다", async () => {
+    session(member);
+    render(<AuthProvider><Probe /></AuthProvider>);
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalled());
+    await userEvent.click(await screen.findByRole("button", { name: "누르기" }));
+    expect(document.title).toBe("true");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("로그인 결과 알림 (FR-25 예외)", () => {
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("링크가 만료되면 문구와 함께 이메일 입력으로 열리고 주소에서 login이 지워진다", async () => {
+    window.history.replaceState(null, "", "/ask?login=expired");
+    render(<AuthProvider><p>화면</p></AuthProvider>);
+    expect(await screen.findByText("링크가 만료됐어요. 다시 보내 드릴까요?")).toBeInTheDocument();
+    expect(screen.getByLabelText("이메일")).toBeInTheDocument();
+    expect(window.location.search).toBe("");
+    expect(window.location.pathname).toBe("/ask");
+  });
+
+  it("구글 취소는 창 없이 안내만, 화면은 그대로", async () => {
+    window.history.replaceState(null, "", "/?login=cancelled");
+    render(<AuthProvider><p>화면</p></AuthProvider>);
+    expect(await screen.findByText("화면")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(sessionStorage.getItem("sowhat:flash")).toBe("로그인을 취소했어요. 저장한 공지는 그대로예요");
+  });
+});

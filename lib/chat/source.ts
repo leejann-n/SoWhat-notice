@@ -19,7 +19,7 @@ export function guestSource(request: Pick<ChatRequest, "items" | "notices">): Ch
 }
 
 /**
- * 회원 (STEP 10에서 연결): 서버가 Supabase에서 userId의 항목과 원문을 직접 조회한다.
- * 인터페이스만 열어 두었다. 로그인이 생기기 전에는 라우트가 부르지 않는다.
+ * 회원: 서버가 Supabase에서 userId의 항목과 원문을 직접 조회한다.
+ * 구현은 `memberSource.ts`의 createMemberSourceFactory, 연결은 `/api/chat` 라우트가 한다.
  */
-export type MemberSourceFactory = (userId: string) => ChatDataSource;
+export type MemberSourceFactory = (userId: string) => Promise<ChatDataSource>;

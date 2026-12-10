@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import { FlashToast } from "@/components/FlashToast";
 import "./globals.css";
 
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="ko" className={pretendard.variable}>
       <body className="min-h-screen antialiased">
-        {children}
+        <AuthProvider>{children}</AuthProvider>
         <FlashToast />
       </body>
     </html>

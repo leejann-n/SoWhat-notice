@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SaveHint } from "@/components/auth/SaveHint";
 import { BottomSheet, Skeleton, Toast } from "@/components/ui";
 import { CalendarMenu } from "@/components/notice/CalendarMenu";
 import { MemoActions, MemoBody } from "@/components/notice/MemoBody";
@@ -217,6 +218,7 @@ export function HomeScreen({ name }: { name?: string }) {
     <>
       <TopNav />
       <main className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 pb-28 sm:px-6 sm:pb-12">
+        <SaveHint />
         {recovered && (
           <div
             role="status"

@@ -16,6 +16,16 @@ export function FlashToast() {
     if (flash) queueMicrotask(() => setMessage(flash));
   }, [pathname]);
 
+  useEffect(() => {
+    // 같은 화면에서 남긴 알림(로그인 취소 등)도 바로 보여 준다
+    const show = () => {
+      const flash = takeFlash();
+      if (flash) setMessage(flash);
+    };
+    window.addEventListener("sowhat:flash", show);
+    return () => window.removeEventListener("sowhat:flash", show);
+  }, []);
+
   if (!message) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] sm:bottom-6 flex justify-center px-4">

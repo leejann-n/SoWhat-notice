@@ -12,7 +12,7 @@ export function makeNotice(id: string, overrides: Partial<Notice> = {}): Notice 
     source: "text",
     items: [
       {
-        id: "item-1",
+        id: `${id}-1`,
         type: "deadline",
         text: "과제 제출",
         detail: "온라인",
@@ -30,7 +30,7 @@ export function makeNotice(id: string, overrides: Partial<Notice> = {}): Notice 
         },
       },
       {
-        id: "item-2",
+        id: `${id}-2`,
         type: "risk",
         text: "지각 제출은 감점",
         evidence: null,
