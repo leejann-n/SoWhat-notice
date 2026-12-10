@@ -5,6 +5,13 @@ import { CHECK_CARDS_TEXT, NOT_FOUND_TEXT, OFF_TOPIC_TEXT, type ItemLite } from 
 import { POST } from "./route";
 
 const create = vi.hoisted(() => vi.fn());
+const member = vi.hoisted(() => ({ userId: null as string | null, db: null as unknown }));
+vi.mock("@/lib/supabase/server", () => ({
+  getServerClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: member.userId ? { id: member.userId } : null } }) },
+  }),
+}));
+vi.mock("@/lib/store/supabaseDb", () => ({ createSupabaseDb: () => member.db }));
 vi.mock("@anthropic-ai/sdk", async (importOriginal) => {
   const { default: Real } = await importOriginal<typeof import("@anthropic-ai/sdk")>();
   class Mock {
@@ -57,6 +64,7 @@ beforeEach(() => {
   vi.stubEnv("ANTHROPIC_MODEL", "claude-sonnet-5-5");
   vi.stubEnv("ANTHROPIC_FALLBACK_MODEL", "claude-haiku-5-5");
   logs = [];
+  member.userId = null;
   vi.spyOn(console, "info").mockImplementation((line: string) => void logs.push(line));
 });
 afterEach(() => {
@@ -291,5 +299,51 @@ describe("'참고' 카드 검사 (D40)", () => {
   it("주제 질문에는 참고 카드를 붙이지 않는다", async () => {
     create.mockResolvedValueOnce(withReference("시험은 없어요. 참고로 가장 가까운 마감이에요.", ["d2"], "topic", "d2"));
     expect(done(await ask({ question: "시험 언제야?" }))).toEqual({ text: "시험은 없어요.", item_ids: [], citations: [] });
+  });
+});
+
+describe("회원 경로 (STEP 10)", () => {
+  async function memberDb() {
+    const { createFakeDb } = await import("@/lib/store/fakeDb");
+    const { makeNotice } = await import("@/lib/store/fixtures");
+    const db = createFakeDb();
+    await db.putNotice(makeNotice("m1", { title: "내 공지", rawText: "회원 공지 원문입니다" }));
+    return db;
+  }
+
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
+  });
+
+  it("로그인했으면 요청에 실린 항목이 아니라 DB의 항목을 읽는다", async () => {
+    member.userId = "u1";
+    member.db = await memberDb();
+    create.mockResolvedValueOnce(search({}));
+    create.mockResolvedValueOnce(answer("과제 제출이 있어요", ["m1-1"]));
+
+    const all = await ask(); // 본문에는 d1·d2·r1(게스트용 ITEMS)이 실려 있다
+
+    const result = done(all);
+    expect(result.item_ids).toEqual(["m1-1"]); // DB의 항목 id만 카드가 된다
+    const searchResult = JSON.stringify(create.mock.calls[1][0].messages);
+    expect(searchResult).toContain("m1-1");
+    expect(searchResult).not.toContain("d1");
+  });
+
+  it("로그인 설정이 있어도 세션이 없으면 게스트 경로(요청의 항목)를 쓴다", async () => {
+    create.mockResolvedValueOnce(search({}));
+    create.mockResolvedValueOnce(answer("마감이 있어요", ["d1"]));
+    expect(done(await ask()).item_ids).toEqual(["d1"]);
+  });
+
+  it("횟수 제한은 IP가 아니라 계정 기준이다", async () => {
+    member.userId = "u-limit";
+    member.db = await memberDb();
+    create.mockResolvedValue(answer(NOT_FOUND_TEXT));
+    const statuses: number[] = [];
+    for (let i = 0; i < 31; i++) statuses.push((await POST(request({}, `10.9.9.${i}`))).status); // IP는 매번 다르다
+    expect(statuses.at(-1)).toBe(CHAT_ERRORS.RATE_LIMITED.status);
+    expect(statuses.slice(0, 30).every((s) => s === 200)).toBe(true);
   });
 });

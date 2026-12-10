@@ -11,7 +11,10 @@ import {
   type ChatEvent,
   type ChatRequest,
 } from "@/lib/chat/protocol";
-import { guestSource, type ChatDataSource } from "@/lib/chat/source";
+import { createMemberSourceFactory } from "@/lib/chat/memberSource";
+import { guestSource, type ChatDataSource, type MemberSourceFactory } from "@/lib/chat/source";
+import { createSupabaseDb } from "@/lib/store/supabaseDb";
+import { getServerClient } from "@/lib/supabase/server";
 import { CHAT_LIMITS, createRateLimiter } from "@/lib/server/rateLimit";
 
 export const maxDuration = 60;
@@ -49,12 +52,19 @@ async function readRequest(request: Request): Promise<ChatRequest> {
   return parsed.data;
 }
 
-/**
- * 데이터 출처 고르기. 로그인(STEP 10)이 생기면 회원은 서버가 Supabase에서 읽는
- * MemberSourceFactory(source.ts)로 바꾼다. 지금은 게스트뿐이다.
- */
-function resolveSource(body: ChatRequest): ChatDataSource {
-  return guestSource(body);
+const memberSource: MemberSourceFactory = createMemberSourceFactory(
+  async (userId) => createSupabaseDb(await getServerClient(), userId),
+);
+
+/** 로그인한 사용자 id. 로그인 설정이 없거나 세션이 없으면 null(게스트) */
+async function currentUserId(): Promise<string | null> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
+  try {
+    const { data } = await (await getServerClient()).auth.getUser();
+    return data.user?.id ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function errorCode(error: unknown, deadline: AbortSignal): ChatErrorCode {
@@ -67,7 +77,7 @@ function log(entry: Record<string, unknown>) {
   console.info(JSON.stringify({ event: "chat", ...entry }));
 }
 
-function stream(body: ChatRequest, requestSignal: AbortSignal): Response {
+function stream(body: ChatRequest, source: ChatDataSource, requestSignal: AbortSignal): Response {
   const started = Date.now();
   const cancelled = new AbortController();
   const deadline = AbortSignal.timeout(TIMEOUT_MS);
@@ -84,7 +94,7 @@ function stream(body: ChatRequest, requestSignal: AbortSignal): Response {
         const { answer, regenerated } = await answerQuestion({
           question: body.question,
           history: body.history,
-          source: resolveSource(body),
+          source,
           now: new Date(),
           signal,
           onStage: (stage) => emit({ stage }),
@@ -125,12 +135,17 @@ function stream(body: ChatRequest, requestSignal: AbortSignal): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const userId = await currentUserId();
+  // 회원은 계정 기준으로, 게스트는 IP 기준으로 하루 횟수를 센다
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  const wait = checkRate(ip);
+  const wait = checkRate(userId ? `user:${userId}` : ip);
   if (wait > 0) return errorResponse("RATE_LIMITED", undefined, wait);
 
   try {
-    return stream(await readRequest(request), request.signal);
+    const body = await readRequest(request);
+    // 회원: 요청에 실려 온 항목·원문은 믿지 않고 서버가 DB에서 읽는다
+    const source = userId ? await memberSource(userId) : guestSource(body);
+    return stream(body, source, request.signal);
   } catch (error) {
     if (error instanceof RequestError) return errorResponse(error.code);
     throw error;

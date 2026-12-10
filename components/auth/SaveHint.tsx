@@ -28,7 +28,7 @@ export function SaveHint() {
   };
 
   return (
-    <div role="status" className="mb-4 flex items-center gap-3 rounded-xl border border-line bg-lime-s px-4 py-3">
+    <aside aria-label="로그인 안내" className="mb-4 flex items-center gap-3 rounded-xl border border-line bg-lime-s px-4 py-3">
       <p className="flex-1 text-[14px] font-semibold">로그인하면 어디서든 이어 볼 수 있어요</p>
       <Button
         size="sm"
@@ -47,6 +47,6 @@ export function SaveHint() {
       >
         <X aria-hidden="true" className="size-4" />
       </button>
-    </div>
+    </aside>
   );
 }

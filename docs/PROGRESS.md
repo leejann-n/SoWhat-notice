@@ -28,10 +28,10 @@
 | FR-22 | 공지 목록과 삭제 | Must | 완료 | 던진 공지 카드, 메뉴 [삭제] → 확인 → 5초 되돌리기, 통합 목록에서 제거·복구 |
 | FR-23 | 빈 상태와 예시 체험 | Must | 완료 | 빈 상태, `/new?example=b`, 분석 실패 시 `lib/exampleResult` 결과 + "예시 결과예요", E2E 첫 화면→저장→홈 카드 |
 | FR-24 | 게스트 저장 (브라우저) | Must | 완료 | 왕복·깨진 JSON 복구 단위 테스트, 화면 연결 |
-| FR-25 | 회원가입 · 로그인 | Should | 진행 중 | STEP 10: 세션 갱신(`proxy.ts`)·`/auth/callback`·AuthProvider 완료. 로그인 모달·헤더 메뉴는 다음 단계 (D42·D44) |
-| FR-26 | 클라우드 저장 · 기기 간 동기화 | Should | 진행 중 | 마이그레이션·RLS(D43), `lib/store/supabase.ts`(낙관적·재시도 3회·포커스·updated_at), `getRepository()` 선택 완료. local과 공통 테스트 통과. 실제 Supabase 연결 확인은 키를 넣은 뒤 |
-| FR-27 | 게스트 데이터 옮기기 | Should | 대기 | STEP 10 6번 |
-| FR-28 | 데이터 초기화 · 회원 탈퇴 | Must | 완료 | 게스트: 홈 맨 아래 [모든 데이터 지우기] → "지우기" 입력 확인 → clearAll(E2E). 회원 탈퇴는 로그인(Should) 단계에서 |
+| FR-25 | 회원가입 · 로그인 | Should | 완료(구글 실연결 대기) | 로그인 모달(구글 주 버튼·이메일 매직 링크, D42), 만료·취소 처리, 헤더 아바타 메뉴, `requireLogin` 게이트·게스트 첫 저장 안내(D44). E2E는 요청을 모의. **실제 이메일·구글 로그인은 사용자 환경 설정(구글 OAuth) 후 수동 확인** |
+| FR-26 | 클라우드 저장 · 기기 간 동기화 | Should | 완료 | `lib/store/supabase.ts`(낙관적·재시도 3회·포커스·updated_at), local과 공통 테스트, 실제 DB로 RLS·왕복·연쇄 삭제 확인(2026-12-10). D45·D46 |
+| FR-27 | 게스트 데이터 옮기기 | Should | 완료 | 로그인 직후 [옮기기][나중에], 일부 실패 시 실패분만 로컬 유지, 설정에서 다시 옮기기. 통합 테스트(3개 → 로컬 비워짐) |
+| FR-28 | 데이터 초기화 · 회원 탈퇴 | Must | 완료 | 게스트: 홈 맨 아래 [모든 데이터 지우기] → "지우기" 입력 확인 → clearAll(E2E). 회원: 설정 → [회원 탈퇴] → "탈퇴" 입력 → `/api/account/delete`(서비스 키, cascade). 전용 캘린더 일정 삭제는 FR-30에서 |
 | FR-29 | 캘린더에 한 번 추가 | Must | 완료 | `lib/calendar/{event,ics,googleLink}` 단위 테스트, 결과 화면 헤더·메모 [📅 캘린더] 메뉴(.ics 다운로드·구글 링크), E2E |
 | FR-30 | 구글 캘린더 자동 동기화 | Should | 대기 | |
 | FR-31 | 캘린더 구독 링크 (아이폰 · 삼성) | Should | 대기 | |
@@ -39,7 +39,7 @@
 | FR-33 | 마감 알림 · 홈 화면 설치 | Could | 대기 | |
 | FR-34 | 정확도 평가 스크립트 | Must | 완료 | 1~6회차 측정(2026-12-09, `docs/EVAL.md`). 5회차 Sonnet 재현율 98.3%·정밀도 85.6%·날짜 96.4%로 목표 통과(D30). 6회차(risk 정의에 놓칠 수 있는 기회 추가) Sonnet 재현율 96.7%·정밀도 85.4%·날짜 96.3%, 놓친 마감 0개 유지로 채택(D35). 기본 Sonnet·대체 Haiku(D29). README 개선 전후 표는 전 |
 | FR-35 | 할 일 메모 (링크 · 핵심 정보) | Must | 완료 | 데스크톱 패널·모바일 시트, 링크·정보·근거·내 메모(0.5초 자동 저장), E2E 예시 B: 신청 메모에 링크 1개, 참석 메모에 장소·일시 (D36·D37) |
-| FR-36 | 쭉이에게 묻기 · 질문과 답변 | Should | 완료 | `/ask`·`/api/chat`(도구 3회, 기본→대체 모델, 하루 30회). 게스트 경로만. 회원 경로는 인터페이스(`MemberSourceFactory`)만 열어 둠 — **STEP 10에서 회원 경로 연결** |
+| FR-36 | 쭉이에게 묻기 · 질문과 답변 | Should | 완료 | `/ask`·`/api/chat`(도구 3회, 기본→대체 모델, 하루 30회). 게스트는 브라우저가 보낸 항목·원문, 회원은 서버가 DB에서 읽음(`lib/chat/memberSource.ts`, STEP 10). 횟수 제한은 회원은 계정·게스트는 IP 기준 |
 | FR-37 | 챗봇 답변 검증과 출처 | Should | 완료 | 항목 id 실존·인용문 원문 검증·날짜 불일치 1회 재생성, 카드는 저장 데이터로 렌더. eval:chat 공식 19/20(95%)·근거 없는 답 0건, D40 실행 2026-12-10, 채점 고정·D39·D40(참고 카드 코드 검증). 남은 오답 1개는 기간+주제 질문 처리 → D41로 규칙 확정, 재측정은 STEP 15 (`docs/EVAL.md`) |
 
 ## v1.0 점검 (2026-12-09)
@@ -82,10 +82,12 @@ Must FR의 "확인" 문장(PRD 13장)을 하나씩 대조했다. 근거는 단�
 - 대비: `muted`(3.4:1)와 유형 색 글자(마감 3.9·놓치면 3.4)가 4.5:1에 못 미쳐 글자용 색을 따로 뒀다(`docs/DESIGN.md` "접근성 보정"). `app/globals.test.ts`가 대비를 계산해 지킨다.
 - 모바일 360px: E2E `v1`이 홈·던지기·결과·달력에서 가로 넘침 0을 확인한다.
 
-로그인과 클라우드 저장 (STEP 10) — 1~5번 완료, 6~14번 남음
-- 완료(2026-12-10): `supabase/migrations/001_init.sql`+`supabase/tests/rls.sql`, `lib/supabase/{client,server,callback}.ts`, `proxy.ts`, `/auth/callback`, `lib/store/{db,supabase,supabaseDb,rows,contract}.ts`, `getRepository()`/`setActiveUser()`, `components/auth/AuthProvider`. 결정 D42~D45.
-- 확인 못 한 것: 마이그레이션·`rls.sql`은 아직 실제 Supabase에서 실행하지 않았다(키·SQL 실행 전). `supabaseDb.ts`의 SQL 호출은 모의 없이 단위 테스트하지 못했고(행 변환만 테스트), 실제 DB에 연결해 확인한다.
-- 남음: 로그인 모달(구글 주 버튼)·헤더, 게스트 데이터 옮기기, 회원 탈퇴, 캘린더·공유 게이트와 첫 저장 안내(D44), 챗봇 회원 경로, 통합 테스트, `vercel.json`·`docs/DEPLOY.md`, e2e 1회.
+로그인과 클라우드 저장 (STEP 10)
+- 완료(2026-12-10): 마이그레이션 `001`·`002`, RLS, `lib/store/{supabase,supabaseDb,migrate,rows,contract}.ts`, `getRepository()`, `proxy.ts`, `/auth/callback`, 로그인 모달·`AccountMenu`·`SaveHint`·`MigratePrompt`, 설정 화면과 `/api/account/delete`, 챗봇 회원 경로, `vercel.json`(icn1), `docs/DEPLOY.md`. 결정 D42~D46.
+- 실제 Supabase로 확인한 것: 가입 시 profiles 자동 생성, 저장·읽기 왕복, 항목·공지 수정, 다른 사용자 조회·수정·삭제 불가, 남의 user_id insert 거절, 공지와 다른 user_id 항목 거절(복합 FK), 빠진 항목 삭제, 공지 삭제 시 항목 연쇄 삭제, 사용자 삭제 시 profiles 연쇄 삭제.
+- 확인하지 못한 것: 실제 이메일 매직 링크 수신·구글 로그인(사용자 설정 필요), `rls.sql`(SQL Editor 실행 결과는 사용자가 확인), 탈퇴 API의 실제 호출(단위 테스트로만 확인), 캘린더 동기화·공유 버튼의 로그인 게이트(그 버튼은 FR-30·32에서 생긴다. `requireLogin()`만 준비).
+- 모의로만 시험한 것: 로그인 화면 E2E(`e2e/login.spec.ts`)는 가짜 Supabase 주소로 요청을 가로채서 확인했다.
+- 검증(2026-12-10): typecheck 0 · lint 0 · vitest 76파일 911개 통과 · build 0 · E2E 81 통과·1 건너뜀(기존 `v1.spec.ts` 360px 데스크톱 건)·flaky 0·종료 코드 0. 첫 E2E에서 6건 실패(첫 저장 안내가 토스트와 같은 `role=status`, 로그인 확인 전 화면을 비워 `/dev/ui`가 200)를 고친 뒤 다시 돌렸다(D47).
 
 ## 다음 단계 메모
 
@@ -125,11 +127,10 @@ STEP 4 평가에서 볼 것
 - 완료: `app/page.tsx` → `components/home/*`, `lib/core/{home,calendar}`, `lib/exampleResult`. 결과 화면은 `?item=`으로 오면 그 근거 하이라이트로 스크롤, 예시 결과 표시를 추가했다.
 - 기준: 이번 주는 서울 월~일. "오늘 끝낼 일"은 오늘 마감인 안 끝낸 마감·할 일. 달력 막대는 마감 유형 + 일시가 있는 항목만. 로그인 전이라 인사에 이름을 붙이지 않는다(`name?` 자리만 열어 둠).
 - 실제 AI(2026-12-09): 예시 A 7개, 예시 B 7개로 저장해 홈 목록·달력·완료 체크·빈 상태를 1280·390px로 확인했다.
-- 아직 없음: 설정 탭(준비 중), 로그인 버튼(STEP 10), 달력 칸의 "지남" 별도 표시(날짜 목록에서는 도장으로 보임).
+- 아직 없음: 달력 칸의 "지남" 별도 표시(날짜 목록에서는 도장으로 보임).
 
 다음 버전 메모
 - **STEP 15에서 `npm run eval`과 `npm run eval:chat`을 최종 1회씩 새로 돌려 공식 수치를 확정한다.** 챗봇은 D41(기간+주제 질문은 topic) 반영 뒤 아직 새로 재지 않았다. 지금 공식 수치(19/20)는 D40 실행값이다.
-- STEP 10(로그인) 때 챗봇 회원 경로 연결: `lib/chat/source.ts`의 `MemberSourceFactory`로 서버가 DB에서 항목·원문을 읽게 한다(지금은 게스트라 브라우저가 항목 요약과 질문 관련 원문만 보낸다).
 - 챗 답은 글자 단위가 아니라 단계(찾는 중→정리 중)만 스트리밍한다. 검증 전 문장을 보여 주지 않으려는 것이다.
 - Vercel 요청 본문 4.5MB 제한 — STEP 12의 PDF·Word(최대 10MB)는 그대로 업로드 불가. 브라우저에서 텍스트 추출 후 전송하거나 스토리지 직접 업로드 방식으로 설계할 것.
 - 단톡 캡처에서 다른 사람에게 배정된 할 일 구분 (16번 사례)

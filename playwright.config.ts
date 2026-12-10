@@ -6,6 +6,14 @@ const APP_PORT = 3000;
 const DEV_PORT = 3100;
 const SHOWCASE = /ui-showcase\.spec\.ts/;
 
+// 로그인은 실제 Supabase 없이 시험한다: 주소·키는 가짜 값이고, 테스트가 요청을 가로채 모의한다.
+// (프로세스 환경 변수가 .env.local보다 우선하므로 개발자의 실제 프로젝트에는 닿지 않는다)
+const FAKE_SUPABASE = {
+  NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54321",
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-anon-key",
+  SUPABASE_SERVICE_ROLE_KEY: "e2e-service-key",
+};
+
 const desktop = { viewport: { width: 1280, height: 800 } };
 const mobile = { viewport: { width: 390, height: 844 } };
 
@@ -28,6 +36,7 @@ export default defineConfig({
       url: `http://localhost:${APP_PORT}`,
       reuseExistingServer: false, // 개발 서버가 떠 있어도 그걸 빌드한 앱으로 착각하지 않는다
       timeout: 300_000,
+      env: FAKE_SUPABASE,
     },
     {
       // 빌드가 끝나 앱이 뜬 뒤에 개발 서버를 시작한다 (같은 .next를 동시에 쓰지 않게)
@@ -35,6 +44,7 @@ export default defineConfig({
       url: `http://localhost:${DEV_PORT}`,
       reuseExistingServer: false,
       timeout: 420_000,
+      env: FAKE_SUPABASE,
     },
   ],
 });

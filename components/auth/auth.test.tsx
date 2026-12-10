@@ -19,6 +19,7 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 vi.mock("@/lib/store", () => ({
   setActiveUser: vi.fn(),
+  markAuthReady: vi.fn(),
   getLocalRepository: () => ({ list: async () => ({ notices: [], recovered: false }) }),
   getRepository: () => ({}),
 }));
