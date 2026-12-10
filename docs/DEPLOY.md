@@ -109,5 +109,6 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
 | 로그인 뒤 엉뚱한 주소로 가거나 돌아오지 못해요 | Supabase **URL Configuration**의 Site URL·Redirect URLs, 구글 **승인된 리디렉션 URI** |
 | 구글 로그인에서 "액세스 차단됨"이 나와요 | OAuth 동의 화면이 테스트 상태예요. 테스트 사용자에 추가하거나 **프로덕션으로 게시**해요 |
 | 매직 링크 메일이 안 와요 | 스팸함, Supabase 기본 메일 한도(위 주의), 커스텀 SMTP 연결 |
+| 구글 로그인이 실패하거나 Supabase 요청이 이상한 주소로 가요 | `NEXT_PUBLIC_SUPABASE_URL`이 `https://○○○.supabase.co`까지만인지 확인해요. 끝에 `/rest/v1/`이 붙어 있으면 지우고 Redeploy해요(실제로 겪은 일이에요) |
 | 로그인 버튼이 안 보여요 | `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_ANON_KEY`가 비어 있어요(바꾼 뒤 Redeploy) |
 | 로그인은 되는데 저장이 안 돼요 | `001_init.sql`·`002_items_unique_id.sql` 실행 여부, `rls.sql` 결과 |

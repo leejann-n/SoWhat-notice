@@ -28,7 +28,7 @@
 | FR-22 | 공지 목록과 삭제 | Must | 완료 | 던진 공지 카드, 메뉴 [삭제] → 확인 → 5초 되돌리기, 통합 목록에서 제거·복구 |
 | FR-23 | 빈 상태와 예시 체험 | Must | 완료 | 빈 상태, `/new?example=b`, 분석 실패 시 `lib/exampleResult` 결과 + "예시 결과예요", E2E 첫 화면→저장→홈 카드 |
 | FR-24 | 게스트 저장 (브라우저) | Must | 완료 | 왕복·깨진 JSON 복구 단위 테스트, 화면 연결 |
-| FR-25 | 회원가입 · 로그인 | Should | 완료(구글 실연결 대기) | 로그인 모달(구글 주 버튼·이메일 매직 링크, D42), 만료·취소 처리, 헤더 아바타 메뉴, `requireLogin` 게이트·게스트 첫 저장 안내(D44). E2E는 요청을 모의. **실제 이메일·구글 로그인은 사용자 환경 설정(구글 OAuth) 후 수동 확인** |
+| FR-25 | 회원가입 · 로그인 | Should | 완료(구글 실연결 확인, 이메일 미확인) | 로그인 모달(구글 주 버튼·이메일 매직 링크, D42), 만료·취소 처리, 헤더 아바타 메뉴, `requireLogin` 게이트·게스트 첫 저장 안내(D44). E2E는 요청을 모의. **구글 로그인은 로컬·배포에서 확인함. 이메일 매직 링크는 발송 한도로 미확인** |
 | FR-26 | 클라우드 저장 · 기기 간 동기화 | Should | 완료 | `lib/store/supabase.ts`(낙관적·재시도 3회·포커스·updated_at), local과 공통 테스트, 실제 DB로 RLS·왕복·연쇄 삭제 확인(2026-12-10). D45·D46 |
 | FR-27 | 게스트 데이터 옮기기 | Should | 완료 | 로그인 직후 [옮기기][나중에], 일부 실패 시 실패분만 로컬 유지, 설정에서 다시 옮기기. 통합 테스트(3개 → 로컬 비워짐) |
 | FR-28 | 데이터 초기화 · 회원 탈퇴 | Must | 완료 | 게스트: 홈 맨 아래 [모든 데이터 지우기] → "지우기" 입력 확인 → clearAll(E2E). 회원: 설정 → [회원 탈퇴] → "탈퇴" 입력 → `/api/account/delete`(서비스 키, cascade). 전용 캘린더 일정 삭제는 FR-30에서 |
@@ -85,7 +85,9 @@ Must FR의 "확인" 문장(PRD 13장)을 하나씩 대조했다. 근거는 단�
 로그인과 클라우드 저장 (STEP 10)
 - 완료(2026-12-10): 마이그레이션 `001`·`002`, RLS, `lib/store/{supabase,supabaseDb,migrate,rows,contract}.ts`, `getRepository()`, `proxy.ts`, `/auth/callback`, 로그인 모달·`AccountMenu`·`SaveHint`·`MigratePrompt`, 설정 화면과 `/api/account/delete`, 챗봇 회원 경로, `vercel.json`(icn1), `docs/DEPLOY.md`. 결정 D42~D46.
 - 실제 Supabase로 확인한 것: 가입 시 profiles 자동 생성, 저장·읽기 왕복, 항목·공지 수정, 다른 사용자 조회·수정·삭제 불가, 남의 user_id insert 거절, 공지와 다른 user_id 항목 거절(복합 FK), 빠진 항목 삭제, 공지 삭제 시 항목 연쇄 삭제, 사용자 삭제 시 profiles 연쇄 삭제.
-- 확인하지 못한 것: 실제 이메일 매직 링크 수신·구글 로그인(사용자 설정 필요), `rls.sql`(SQL Editor 실행 결과는 사용자가 확인), 탈퇴 API의 실제 호출(단위 테스트로만 확인), 캘린더 동기화·공유 버튼의 로그인 게이트(그 버튼은 FR-30·32에서 생긴다. `requireLogin()`만 준비).
+- 구글 로그인 실제 확인 완료(2026-12-10, 사용자 확인): 로컬(localhost:3000)과 배포(sowhat-notice.vercel.app) 모두 성공. 배포에서 처음 막힌 원인은 Vercel `NEXT_PUBLIC_SUPABASE_URL` 끝에 `/rest/v1/`이 붙어 있던 것이었고, 고친 뒤 Redeploy해서 해결했다. `docs/DEPLOY.md`에 주의를 적었다.
+- 이메일 매직 링크는 아직 확인하지 못했다: Supabase 기본 메일 서버의 발송 한도(429 `over_email_send_rate_limit`) 때문이다. 한도가 풀리거나 커스텀 SMTP를 연결한 뒤 확인한다.
+- 확인하지 못한 것: 실제 이메일 매직 링크 수신, `rls.sql`(SQL Editor 실행 결과는 사용자가 확인), 탈퇴 API의 실제 호출(단위 테스트로만 확인), 캘린더 동기화·공유 버튼의 로그인 게이트(그 버튼은 FR-30·32에서 생긴다. `requireLogin()`만 준비).
 - 모의로만 시험한 것: 로그인 화면 E2E(`e2e/login.spec.ts`)는 가짜 Supabase 주소로 요청을 가로채서 확인했다.
 - 검증(2026-12-10): typecheck 0 · lint 0 · vitest 76파일 911개 통과 · build 0 · E2E 81 통과·1 건너뜀(기존 `v1.spec.ts` 360px 데스크톱 건)·flaky 0·종료 코드 0. 첫 E2E에서 6건 실패(첫 저장 안내가 토스트와 같은 `role=status`, 로그인 확인 전 화면을 비워 `/dev/ui`가 200)를 고친 뒤 다시 돌렸다(D47).
 
