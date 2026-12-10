@@ -41,4 +41,4 @@ export function connectResultMessage(code: string | null): { text: string; tone:
   }
 }
 
-export const TRIAL_NOTICE = "구글의 앱 확인 전이라 경고 화면이 나올 수 있어요. [고급] → [이동]을 누르면 연결돼요";
+export const TRIAL_NOTICE = "'Google에서 확인하지 않은 앱' 경고가 나올 수 있어요. [고급] → [이동]을 눌러 진행해 주세요";

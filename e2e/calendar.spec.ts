@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("설정: 비로그인이면 연결 버튼 대신 로그인 모달이 열린다", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "구글 캘린더 자동 동기화" })).toBeVisible();
-  await expect(page.getByText("[고급] → [이동]을 누르면 연결돼요")).toBeVisible();
+  await expect(page.getByText("[고급] → [이동]을 눌러 진행해 주세요")).toBeVisible();
   await expect(page.getByRole("link", { name: "구글 캘린더 연결" })).toHaveCount(0);
   await page.getByRole("button", { name: "로그인하고 연결하기" }).click();
   await expect(page.getByRole("dialog", { name: "어디서든 이어서 보려면" })).toBeVisible();

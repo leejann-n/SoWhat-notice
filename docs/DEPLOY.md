@@ -56,8 +56,11 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
 
 ## 2-1. Supabase 설정 순서 (처음 한 번)
 
-1. **데이터베이스 만들기**: Supabase **SQL Editor → New query**에 `supabase/migrations/001_init.sql` 전체를 붙여 넣고 **Run**을 눌러요. 이어서 `002_items_unique_id.sql`, `003_calendar_sync.sql`도 같은 방법으로 실행해요(번호 순서대로, 여러 번 실행해도 괜찮아요). 003은 구글 캘린더 동기화 상태 열을 더해요.
-2. **보안 확인**: `supabase/tests/rls.sql`을 붙여 넣고 **Run**을 눌러요. 결과에 `RLS OK`가 나오면 통과예요(데이터는 남지 않아요). 오류가 나면 그 문구를 알려 주세요.
+1. **데이터베이스 만들기**: SQL은 파일 경로가 아니라 **내용**을 붙여 넣어야 실행돼요. 아래 순서로 파일마다 반복해요.
+   1. 저장소의 `supabase/migrations/001_init.sql`을 편집기에서 열어 **내용 전체를 복사**해요(`Ctrl+A` → `Ctrl+C`).
+   2. Supabase **SQL Editor → New query**에 **붙여 넣고**(`Ctrl+V`) **Run**을 눌러요. 파일 이름이나 경로를 쓰면 안 돼요.
+   3. `Success`가 나오면 다음 파일로 가요: `002_items_unique_id.sql`, `003_calendar_sync.sql` 순서대로(번호 순서, 여러 번 실행해도 괜찮아요). 003은 구글 캘린더 동기화 상태 열을 더해요.
+2. **보안 확인**: `supabase/tests/rls.sql` 파일의 **내용 전체를 복사해** 새 쿼리에 붙여 넣고 **Run**을 눌러요. 결과에 `RLS OK`가 나오면 통과예요(데이터는 남지 않아요). 오류가 나면 그 문구를 알려 주세요.
 3. **로그인 주소 등록**: **Authentication → URL Configuration**에서
    - **Site URL**: `https://sowhat-notice.vercel.app`
    - **Redirect URLs**에 **Add URL**로 두 개를 추가해요: `https://sowhat-notice.vercel.app/**` 와 `http://localhost:3000/**`
@@ -89,7 +92,7 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
    - `https://sowhat-notice.vercel.app/api/calendar/callback`
    - `http://localhost:3000/api/calendar/callback`
 5. 이 클라이언트의 **클라이언트 ID·보안 비밀**을 Vercel 환경 변수 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`에 넣고, `TOKEN_ENCRYPTION_KEY`·`CRON_SECRET`도 넣은 뒤 Redeploy해요.
-6. 앱이 이미 **프로덕션으로 게시**돼 있어도 민감한 범위는 구글의 앱 확인을 받기 전까지 "확인되지 않은 앱" 경고 화면이 나와요. 연결할 때 **고급 → (앱 이름)(안전하지 않음)으로 이동**을 누르면 진행돼요. 확인되지 않은 앱은 사용자 수가 100명으로 제한돼요. 구글에 확인을 신청하려면 동의 화면에 범위 사용 이유와 시연 영상이 필요해요.
+6. 앱이 이미 **프로덕션으로 게시**돼 있어도 민감한 범위는 구글의 앱 확인을 받기 전까지 **"Google에서 확인하지 않은 앱"** 경고 화면이 나와요. 연결할 때 **고급 → 이동**을 눌러 진행해요. **확인되지 않은 앱은 새 사용자를 100명까지만 받을 수 있어요. 이 한도는 프로젝트 전체 기간에 걸쳐 적용되고 초기화되지 않아요**(구글 문서로 확인함). 로그인했다 지운 사용자도 이미 센 숫자예요. 한도가 다 차면 새 사용자는 연결할 수 없고 구독 링크를 써야 해요. 구글에 확인을 신청하려면 동의 화면에 범위 사용 이유와 시연 영상이 필요해요.
 7. 크론은 `vercel.json`에 하루 1번(한국 시각 새벽 3시) 설정돼 있어요. Hobby 요금제는 하루 1번만 허용돼요. **Settings → Cron Jobs**에서 등록됐는지 확인해요. 저장·설정 화면을 열 때도 바로 따라잡아요.
 
 ## 3. 주의 사항

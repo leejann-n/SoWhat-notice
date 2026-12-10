@@ -64,7 +64,7 @@ describe("구글 캘린더 자동 동기화 (FR-30)", () => {
     renderIt();
     const link = await screen.findByRole("link", { name: "구글 캘린더 연결" });
     expect(link).toHaveAttribute("href", "/api/calendar/connect");
-    expect(screen.getByText(/\[고급\] → \[이동\]을 누르면 연결돼요/)).toBeInTheDocument();
+    expect(screen.getByText(/Google에서 확인하지 않은 앱.*\[고급\] → \[이동\]을 눌러 진행해 주세요/)).toBeInTheDocument();
   });
 
   it("서버 설정이 없으면 연결 링크 대신 구독 링크를 안내한다", async () => {
