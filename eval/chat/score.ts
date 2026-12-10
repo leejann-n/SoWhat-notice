@@ -7,6 +7,8 @@ export interface Expectation {
   must: string[];
   /** 들어가도 되는 항목 */
   also: string[];
+  /** 범위에 항목이 없을 때 '참고'로 붙일 수 있는 가장 가까운 다음 마감 (D39) */
+  reference?: string;
 }
 
 export interface QuestionScore {
@@ -31,7 +33,14 @@ export function scoreAnswer(expect: Expectation, answer: ChatAnswer | null): Que
     return { correct: empty, ungrounded, ...(!empty && { reason: `없는 내용인데 카드 ${ids.length}개` }) };
   }
   if (expect.must.length === 0) {
-    return { correct: empty, ungrounded, ...(!empty && { reason: "해당 항목이 없는데 카드를 붙였어요" }) };
+    if (empty) return { correct: true, ungrounded };
+    // D39: 가장 가까운 다음 마감 1개를 '참고'로 붙이는 것만 허용
+    const ok = ids.length === 1 && ids[0] === expect.reference && answer.text.includes("참고");
+    return {
+      correct: ok,
+      ungrounded,
+      ...(!ok && { reason: "해당 항목이 없는데 '참고' 표시 없이, 또는 가장 가까운 마감이 아닌 카드를 붙였어요" }),
+    };
   }
   // 꼭 있어야 할 항목과 같은 공지의 항목은 곁들여도 된다("발표 몇 시야?" → 자료 마감도). 다른 공지의 항목은 안 된다
   const noticeOf = (id: string) => id.split("-")[0];

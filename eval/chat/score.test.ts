@@ -53,3 +53,20 @@ describe("채점 규칙", () => {
     expect(scoreAnswer(e, answer(["01-0", "02-1"])).correct).toBe(false);
   });
 });
+
+describe("D39: 범위에 항목이 없을 때의 참고 카드", () => {
+  const none = { kind: "range" as const, must: [], also: [], reference: "05-0" };
+  it("카드 없이 답하면 맞다", () => {
+    expect(scoreAnswer(none, answer([], "없어요")).correct).toBe(true);
+  });
+  it("가장 가까운 마감 1개를 '참고'와 함께 붙이면 맞다", () => {
+    expect(scoreAnswer(none, answer(["05-0"], "없어요. 참고로 가장 가까운 마감이에요.")).correct).toBe(true);
+  });
+  it("'참고' 표시가 없으면 틀리다", () => {
+    expect(scoreAnswer(none, answer(["05-0"], "없어요. 가장 가까운 마감이에요.")).correct).toBe(false);
+  });
+  it("가장 가까운 마감이 아니거나 2개 이상이면 틀리다", () => {
+    expect(scoreAnswer(none, answer(["06-0"], "없어요. 참고로요.")).correct).toBe(false);
+    expect(scoreAnswer(none, answer(["05-0", "06-0"], "없어요. 참고로요.")).correct).toBe(false);
+  });
+});

@@ -26,3 +26,11 @@ describe("rangeExpectation", () => {
     expect(e.must).not.toContain("12-3"); // 12/26
   });
 });
+
+describe("rangeExpectation 참고 카드", () => {
+  it("이번 주에 항목이 없으면 다음 가장 가까운 마감이 참고 후보다", () => {
+    const { items } = loadStore(evalDir);
+    const e = rangeExpectation("thisWeek", items, new Date("2026-12-10T03:00:00Z"));
+    expect(e.reference).toBe("01-1"); // 12/14 22:00 발표 자료 (12/13까지 마감 없음)
+  });
+});

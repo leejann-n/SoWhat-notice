@@ -9,6 +9,7 @@ import { z } from "zod";
 import { POST } from "@/app/api/chat/route";
 import type { ChatEvent } from "@/lib/chat/protocol";
 import { describeToday, searchItems, type ChatAnswer, type ItemLite } from "@/lib/core/chat";
+import { addDays } from "@/lib/core/calendar";
 import { nowKey } from "@/lib/core/dates";
 import { loadCases } from "../answers";
 import { scoreAnswer, summarizeChat, type Expectation, type QuestionScore } from "./score";
@@ -59,7 +60,9 @@ export function rangeExpectation(range: "thisWeek" | "untilDec20", items: ItemLi
   const found = searchItems(items, params);
   const must = found.filter((i) => i.type === "deadline" || (range === "untilDec20" && i.type === "todo")).map((i) => i.id);
   const also = found.filter((i) => !must.includes(i.id)).map((i) => i.id);
-  return { kind: "range", must, also };
+  // 범위에 항목이 없을 때 참고로 붙일 수 있는 것: 범위 끝 다음 날부터 가장 가까운 마감 (D39)
+  const [reference] = searchItems(items, { from: addDays(params.to, 1), types: ["deadline"] });
+  return { kind: "range", must, also, ...(reference && { reference: reference.id }) };
 }
 
 async function ask(question: string, store: ReturnType<typeof loadStore>, ip: string): Promise<{ answer: ChatAnswer | null; error?: string }> {
