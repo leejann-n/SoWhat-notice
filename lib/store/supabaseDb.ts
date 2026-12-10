@@ -22,6 +22,17 @@ function check<T>(result: { data: T; error: { message: string; code?: string } |
   return result.data;
 }
 
+/**
+ * 공유 열(share_id, share_expires_at)은 /api/share와 /api/share/stop만 바꾼다.
+ * 일반 저장이 쓰면 낡은 캐시의 값(공유 전 상태)으로 공유를 지워 버린다(FR-32).
+ */
+function withoutShare<T extends object>(columns: T): Omit<T, "share_id" | "share_expires_at"> {
+  const { share_id: _id, share_expires_at: _exp, ...rest } = columns as T & { share_id?: unknown; share_expires_at?: unknown };
+  void _id;
+  void _exp;
+  return rest;
+}
+
 export function createSupabaseDb(client: SupabaseClient, userId: string): NoticeDb {
   const select = () => client.from("notices").select("*, items(*)");
 
@@ -46,7 +57,7 @@ export function createSupabaseDb(client: SupabaseClient, userId: string): Notice
         await client.from("notices").select("updated_at").eq("id", notice.id).maybeSingle(),
       );
       if (!existing || Date.parse(existing.updated_at) <= Date.parse(notice.updatedAt)) {
-        check(await client.from("notices").upsert(toNoticeRow(notice, userId), { onConflict: "id" }));
+        check(await client.from("notices").upsert(withoutShare(toNoticeRow(notice, userId)), { onConflict: "id" }));
         if (notice.items.length > 0) {
           check(
             await client
@@ -69,7 +80,7 @@ export function createSupabaseDb(client: SupabaseClient, userId: string): Notice
       check(
         await client
           .from("notices")
-          .update({ ...toNoticeColumns(patch), updated_at: updatedAt })
+          .update({ ...withoutShare(toNoticeColumns(patch)), updated_at: updatedAt })
           .eq("id", id)
           .lte("updated_at", updatedAt),
       );

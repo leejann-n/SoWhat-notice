@@ -81,7 +81,13 @@ export async function createShare(
     .eq("id", noticeId)
     .select("id");
   if (saved.error) throw saved.error;
-  return (saved.data ?? []).length > 0 ? info : null;
+  if ((saved.data ?? []).length === 0) return null;
+  // 정말 저장됐는지 다시 읽어 확인한다(성공처럼 보이는데 DB에 없는 경우를 막는다)
+  const check = await client.from("notices").select("share_id, share_expires_at").eq("id", noticeId).maybeSingle();
+  if (check.error) throw check.error;
+  const stored = check.data as { share_id: string | null } | null;
+  if (stored?.share_id !== info.shareId) throw new Error("share_id가 저장되지 않았어요");
+  return info;
 }
 
 /** 공유를 끈다. 링크는 바로 열리지 않는다. 내 공지가 아니면 false */
