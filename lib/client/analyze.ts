@@ -3,7 +3,7 @@ import type { AnalyzeErrorBody, AnalyzeErrorCode, AnalyzeEvent, AnalyzeResult } 
 
 export type AnalyzeInput =
   | { text: string; noticeDate: string }
-  | { images: File[]; noticeDate: string };
+  | { images: File[]; noticeDate: string; source?: "pdf" };
 
 export type Stage = "read" | "extract" | "verify";
 
@@ -43,7 +43,10 @@ function toForm(input: AnalyzeInput): FormData {
   const form = new FormData();
   form.append("noticeDate", input.noticeDate);
   if ("text" in input) form.append("text", input.text);
-  else for (const image of input.images) form.append("images", image);
+  else {
+    for (const image of input.images) form.append("images", image);
+    if (input.source) form.append("source", input.source); // PDF 쪽 이미지는 5장까지 받는다 (D48)
+  }
   return form;
 }
 

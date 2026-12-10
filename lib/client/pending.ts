@@ -7,7 +7,7 @@ import type { AnalyzeResult } from "@/lib/ai/protocol";
 export interface PendingNotice {
   result: AnalyzeResult;
   noticeDate: string;
-  source: "text" | "image";
+  source: "text" | "image" | "pdf" | "docx";
   /** 미리 저장한 예시 결과라서 "예시 결과예요"를 보여 준다 (FR-23) */
   example?: boolean;
 }
@@ -18,7 +18,7 @@ const memory = new Map<string, PendingNotice>();
 const shape = z.object({
   result: z.object({ rawText: z.string(), title: z.string(), items: z.array(z.unknown()), isNotice: z.boolean() }),
   noticeDate: z.string(),
-  source: z.enum(["text", "image"]),
+  source: z.enum(["text", "image", "pdf", "docx"]),
   example: z.boolean().optional(),
 });
 

@@ -108,7 +108,7 @@ async function readInput(request: Request): Promise<Input> {
     return image;
   });
   if (fromPdf && files.reduce((sum, file) => sum + file.size, 0) > PDF_IMAGES_MAX_BYTES) {
-    throw new RequestError("TOO_LARGE", "쪽 이미지가 너무 커요. 쪽 수를 줄여서 던져 주세요");
+    throw new RequestError("TOO_LARGE", FILE_MESSAGES.tooBig);
   }
   return { noticeDate, images: files };
 }
