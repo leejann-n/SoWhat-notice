@@ -16,6 +16,8 @@ interface ItemCardProps {
   /** D-day 계산 기준. 테스트와 쇼케이스에서 고정할 수 있다 */
   now?: Date;
   onToggle?: (id: string) => void;
+  /** true면 체크박스를 눌러도 바뀌지 않는다(읽기 전용 공유 화면, FR-32). 값은 그대로 보인다 */
+  readOnly?: boolean;
   onOpen?: (id: string) => void;
   /**
    * 유형 라벨을 눈에 보이게 할지. 유형별 그룹 제목 아래(결과 화면)에서는 false로 쓴다.
@@ -44,6 +46,7 @@ export function ItemCard({
   item,
   now = new Date(),
   onToggle,
+  readOnly = false,
   onOpen,
   showTypeLabel = true,
   onEdit,
@@ -81,11 +84,13 @@ export function ItemCard({
           <input
             type="checkbox"
             checked={item.done}
-            onChange={() => onToggle?.(item.id)}
+            onChange={() => !readOnly && onToggle?.(item.id)}
+            disabled={readOnly}
             data-no-open
             aria-label={`${item.text} 완료`}
             className={clsx(
-              "peer size-6 cursor-pointer appearance-none rounded-md border-[1.5px] border-line-2 bg-surface checked:border-ink checked:bg-ink",
+              "peer size-6 appearance-none rounded-md border-[1.5px] border-line-2 bg-surface checked:border-ink checked:bg-ink",
+              readOnly ? "cursor-default" : "cursor-pointer",
               focusRing,
             )}
           />

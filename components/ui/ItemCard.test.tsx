@@ -164,4 +164,14 @@ describe("ItemCard 빈 children", () => {
     );
     expect(container.querySelector(".basis-full")).toBeNull();
   });
+
+  it("읽기 전용이면 체크박스를 눌러도 바뀌지 않고 onToggle을 부르지 않는다 (FR-32)", async () => {
+    const onToggle = vi.fn();
+    render(<ItemCard item={{ ...base, done: true }} readOnly onToggle={onToggle} />);
+    const box = screen.getByRole("checkbox", { name: "동의서 내기 완료" });
+    expect(box).toBeDisabled();
+    expect(box).toBeChecked();
+    await userEvent.click(box);
+    expect(onToggle).not.toHaveBeenCalled();
+  });
 });
