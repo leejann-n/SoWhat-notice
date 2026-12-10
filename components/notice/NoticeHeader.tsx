@@ -20,11 +20,13 @@ interface NoticeHeaderProps {
   onSave: () => void;
   /** [📅 캘린더] 메뉴 (FR-29) */
   calendar: ReactNode;
+  /** [공유] (FR-32) */
+  share?: ReactNode;
   /** 저장 전이면 떠나기 전에 확인한다 */
   onLeave: (event: React.MouseEvent) => void;
 }
 
-/** 헤더: ← 홈 · 제목(✎) · 확인 필요 N · 📅 캘린더 · 저장. 공유는 FR-32 전까지 숨긴다 */
+/** 헤더: ← 홈 · 제목(✎) · 확인 필요 N · 📅 캘린더 · 공유 · 저장 */
 export function NoticeHeader({
   title,
   reviewCount,
@@ -34,6 +36,7 @@ export function NoticeHeader({
   onReview,
   onSave,
   calendar,
+  share,
   onLeave,
 }: NoticeHeaderProps) {
   const [editing, setEditing] = useState(false);
@@ -95,6 +98,7 @@ export function NoticeHeader({
           </button>
         )}
         {calendar}
+        {share}
         {showSave && (
           <Button size="sm" onClick={onSave} disabled={saving}>
             저장

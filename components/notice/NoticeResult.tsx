@@ -18,6 +18,7 @@ import { MemoActions, MemoBody } from "./MemoBody";
 import { MemoPanel } from "./MemoPanel";
 import { CalendarMenu } from "./CalendarMenu";
 import { NoticeHeader } from "./NoticeHeader";
+import { ShareMenu } from "./ShareMenu";
 import { SourcePane } from "./SourcePane";
 import { useLeaveGuard } from "./useLeaveGuard";
 
@@ -235,6 +236,15 @@ export function NoticeResult({ id }: { id: string }) {
         onReview={goFirstReview}
         onSave={onSave}
         calendar={<CalendarMenu notice={notice} items={items} />}
+        share={
+          <ShareMenu
+            noticeId={notice.id}
+            persisted={persisted}
+            shareId={notice.shareId}
+            shareExpiresAt={notice.shareExpiresAt}
+            onChange={(share) => change((n) => ({ ...n, shareId: share.shareId, shareExpiresAt: share.shareExpiresAt }))}
+          />
+        }
         onLeave={onLeave}
       />
       {isExample && (
