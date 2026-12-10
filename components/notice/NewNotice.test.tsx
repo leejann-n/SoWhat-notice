@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnalyzeEvent, AnalyzeResult } from "@/lib/ai/protocol";
 import { loadPending } from "@/lib/client/pending";
 import { EXAMPLE_B } from "@/lib/examples";
+import { FILE_MESSAGES, FileReadError, type FileReading } from "@/lib/files";
 import { NewNotice } from "./NewNotice";
 
 const push = vi.hoisted(() => vi.fn());
@@ -11,6 +12,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const resize = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/client/resizeImage", () => ({ resizeImage: resize }));
+
+const readFileMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/files", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/files")>()),
+  readFile: readFileMock,
+}));
 
 const fetchMock = vi.fn();
 const result: AnalyzeResult = { rawText: "원문", title: "특강 안내", items: [], isNotice: true };
@@ -44,6 +51,7 @@ function setReducedMotion(reduced: boolean) {
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   push.mockReset();
+  readFileMock.mockReset();
   resize.mockReset();
   resize.mockImplementation(async (file: File) => new File([file], file.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" }));
   sessionStorage.clear();
@@ -79,10 +87,10 @@ describe("화면 구성 (7.3)", () => {
     expect(textbox()).toHaveFocus();
   });
 
-  it("PDF·Word 탭은 '곧 지원돼요'이고 실행할 수 없다", async () => {
+  it("PDF·Word 탭은 파일을 고르기 전에는 실행할 수 없다", async () => {
     render(<NewNotice />);
     await userEvent.click(screen.getByRole("radio", { name: "PDF·Word" }));
-    expect(screen.getByText("곧 지원돼요")).toBeInTheDocument();
+    expect(screen.getByText(/PDF·Word 파일을 끌어다 놓거나/)).toBeInTheDocument();
     expect(submit()).toBeDisabled();
   });
 
@@ -250,6 +258,143 @@ describe("이미지 입력 (FR-02)", () => {
     await imageTab();
     expect(input()).not.toHaveAttribute("tabindex", "-1");
     expect(screen.getByTestId("image-dropzone").className).toContain("focus-within:outline");
+  });
+});
+
+describe("PDF·Word 입력 (FR-03)", () => {
+  const pdfFile = (name = "공지.pdf") => new File(["%PDF"], name, { type: "application/pdf" });
+  const text = (over: Partial<Extract<FileReading, { kind: "text" }>> = {}): FileReading => ({
+    kind: "text",
+    source: "pdf",
+    text: "가".repeat(60),
+    truncated: false,
+    pages: 2,
+    ...over,
+  });
+  const fileTab = async () => {
+    const user = setup();
+    render(<NewNotice />);
+    await user.click(screen.getByRole("radio", { name: "PDF·Word" }));
+    return user;
+  };
+  const fileInput = () => screen.getByLabelText("PDF·Word 파일 선택");
+
+  it("고른 파일의 이름과 쪽수·글자 수를 보여 준다", async () => {
+    readFileMock.mockResolvedValue(text());
+    const user = await fileTab();
+    await user.upload(fileInput(), pdfFile("특강 안내.pdf"));
+    const card = await screen.findByTestId("file-card");
+    expect(card).toHaveTextContent("특강 안내.pdf");
+    expect(card).toHaveTextContent("2쪽 · 글자 60자");
+    expect(submit()).toBeEnabled();
+  });
+
+  it("글자 PDF는 읽은 글을 text로 보내고 source는 pdf로 저장한다", async () => {
+    fetchMock.mockResolvedValue(streamOf([{ stage: "done", result }]));
+    readFileMock.mockResolvedValue(text());
+    const user = await fileTab();
+    await user.upload(fileInput(), pdfFile());
+    await user.click(await screen.findByRole("button", { name: /쭉 정리하기/ }).then((b) => (expect(b).toBeEnabled(), b)));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const form = fetchMock.mock.calls[0][1].body as FormData;
+    expect(form.get("text")).toBe("가".repeat(60));
+    expect(form.has("images")).toBe(false);
+    expect(form.has("file")).toBe(false);
+    const id = push.mock.calls[0][0].split("/").pop();
+    expect(loadPending(id)?.source).toBe("pdf");
+  });
+
+  it("Word는 source가 docx다", async () => {
+    fetchMock.mockResolvedValue(streamOf([{ stage: "done", result }]));
+    readFileMock.mockResolvedValue(text({ source: "docx", pages: null }));
+    const user = await fileTab();
+    await user.upload(fileInput(), new File(["PK"], "공지.docx"));
+    expect(await screen.findByTestId("file-card")).toHaveTextContent("글자 60자");
+    await user.click(submit());
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    expect(loadPending(push.mock.calls[0][0].split("/").pop())?.source).toBe("docx");
+  });
+
+  it("스캔 PDF는 쪽 이미지를 source=pdf로 보내고 원문은 이미지에서 읽은 것으로 저장한다", async () => {
+    fetchMock.mockResolvedValue(streamOf([{ stage: "done", result }]));
+    const pages = [1, 2, 3].map((n) => new File(["j"], `page-${n}.jpg`, { type: "image/jpeg" }));
+    const render_ = vi.fn().mockResolvedValue(pages);
+    readFileMock.mockResolvedValue({ kind: "scan", pages: 3, render: render_ } satisfies FileReading);
+    const user = await fileTab();
+    await user.upload(fileInput(), pdfFile("스캔.pdf"));
+    expect(await screen.findByTestId("file-card")).toHaveTextContent("3쪽 · 스캔본이라 이미지로 읽어요");
+    await user.click(submit());
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const form = fetchMock.mock.calls[0][1].body as FormData;
+    expect(form.get("source")).toBe("pdf");
+    expect((form.getAll("images") as File[]).map((f) => f.name)).toEqual(["page-1.jpg", "page-2.jpg", "page-3.jpg"]);
+    expect(form.has("text")).toBe(false);
+    expect(resize).not.toHaveBeenCalled(); // 이미 줄여서 그렸다
+    expect(loadPending(push.mock.calls[0][0].split("/").pop())?.source).toBe("image");
+  });
+
+  it("쪽 이미지를 만들지 못하면 안내하고 입력 화면에 남는다", async () => {
+    readFileMock.mockResolvedValue({
+      kind: "scan",
+      pages: 1,
+      render: vi.fn().mockRejectedValue(new FileReadError(FILE_MESSAGES.tooBig)),
+    } satisfies FileReading);
+    const user = await fileTab();
+    await user.upload(fileInput(), pdfFile());
+    await user.click(await screen.findByTestId("file-card").then(() => submit()));
+    expect(await screen.findByRole("alert")).toHaveTextContent(FILE_MESSAGES.tooBig);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("file-card")).toBeInTheDocument();
+  });
+
+  it("읽지 못한 파일은 이유를 보여 주고 실행할 수 없다", async () => {
+    readFileMock.mockRejectedValue(new FileReadError(FILE_MESSAGES.password));
+    const user = await fileTab();
+    await user.upload(fileInput(), pdfFile());
+    expect(await screen.findByText("암호가 걸린 파일은 열 수 없어요")).toBeInTheDocument();
+    expect(screen.queryByTestId("file-card")).toBeNull();
+    expect(submit()).toBeDisabled();
+  });
+
+  it("5,000자를 넘어 잘렸으면 '앞부분만 정리했어요'를 알린다", async () => {
+    readFileMock.mockResolvedValue(text({ text: "가".repeat(5000), truncated: true }));
+    const user = await fileTab();
+    await user.upload(fileInput(), pdfFile());
+    expect(await screen.findByText("앞부분만 정리했어요")).toBeInTheDocument();
+  });
+
+  it("지우면 다시 실행할 수 없다. 탭을 바꿨다 와도 고른 파일은 남는다", async () => {
+    readFileMock.mockResolvedValue(text());
+    const user = await fileTab();
+    await user.upload(fileInput(), pdfFile("공지.pdf"));
+    await screen.findByTestId("file-card");
+    await user.click(screen.getByRole("radio", { name: "텍스트" }));
+    await user.click(screen.getByRole("radio", { name: "PDF·Word" }));
+    expect(screen.getByTestId("file-card")).toHaveTextContent("공지.pdf");
+    await user.click(screen.getByRole("button", { name: "공지.pdf 지우기" }));
+    expect(screen.queryByTestId("file-card")).toBeNull();
+    expect(submit()).toBeDisabled();
+  });
+
+  it("끌어다 놓아도 읽는다", async () => {
+    readFileMock.mockResolvedValue(text());
+    await fileTab();
+    fireEvent.drop(screen.getByTestId("file-dropzone"), { dataTransfer: { files: [pdfFile("drop.pdf")] } });
+    expect(await screen.findByTestId("file-card")).toHaveTextContent("drop.pdf");
+    expect(readFileMock).toHaveBeenCalledOnce();
+  });
+
+  it("먼저 고른 파일이 늦게 읽혀도 나중에 고른 파일을 덮어쓰지 않는다", async () => {
+    let finishFirst!: (reading: FileReading) => void;
+    readFileMock
+      .mockReturnValueOnce(new Promise<FileReading>((done) => (finishFirst = done)))
+      .mockResolvedValueOnce(text());
+    const user = await fileTab();
+    await user.upload(fileInput(), pdfFile("첫째.pdf"));
+    await user.upload(fileInput(), pdfFile("둘째.pdf"));
+    expect(await screen.findByTestId("file-card")).toHaveTextContent("둘째.pdf");
+    await act(async () => finishFirst(text()));
+    expect(screen.getByTestId("file-card")).toHaveTextContent("둘째.pdf");
   });
 });
 

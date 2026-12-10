@@ -4,21 +4,24 @@ import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Marker, SegmentedControl } from "@/components/ui";
-import { IMAGE_MAX_COUNT, TEXT_MAX, TEXT_MIN } from "@/lib/ai/protocol";
+import { TEXT_MAX, TEXT_MIN } from "@/lib/ai/protocol";
 import { AnalyzeCancelled, analyze, type AnalyzeInput, type Stage } from "@/lib/client/analyze";
 import { addImages } from "@/lib/client/imageRules";
 import { savePending } from "@/lib/client/pending";
 import { createStagePacer, type StagePacer } from "@/lib/client/stagePacer";
+import { FileReadError, readFile } from "@/lib/files";
 import { resizeImage } from "@/lib/client/resizeImage";
 import { todayInSeoul } from "@/lib/core/dates";
 import { nanoid } from "nanoid";
 import { exampleBResult } from "@/lib/exampleResult";
 import { EXAMPLE_B } from "@/lib/examples";
 import { AnalyzingView } from "./AnalyzingView";
+import { FileInput, type PickedFile } from "./FileInput";
 import { ImageInput } from "./ImageInput";
 import { NoticeDateChip } from "./NoticeDateChip";
 
 type Mode = "text" | "image" | "file";
+type PendingSource = "text" | "image" | "pdf" | "docx";
 const MODES = [
   { value: "text", label: "텍스트" },
   { value: "image", label: "이미지" },
@@ -36,6 +39,9 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
   const [text, setText] = useState(initialExample ? EXAMPLE_B : "");
   const [images, setImages] = useState<File[]>([]);
   const [imageMessages, setImageMessages] = useState<string[]>([]);
+  const [picked, setPicked] = useState<PickedFile | null>(null);
+  const [fileMessage, setFileMessage] = useState<string | null>(null);
+  const [fileBusy, setFileBusy] = useState(false);
   const [noticeDate, setNoticeDate] = useState(() => todayInSeoul());
   const [phase, setPhase] = useState<"input" | "analyzing">("input");
   const [stage, setStage] = useState<Stage>("read");
@@ -44,10 +50,16 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
   const textarea = useRef<HTMLTextAreaElement>(null);
   const running = useRef<AbortController | null>(null);
   const pacer = useRef<StagePacer | null>(null);
+  const picking = useRef(0); // 늦게 끝난 이전 파일 읽기를 버리려고
 
   const trimmed = text.trim().length;
   const canSubmit =
-    phase === "input" && ((mode === "text" && trimmed >= TEXT_MIN) || (mode === "image" && images.length > 0));
+    phase === "input" &&
+    ((mode === "text" && trimmed >= TEXT_MIN) ||
+      (mode === "image" && images.length > 0) ||
+      (mode === "file" && picked !== null && !fileBusy));
+  // 글로 보내는 입력(붙여 넣은 글, 글자로 읽은 파일)은 "글자 읽기" 단계를 건너뛴다
+  const textLike = mode === "text" || (mode === "file" && picked?.reading.kind === "text");
 
   // 화면에 들어오면, 그리고 입력 화면으로 돌아올 때마다 입력란에 포커스
   useEffect(() => {
@@ -85,6 +97,30 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
     return () => window.removeEventListener("paste", onPaste);
   });
 
+  async function pickFile(file: File) {
+    const ticket = ++picking.current;
+    setFileBusy(true);
+    setFileMessage(null);
+    setPicked(null);
+    setError(null);
+    try {
+      const reading = await readFile(file);
+      if (ticket === picking.current) setPicked({ file, reading });
+    } catch (failure) {
+      if (ticket !== picking.current) return;
+      setFileMessage(failure instanceof FileReadError ? failure.message : "파일을 읽지 못했어요. 다른 파일로 다시 시도해 주세요");
+    } finally {
+      if (ticket === picking.current) setFileBusy(false);
+    }
+  }
+
+  function removeFile() {
+    picking.current++;
+    setPicked(null);
+    setFileMessage(null);
+    setFileBusy(false);
+  }
+
   async function start() {
     if (!canSubmit) return;
     const controller = new AbortController();
@@ -93,7 +129,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
     running.current = controller;
     // 단계는 최소 0.4초씩 보여 준다. 동작 줄이기면 바로 (FR-13)
     const paced = createStagePacer({
-      textInput: mode === "text",
+      textInput: textLike,
       reduced: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
       onChange: setStage,
     });
@@ -104,9 +140,23 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
 
     try {
       let input: AnalyzeInput;
+      let source: PendingSource = "text";
       if (mode === "text") {
         input = { text, noticeDate };
+      } else if (mode === "file" && picked) {
+        const { reading } = picked;
+        if (reading.kind === "text") {
+          input = { text: reading.text, noticeDate };
+          source = reading.source;
+        } else {
+          // 스캔 PDF: 쪽을 이미지로 그려 이미지 경로로 보낸다(합계 3.5MB 이내). 원문 안내는 이미지와 같다
+          const pages = await reading.render();
+          if (controller.signal.aborted) return;
+          input = { images: pages, noticeDate, source: "pdf" };
+          source = "image";
+        }
       } else {
+        source = "image";
         const resized = await Promise.all(images.map(resizeImage)).catch(() => null);
         if (controller.signal.aborted) return;
         if (!resized) {
@@ -120,7 +170,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
       const result = await analyze(input, { signal: controller.signal, onStage: paced.push });
       await paced.finish();
       if (controller.signal.aborted) return;
-      const id = savePending({ result, noticeDate, source: mode === "text" ? "text" : "image" });
+      const id = savePending({ result, noticeDate, source });
       router.push(`/notice/${id}`); // 저장은 결과 화면에서 한다
     } catch (failure) {
       paced.stop();
@@ -162,7 +212,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
   if (phase === "analyzing") {
     return (
       <main className="mx-auto w-full max-w-[720px] px-4 py-8">
-        <AnalyzingView stage={stage} textInput={mode === "text"} onCancel={cancel} />
+        <AnalyzingView stage={stage} textInput={textLike} onCancel={cancel} />
       </main>
     );
   }
@@ -240,12 +290,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
         )}
 
         {mode === "file" && (
-          <div className="rounded-[10px] border-2 border-dashed border-line-2 bg-surface px-4 py-10 text-center">
-            <p className="text-[18px] font-bold">곧 지원돼요</p>
-            <p className="mt-1 text-[13px] text-muted">
-              지금은 텍스트와 이미지로 던질 수 있어요. 이미지는 최대 {IMAGE_MAX_COUNT}장까지예요.
-            </p>
-          </div>
+          <FileInput picked={picked} busy={fileBusy} message={fileMessage} onPick={(file) => void pickFile(file)} onRemove={removeFile} />
         )}
       </div>
 
