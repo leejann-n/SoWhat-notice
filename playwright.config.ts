@@ -2,14 +2,14 @@ import { defineConfig } from "@playwright/test";
 
 // 기본 E2E는 빌드한 앱(next build && next start)으로 돌린다. 배포와 같은 모습을 보기 위해서다.
 // /dev/ui 쇼케이스는 개발 환경에서만 열리므로 개발 서버를 쓰는 별도 프로젝트로 분리한다 (D32).
-const APP_PORT = 3000;
-const DEV_PORT = 3100;
+const APP_PORT = Number(process.env.E2E_APP_PORT ?? 3000);
+const DEV_PORT = Number(process.env.E2E_DEV_PORT ?? 3100);
 const SHOWCASE = /ui-showcase\.spec\.ts/;
 
 // 로그인은 실제 Supabase 없이 시험한다: 주소·키는 가짜 값이고, 테스트가 요청을 가로채 모의한다.
 // (프로세스 환경 변수가 .env.local보다 우선하므로 개발자의 실제 프로젝트에는 닿지 않는다)
 const FAKE_SUPABASE = {
-  NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54321",
+  NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54399",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-anon-key",
   SUPABASE_SERVICE_ROLE_KEY: "e2e-service-key",
 };
@@ -31,6 +31,13 @@ export default defineConfig({
     { name: "showcase-mobile", testMatch: SHOWCASE, use: { ...mobile, baseURL: `http://localhost:${DEV_PORT}` } },
   ],
   webServer: [
+    {
+      // 공유 링크(FR-32): 서버가 서비스 키로 읽는 요청을 받는 가짜 Supabase (주소는 위 FAKE_SUPABASE와 같다)
+      command: "node e2e/fake-supabase.mjs 54399",
+      url: "http://localhost:54399/__health",
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
     {
       command: `npm run build && npm run start -- -p ${APP_PORT}`,
       url: `http://localhost:${APP_PORT}`,
