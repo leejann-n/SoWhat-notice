@@ -11,6 +11,11 @@ vi.mock("@/lib/server/supabaseAdmin", () => ({
   getAdminClient: () => ({ auth: { admin: { deleteUser } } }),
 }));
 
+const disconnect = vi.fn();
+vi.mock("@/lib/server/gcal/disconnect", () => ({ disconnectUser: (...a: unknown[]) => disconnect(...a) }));
+const creds = vi.fn();
+vi.mock("@/lib/server/gcal/env", () => ({ googleCreds: () => creds() }));
+
 const call = (headers: Record<string, string> = {}, body?: unknown) =>
   POST(
     new Request("http://localhost:3000/api/account/delete", {
@@ -25,6 +30,8 @@ beforeEach(() => {
   getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
   deleteUser.mockResolvedValue({ error: null });
   signOut.mockResolvedValue({});
+  creds.mockReturnValue(null);
+  disconnect.mockResolvedValue({ calendarDeleted: true });
 });
 
 describe("POST /api/account/delete (FR-28)", () => {
@@ -66,5 +73,19 @@ describe("POST /api/account/delete (FR-28)", () => {
   it("이미 삭제돼서 로그아웃이 실패해도 성공으로 본다", async () => {
     signOut.mockRejectedValue(new Error("no session"));
     expect((await call()).status).toBe(200);
+  });
+
+  it("구글 캘린더 설정이 있으면 탈퇴 전에 전용 캘린더와 권한을 정리한다 (FR-30)", async () => {
+    creds.mockReturnValue({ clientId: "c", clientSecret: "s" });
+    await call();
+    expect(disconnect).toHaveBeenCalledWith("u1", { deleteCalendar: true }, expect.objectContaining({ clientId: "c" }));
+    expect(disconnect.mock.invocationCallOrder[0]).toBeLessThan(deleteUser.mock.invocationCallOrder[0]);
+  });
+
+  it("캘린더 정리가 실패해도 탈퇴는 끝까지 한다", async () => {
+    creds.mockReturnValue({ clientId: "c", clientSecret: "s" });
+    disconnect.mockRejectedValue(new Error("google down"));
+    expect((await call()).status).toBe(200);
+    expect(deleteUser).toHaveBeenCalledWith("u1");
   });
 });
