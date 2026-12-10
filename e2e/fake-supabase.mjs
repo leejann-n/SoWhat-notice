@@ -63,6 +63,34 @@ function filter(rows, params) {
   return limit ? out.slice(0, Number(limit)) : out;
 }
 
+// ---- 로그인(Auth) 흉내: 갱신 토큰 회전·재사용 감지(간격 10초)를 실제 Supabase처럼 센다 (세션 풀림 조사용) ----
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+export const AUTH_USER = { id: U1, aud: "authenticated", role: "authenticated", email: "e2e@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
+const makeSession = (seq, expiresInSec) => {
+  const exp = Math.floor(Date.now() / 1000) + expiresInSec;
+  return {
+    access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: U1, aud: "authenticated", role: "authenticated", email: AUTH_USER.email, exp, session_id: "s1" })}.sig${seq}`,
+    token_type: "bearer", expires_in: expiresInSec, expires_at: exp, refresh_token: `rt-${seq}`, user: AUTH_USER,
+  };
+};
+let auth = { seq: 1, used: new Map(), revoked: false, log: [] };
+const resetAuth = () => (auth = { seq: 1, used: new Map(), revoked: false, log: [] });
+
+function refresh(token) {
+  const used = auth.used.get(token);
+  if (auth.revoked) { auth.log.push({ token, result: "revoked" }); return [400, { code: "refresh_token_not_found", message: "Invalid Refresh Token" }]; }
+  if (used) {
+    if (Date.now() - used.at <= 10_000) { auth.log.push({ token, result: "reuse-ok" }); return [200, used.session]; }
+    auth.revoked = true; // 재사용 감지: 세션 전체를 끊는다
+    auth.log.push({ token, result: "REUSE-DETECTED" });
+    return [400, { code: "refresh_token_already_used", message: "Invalid Refresh Token: Already Used" }];
+  }
+  const session = makeSession(++auth.seq, 3600);
+  auth.used.set(token, { at: Date.now(), session });
+  auth.log.push({ token, result: "rotated", next: session.refresh_token });
+  return [200, session];
+}
+
 createServer((request, response) => {
   const url = new URL(request.url ?? "/", `http://localhost:${port}`);
   const send = (status, body) => {
@@ -70,7 +98,25 @@ createServer((request, response) => {
     response.end(JSON.stringify(body));
   };
   if (url.pathname === "/__health") return send(200, { ok: true });
+  if (url.pathname === "/__auth/session") {
+    // 만료된 접근 토큰 + 처음 갱신 토큰 (쿠키에 넣어 쓴다)
+    resetAuth();
+    return send(200, { ...makeSession(1, -600), refresh_token: "rt-1" });
+  }
+  if (url.pathname === "/__auth/log") return send(200, { revoked: auth.revoked, log: auth.log });
+  if (url.pathname === "/auth/v1/token" && request.method === "POST") {
+    let body = "";
+    request.on("data", (c) => (body += c));
+    request.on("end", () => {
+      const token = (JSON.parse(body || "{}").refresh_token) ?? "";
+      const [status, payload] = refresh(token);
+      send(status, payload);
+    });
+    return;
+  }
+  if (url.pathname === "/auth/v1/user") return auth.revoked ? send(401, { message: "invalid" }) : send(200, AUTH_USER);
   if (url.pathname === "/__reset") {
+    resetAuth();
     db = seed();
     return send(200, { ok: true });
   }

@@ -72,9 +72,13 @@ describe("loadSharedNotice", () => {
       { table: "items", col: "user_id", val: "u1" },
     ]);
   });
+  it("서버만 쓰는 값으로 공지 id와 주인 id를 함께 돌려준다(화면용 공지에는 없다)", async () => {
+    const result = await loadSharedNotice(fake(), ID, NOW);
+    expect(result.status === "ok" && { n: result.noticeId, o: result.ownerId }).toEqual({ n: "n1", o: "u1" });
+  });
   it("내 메모·완료 표시·캘린더 id·소유자 id는 응답에 없다", async () => {
     const result = await loadSharedNotice(fake(), ID, NOW);
-    const text = JSON.stringify(result);
+    const text = JSON.stringify(result.status === "ok" ? result.notice : result);
     expect(text).not.toContain("내 비밀 메모");
     expect(text).not.toContain("g1");
     expect(text).not.toContain("u1");

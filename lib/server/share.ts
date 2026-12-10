@@ -5,7 +5,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { fromItemRow, type ItemRow } from "@/lib/store/rows";
 import { isExpired, isShareId, shareExpiry, toSharedNotice, type SharedNotice } from "@/lib/share/rules";
 
-export type SharedLookup = { status: "ok"; notice: SharedNotice; expiresAt: string } | { status: "gone" };
+/** noticeId·ownerId는 서버만 쓴다(주인이 자기 링크를 열었는지 가려내는 데). 화면용 공지에는 담지 않는다 */
+export type SharedLookup =
+  | { status: "ok"; notice: SharedNotice; expiresAt: string; noticeId: string; ownerId: string }
+  | { status: "gone" };
 
 const NOTICE_COLUMNS = "id, user_id, title, raw_text, notice_date, source, created_at, share_expires_at";
 // 완료 표시·캘린더 일정 id·내 메모는 읽어 오지 않는다(메모는 memo 안에 있어 toSharedNotice가 note를 뺀다)
@@ -49,7 +52,13 @@ export async function loadSharedNotice(admin: SupabaseClient, shareId: string, n
       fromItemRow({ ...r, done: false, gcal_event_id: null }),
     ),
   });
-  return { status: "ok", notice, expiresAt: new Date(row.share_expires_at as string).toISOString() };
+  return {
+    status: "ok",
+    notice,
+    expiresAt: new Date(row.share_expires_at as string).toISOString(),
+    noticeId: row.id,
+    ownerId: row.user_id,
+  };
 }
 
 export interface ShareInfo {

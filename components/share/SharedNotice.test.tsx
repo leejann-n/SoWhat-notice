@@ -79,6 +79,14 @@ describe("공유 화면 (FR-32)", () => {
     expect(sessionStorage.getItem("sowhat:flash")).toBe("내 목록에 담았어요");
   });
 
+  it("내 공지로 연 링크: [내 목록에 담기] 대신 '내 공지예요 · 열기'만 보인다(중복 공지·일정을 만들지 않는다)", async () => {
+    render(<SharedNotice notice={shared} expiresAt={FUTURE} ownNoticeId="n1" />);
+    expect(screen.queryByRole("button", { name: "내 목록에 담기" })).toBeNull();
+    const link = screen.getByRole("link", { name: "내 공지예요 · 열기" });
+    expect(link).toHaveAttribute("href", "/notice/n1");
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it("담기에 실패하면 안내하고 다시 누를 수 있다", async () => {
     save.mockRejectedValue(new Error("x"));
     render(<SharedNotice notice={shared} expiresAt={FUTURE} />);

@@ -87,3 +87,25 @@ test("공유를 멈추면 같은 링크가 바로 열리지 않는다", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
   await context.close();
 });
+
+test("주인이 자기 공유 링크를 열면 [내 목록에 담기] 대신 '내 공지예요 · 열기'가 보인다", async ({ browser, baseURL, request }) => {
+  const session = await (await request.get(`${FAKE}/__auth/session`)).json(); // 가짜 로그인: 공유된 공지의 주인
+  const context = await browser.newContext({ baseURL });
+  await context.addCookies([
+    { name: "sb-localhost-auth-token", value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`, url: baseURL! },
+  ]);
+  const page = await context.newPage();
+  await page.goto(`/s/${VALID}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("공유 특강 안내");
+  await expect(page.getByRole("link", { name: "내 공지예요 · 열기" })).toHaveAttribute("href", "/notice/n-valid");
+  await expect(page.getByRole("button", { name: "내 목록에 담기" })).toHaveCount(0);
+  await context.close();
+
+  // 같은 링크를 로그인 없이 열면 평소처럼 담기 버튼이 보인다(공지 id도 새어 나가지 않는다)
+  const guest = await browser.newContext({ baseURL });
+  const guestPage = await guest.newPage();
+  await guestPage.goto(`/s/${VALID}`);
+  await expect(guestPage.getByRole("button", { name: "내 목록에 담기" })).toBeVisible();
+  expect(await guestPage.content()).not.toContain("n-valid");
+  await guest.close();
+});

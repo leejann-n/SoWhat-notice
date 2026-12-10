@@ -43,7 +43,13 @@ export default defineConfig({
       url: `http://localhost:${APP_PORT}`,
       reuseExistingServer: false, // 개발 서버가 떠 있어도 그걸 빌드한 앱으로 착각하지 않는다
       timeout: 300_000,
-      env: FAKE_SUPABASE,
+      // 구글 연결 시작 라우트가 열리도록 가짜 구글 값을 준다(실제 구글에는 닿지 않는다). 세션 쿠키 시험용(session.spec.ts)
+      env: {
+        ...FAKE_SUPABASE,
+        GOOGLE_CLIENT_ID: "e2e-google-id",
+        GOOGLE_CLIENT_SECRET: "e2e-google-secret",
+        TOKEN_ENCRYPTION_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      },
     },
     {
       // 빌드가 끝나 앱이 뜬 뒤에 개발 서버를 시작한다 (같은 .next를 동시에 쓰지 않게)

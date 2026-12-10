@@ -18,7 +18,16 @@ import { copyToMine, daysLeft, SHARE_MESSAGES, type SharedNotice as SharedNotice
 type Tab = "cards" | "source";
 const NO_FLASH: ReadonlySet<string> = new Set();
 
-export function SharedNotice({ notice, expiresAt }: { notice: SharedNoticeData; expiresAt: string }) {
+export function SharedNotice({
+  notice,
+  expiresAt,
+  ownNoticeId,
+}: {
+  notice: SharedNoticeData;
+  expiresAt: string;
+  /** 내가 공유한 공지를 내가 열었을 때만 있다 */
+  ownNoticeId?: string;
+}) {
   const router = useRouter();
   const wide = useMediaQuery("(min-width: 640px)", true);
   const [tab, setTab] = useState<Tab>("cards");
@@ -68,9 +77,18 @@ export function SharedNotice({ notice, expiresAt }: { notice: SharedNoticeData; 
             읽기 전용 · {days > 0 ? `${days}일 뒤에 사라져요` : "곧 사라져요"}
           </p>
         </div>
-        <Button size="sm" onClick={() => void addToMine()} disabled={adding}>
-          {adding ? "담는 중이에요" : "내 목록에 담기"}
-        </Button>
+        {ownNoticeId ? (
+          <Link
+            href={`/notice/${ownNoticeId}`}
+            className={`inline-flex h-9 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-white hover:bg-ink-2 ${focusRing}`}
+          >
+            내 공지예요 · 열기
+          </Link>
+        ) : (
+          <Button size="sm" onClick={() => void addToMine()} disabled={adding}>
+            {adding ? "담는 중이에요" : "내 목록에 담기"}
+          </Button>
+        )}
       </header>
       {error && (
         <p role="alert" className="shrink-0 bg-risk-s px-4 py-2 text-[13px] font-semibold text-ink sm:px-6">
