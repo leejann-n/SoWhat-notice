@@ -59,7 +59,7 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
 1. **데이터베이스 만들기**: SQL은 파일 경로가 아니라 **내용**을 붙여 넣어야 실행돼요. 아래 순서로 파일마다 반복해요.
    1. 저장소의 `supabase/migrations/001_init.sql`을 편집기에서 열어 **내용 전체를 복사**해요(`Ctrl+A` → `Ctrl+C`).
    2. Supabase **SQL Editor → New query**에 **붙여 넣고**(`Ctrl+V`) **Run**을 눌러요. 파일 이름이나 경로를 쓰면 안 돼요.
-   3. `Success`가 나오면 다음 파일로 가요: `002_items_unique_id.sql`, `003_calendar_sync.sql` 순서대로(번호 순서, 여러 번 실행해도 괜찮아요). 003은 구글 캘린더 동기화 상태 열을 더해요.
+   3. `Success`가 나오면 다음 파일로 가요: `002_items_unique_id.sql`, `003_calendar_sync.sql`, `004_share_expiry.sql` 순서대로(번호 순서, 여러 번 실행해도 괜찮아요). 004는 공유 링크의 만료 시각 열을 더해요. **이미 001~003을 실행했다면 004만** 파일을 열어 내용 전체를 복사해 SQL Editor에 붙여 넣고 Run을 누르면 돼요. 004를 실행하기 전에는 [공유]가 "공유하지 못했어요"로 실패해요. 003은 구글 캘린더 동기화 상태 열을 더해요.
 2. **보안 확인**: `supabase/tests/rls.sql` 파일의 **내용 전체를 복사해** 새 쿼리에 붙여 넣고 **Run**을 눌러요. 결과에 `RLS OK`가 나오면 통과예요(데이터는 남지 않아요). 오류가 나면 그 문구를 알려 주세요.
 3. **로그인 주소 등록**: **Authentication → URL Configuration**에서
    - **Site URL**: `https://sowhat-notice.vercel.app`

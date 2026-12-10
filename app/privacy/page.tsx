@@ -77,6 +77,11 @@ export default function PrivacyPage() {
           <List>
             <li>추측할 수 없는 구독 주소를 저장해요. 이 주소를 아는 사람은 내 마감 일정을 볼 수 있어요. 설정에서 언제든 다시 만들 수 있어요.</li>
           </List>
+          <p className="pt-2 font-semibold text-ink">공유 링크를 만들면</p>
+          <List>
+            <li>링크를 가진 누구나 그 공지의 원문과 정리한 카드를 볼 수 있어요. 내 메모와 완료 표시는 보이지 않아요.</li>
+            <li>링크는 만든 지 30일 뒤에 사라지고, 결과 화면의 [공유]에서 [공유 중지]를 누르면 바로 닫혀요.</li>
+          </List>
         </Section>
 
         <Section id="purpose" title="2. 이용 목적">

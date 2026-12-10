@@ -40,4 +40,5 @@ export const noticeSchema: z.ZodType<Notice> = z.object({
   updatedAt: z.string(),
   source: z.enum(["text", "image", "pdf", "docx"]),
   shareId: z.string().optional(),
+  shareExpiresAt: z.string().optional(),
 });
