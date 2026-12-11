@@ -75,6 +75,16 @@ describe("설정 화면", () => {
   });
 });
 
+describe("서비스 소개 링크 (D56)", () => {
+  it("설정 맨 아래(진단 기록보다 뒤)에서 소개 화면(?tour=1)으로 간다", async () => {
+    renderScreen();
+    const link = await screen.findByRole("link", { name: "서비스 소개" });
+    expect(link).toHaveAttribute("href", "/welcome?tour=1");
+    const diag = screen.getByText("진단 기록 보기");
+    expect(diag.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe("진단 기록 보기", () => {
   it("설정 화면 맨 아래(회원 탈퇴보다 뒤)에 접힌 채로 있다", async () => {
     signedIn = user;
@@ -83,7 +93,8 @@ describe("진단 기록 보기", () => {
     const details = screen.getByText("진단 기록 보기").closest("details")!;
     expect(details.open).toBe(false);
     const main = screen.getByRole("main");
-    expect(main.lastElementChild).toBe(details);
+    expect(main.lastElementChild?.tagName).toBe("FOOTER"); // 맨 끝은 서비스 소개 링크(D56), 그 바로 앞이 진단 기록
+    expect(main.lastElementChild?.previousElementSibling).toBe(details);
     const deleteButton = screen.getByRole("button", { name: "회원 탈퇴" });
     expect(deleteButton.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

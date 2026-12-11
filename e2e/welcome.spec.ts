@@ -97,6 +97,35 @@ test("이미 공지를 추가해 본 적이 있으면(쿠키는 아직 없음) �
   await expect(page).toHaveURL(/localhost:3000\/$/);
 });
 
+test("다시 보기(D56): 홈 빈 상태의 링크로 소개가 열리고, 쓰던 사람(저장된 공지·sw_seen)도 홈으로 돌려보내지 않는다", async ({ page, context }) => {
+  await context.addCookies([{ name: "sw_seen", value: "1", url: APP }]);
+  await page.goto("/");
+  await page.getByRole("link", { name: "처음이라면 · 30초 소개 보기" }).click();
+  await expect(page).toHaveURL(/\/welcome\?tour=1$/);
+  await expect(page.getByRole("heading", { level: 1, name: "긴 공지, 쭉이가 해야 할 것만 뽑아 줘요" })).toBeVisible();
+  await page.waitForTimeout(1200); // 돌려보내는 동작이 있다면 이 안에 일어난다
+  await expect(page).toHaveURL(/\/welcome\?tour=1$/);
+  await page.getByRole("link", { name: "내 공지 추가하기" }).click(); // 두 버튼은 그대로 동작한다
+  await expect(page).toHaveURL(/\/new$/);
+});
+
+test("다시 보기(D56): 저장된 공지가 있는 사람도 바닥글의 '서비스 소개'로 소개를 볼 수 있다", async ({ page, context }) => {
+  await context.addCookies([{ name: "sw_seen", value: "1", url: APP }]);
+  await page.addInitScript((data) => {
+    if (sessionStorage.getItem("e2e:seeded")) return;
+    sessionStorage.setItem("e2e:seeded", "1");
+    localStorage.setItem("sowhat:v1:notices", JSON.stringify(data));
+  }, [notice]);
+  await page.goto("/");
+  await page.getByRole("link", { name: "서비스 소개" }).click();
+  await expect(page).toHaveURL(/\/welcome\?tour=1$/);
+  await page.waitForTimeout(1200);
+  await expect(page).toHaveURL(/\/welcome\?tour=1$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("긴 공지, 쭉이가 해야 할 것만 뽑아 줘요");
+  await page.getByRole("button", { name: "이미 쓰고 있어요 · 로그인" }).click(); // 로그인 링크도 그대로 동작한다
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
 test("[예시로 바로 해 보기]는 예시가 채워진 새 공지로, [내 공지 추가하기]는 빈 새 공지로 간다. 둘 다 sw_seen을 심는다", async ({ page }) => {
   await page.goto("/welcome");
   await page.getByRole("link", { name: "예시로 바로 해 보기" }).click();

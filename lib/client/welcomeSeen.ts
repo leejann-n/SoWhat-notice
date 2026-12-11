@@ -2,6 +2,14 @@
 import { WELCOME_COOKIE, hasLoginCookie, supabaseAuthCookieNames } from "@/lib/core/welcome";
 import { getLocalRepository } from "@/lib/store";
 
+/** [이미 쓰고 있어요 · 로그인]을 눌렀다고 WelcomeGate에 알리는 이벤트 이름 (다시 보기 중에도 로그인이 끝나면 홈으로 보내려고) */
+export const LOGIN_ASKED_EVENT = "sowhat:welcome-login-asked";
+
+/** 소개를 다시 보러 온 주소(`/welcome?tour=1`, D56)인가 */
+export function isTourVisit(): boolean {
+  return new URLSearchParams(window.location.search).get("tour") === "1";
+}
+
 const FOUR_HUNDRED_DAYS = 400 * 24 * 60 * 60;
 
 /** 소개를 거쳤거나 쓰던 사람이라고 표시한다. 홈(`/`)의 리다이렉트가 이 쿠키를 본다 */

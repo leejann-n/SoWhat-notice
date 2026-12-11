@@ -92,6 +92,16 @@ describe("개인정보처리방침 링크", () => {
   });
 });
 
+describe("서비스 소개 링크 (D56)", () => {
+  it("개인정보처리방침 옆 바닥글에 있다(빈 상태·공지가 있을 때 모두)", async () => {
+    render(<HomeScreen />);
+    await screen.findByText("긴 공지는 쭉이한테 맡기고, 해야 할 것만 보세요");
+    const about = screen.getByRole("link", { name: "서비스 소개" });
+    expect(about).toHaveAttribute("href", "/welcome?tour=1");
+    expect(about.closest("footer")).toBe(screen.getByRole("link", { name: "개인정보처리방침" }).closest("footer"));
+  });
+});
+
 describe("인사와 요약 (7.1)", () => {
   it("오늘 남은 일이 있으면 개수를, 게스트는 이름 없이 알려 준다", async () => {
     await seed(

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SaveHint } from "@/components/auth/SaveHint";
 import { PrivacyLink } from "@/components/PrivacyLink";
+import { TourLink } from "@/components/TourLink";
 import { BottomSheet, Skeleton, Toast } from "@/components/ui";
 import { CalendarMenu } from "@/components/notice/CalendarMenu";
 import { MemoActions, MemoBody } from "@/components/notice/MemoBody";
@@ -289,7 +290,10 @@ export function HomeScreen({ name }: { name?: string }) {
 
         <footer className="flex flex-col items-center gap-3 pt-6 text-center">
           {!loading && !empty && <ClearAll />}
-          <PrivacyLink />
+          <div className="flex items-center gap-4">
+            <PrivacyLink />
+            <TourLink />
+          </div>
         </footer>
       </main>
       <BottomTabBar />
