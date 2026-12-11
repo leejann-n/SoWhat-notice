@@ -14,6 +14,7 @@ import { createStagePacer, type StagePacer } from "@/lib/client/stagePacer";
 import { FileReadError, readFile } from "@/lib/files";
 import { resizeImage } from "@/lib/client/resizeImage";
 import { todayInSeoul } from "@/lib/core/dates";
+import { LINK_ONLY_MESSAGE, parseShare, stripShareParams } from "@/lib/core/share";
 import { nanoid } from "nanoid";
 import { exampleBResult } from "@/lib/exampleResult";
 import { EXAMPLE_B } from "@/lib/examples";
@@ -49,6 +50,7 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
   const [stage, setStage] = useState<Stage>("read");
   const [error, setError] = useState<string | null>(null);
   const [confirmOver, setConfirmOver] = useState(false);
+  const [shared, setShared] = useState<"text" | "linkOnly" | null>(null); // 다른 앱의 [공유]로 열렸을 때 (D57)
 
   const textarea = useRef<HTMLTextAreaElement>(null);
   const running = useRef<AbortController | null>(null);
@@ -65,6 +67,20 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
       (mode === "file" && picked !== null && !fileBusy));
   // 글로 보내는 입력(붙여 넣은 글, 글자로 읽은 파일)은 "글자 읽기" 단계를 건너뛴다
   const textLike = mode === "text" || (mode === "file" && picked?.reading.kind === "text");
+
+  // 다른 앱의 [공유]로 열렸으면(/new?text=&title=&url=) 입력칸에 채운다. 자동으로 분석하지 않는다.
+  // 서버를 거치지 않고 브라우저에서만 읽고, 채운 뒤에는 주소창에서 공유 내용을 지워 새로고침·방문 기록에 남지 않게 한다 (D57)
+  useEffect(() => {
+    const received = parseShare(window.location.search);
+    if (received.kind === "none") return;
+    // 서버 렌더링 때는 주소창을 알 수 없어서(hydration 불일치) 마운트 뒤에 한 번만 읽어 채운다
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (received.kind === "text") setText(received.text);
+    setShared(received.kind);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    const { pathname, search, hash } = window.location;
+    window.history.replaceState(window.history.state, "", pathname + stripShareParams(search) + hash);
+  }, []);
 
   // 화면에 들어오면, 그리고 입력 화면으로 돌아올 때마다 입력란에 포커스
   useEffect(() => {
@@ -263,8 +279,14 @@ export function NewNotice({ initialExample = false }: { initialExample?: boolean
       )}
 
       <div className="mt-4">
+        {shared === "linkOnly" && (
+          <p role="status" className="mb-3 rounded-[10px] border border-field bg-surface px-4 py-3 text-[15px] break-keep">
+            {LINK_ONLY_MESSAGE}
+          </p>
+        )}
         {mode === "text" && (
           <>
+            {shared === "text" && <p className="mb-1.5 text-[13px] text-muted">공유로 받은 내용이에요</p>}
             <textarea
               ref={textarea}
               aria-label="공지 글"
