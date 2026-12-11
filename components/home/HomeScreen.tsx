@@ -12,6 +12,7 @@ import { MemoPanel } from "@/components/notice/MemoPanel";
 import { AUTOSAVE_MS } from "@/hooks/useNoticeDraft";
 import { useNotices } from "@/hooks/useNotices";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { rememberHomeHint } from "@/lib/client/homeHint";
 import { todayInSeoul } from "@/lib/core/dates";
 import {
   filterEntries,
@@ -216,6 +217,11 @@ export function HomeScreen({ name }: { name?: string }) {
 
   const empty = !loading && notices.length === 0;
 
+  // 다음 방문의 첫 화면 뼈대를 고르는 힌트 (D58)
+  useEffect(() => {
+    if (!loading && !error) rememberHomeHint(notices.length === 0);
+  }, [loading, error, notices.length]);
+
   return (
     <>
       <TopNav />
@@ -238,15 +244,16 @@ export function HomeScreen({ name }: { name?: string }) {
           </p>
         )}
 
+        {/* 서버 HTML의 첫 화면 뼈대 (D58): 공지가 없는 사람용(진짜 빈 상태와 같은 요소)과 있는 사람용 중 하나만 보인다 */}
+        {(loading || empty) && <HomeEmpty loading={loading} />}
+
         {loading && (
-          <div aria-busy="true" aria-label="불러오는 중이에요" className="space-y-4">
-            <Skeleton className="h-16 w-2/3" />
+          <div data-home-shell="data" aria-busy="true" aria-label="불러오는 중이에요" className="space-y-4">
+            <Greeting text="오늘 할 일을 확인하고 있어요" />
             <Skeleton className="h-28 w-full" />
             <Skeleton className="h-40 w-full" />
           </div>
         )}
-
-        {empty && <HomeEmpty />}
 
         {!loading && !empty && (
           <>

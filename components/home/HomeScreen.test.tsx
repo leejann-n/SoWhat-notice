@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NoticeResult } from "@/components/notice/NoticeResult";
 import type { Item, ItemType, Notice } from "@/lib/core/types";
@@ -89,6 +90,56 @@ describe("개인정보처리방침 링크", () => {
     await screen.findByText("신청하기");
     expect(screen.getByRole("link", { name: "개인정보처리방침" })).toHaveAttribute("href", "/privacy");
     expect(screen.getByRole("button", { name: /모든 데이터 지우기/ })).toBeInTheDocument();
+  });
+});
+
+describe("첫 화면 뼈대: 서버 HTML에 제목이 이미 있다 (D58)", () => {
+  const TITLE = "긴 공지는 쭉이한테 맡기고, 해야 할 것만 보세요";
+
+  it("서버가 그린 HTML(자바스크립트 없이)에 빈 상태 제목이 h1로 들어 있고, 사용자 데이터는 쓰지 않는다", () => {
+    const html = renderToString(<HomeScreen />);
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${TITLE}</h1>`));
+    expect(html).toContain('data-home-shell="empty"');
+    expect(html).toContain("data-loading"); // 불러오는 동안의 뼈대라는 표시
+  });
+
+  it("'데이터 있음' 뼈대도 같이 들어 있다: 고정 문구 h1 하나(진짜 인사는 데이터가 온 뒤에 바꾼다)", () => {
+    const html = renderToString(<HomeScreen />);
+    expect(html).toContain('data-home-shell="data"');
+    expect(html).toContain("오늘 할 일을 확인하고 있어요");
+    expect(html).toContain('aria-busy="true"');
+  });
+
+  it("공지가 없으면 뼈대가 그대로 진짜 빈 상태가 된다(같은 요소, loading 표시만 사라짐)", async () => {
+    render(<HomeScreen />);
+    const h1 = screen.getByRole("heading", { level: 1, name: TITLE });
+    const shell = document.querySelector('[data-home-shell="empty"]')!;
+    expect(shell).toHaveAttribute("data-loading");
+    await waitFor(() => expect(shell).not.toHaveAttribute("data-loading"));
+    expect(screen.getByRole("heading", { level: 1, name: TITLE })).toBe(h1); // 다시 그리지 않는다(LCP 재측정·깜빡임 방지)
+    expect(document.querySelector('[data-home-shell="data"]')).toBeNull();
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+  });
+
+  it("공지가 있으면 뼈대는 사라지고 진짜 인사만 남는다", async () => {
+    await seed(notice("n1", "특강 안내", [item("신청하기", "deadline", { date: "2026-12-10" })]));
+    render(<HomeScreen />);
+    await screen.findByText("신청하기");
+    expect(document.querySelector("[data-home-shell]")).toBeNull();
+    expect(screen.queryByText(TITLE)).toBeNull();
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+  });
+
+  it("불러온 뒤 다음 방문의 뼈대를 고르도록 힌트를 남긴다", async () => {
+    render(<HomeScreen />);
+    await waitFor(() => expect(localStorage.getItem("sowhat:home")).toBe("empty"));
+  });
+
+  it("공지가 있으면 힌트는 data", async () => {
+    await seed(notice("n1", "특강 안내", [item("신청하기", "deadline", { date: "2026-12-10" })]));
+    render(<HomeScreen />);
+    await screen.findByText("신청하기");
+    expect(localStorage.getItem("sowhat:home")).toBe("data");
   });
 });
 
