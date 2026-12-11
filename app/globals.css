@@ -73,6 +73,12 @@
     "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
+/* 홈 첫 화면 뼈대 (D58): <head>의 스크립트가 <html data-home>에 empty|data를 쓴다. 서버 HTML에는 둘 다 있고 하나만 보인다 */
+html:not([data-home="data"]) [data-home-shell="data"],
+html[data-home="data"] [data-home-shell="empty"][data-loading] {
+  display: none;
+}
+
 /* 숫자(D-day·시각): 13/700 + tabular-nums */
 @utility num {
   font-size: 13px;
