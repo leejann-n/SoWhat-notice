@@ -6,6 +6,7 @@ import type { ChatDataSource } from "@/lib/chat/source";
 import {
   describeToday,
   searchItems,
+  refuseWithoutEvidence,
   settleAnswer,
   verifyAnswer,
   type ChatAnswer,
@@ -240,7 +241,7 @@ export interface AnswerOptions {
  * 질문 하나에 답한다: AI → 코드 검증(FR-37) → 날짜가 다르면 1회 다시 → 그래도 다르면 문장 대체.
  * 돌려주는 값은 검증을 마친 것뿐이다. 카드의 날짜·문장은 화면이 저장된 데이터로 그린다.
  */
-export async function answerQuestion(options: AnswerOptions): Promise<{ answer: ChatAnswer; regenerated: boolean }> {
+export async function answerQuestion(options: AnswerOptions): Promise<{ answer: ChatAnswer; regenerated: boolean; refused: boolean }> {
   const items = await options.source.items();
   const attempt = async (hint = ""): Promise<VerifiedAnswer> => {
     const { answer, read } = await runWithFallback({ ...options, items, question: options.question + hint });
@@ -258,5 +259,6 @@ export async function answerQuestion(options: AnswerOptions): Promise<{ answer: 
       if (!(error instanceof AiError)) throw error;
     }
   }
-  return { answer: settleAnswer(verified), regenerated };
+  const { answer, replaced } = refuseWithoutEvidence(settleAnswer(verified)); // D55
+  return { answer, regenerated, refused: replaced };
 }

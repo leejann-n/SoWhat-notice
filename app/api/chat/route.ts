@@ -91,7 +91,7 @@ function stream(body: ChatRequest, source: ChatDataSource, requestSignal: AbortS
       };
       const entry = { chars: body.question.length, turns: body.history.length / 2, items: body.items?.length ?? 0 };
       try {
-        const { answer, regenerated } = await answerQuestion({
+        const { answer, regenerated, refused } = await answerQuestion({
           question: body.question,
           history: body.history,
           source,
@@ -100,6 +100,7 @@ function stream(body: ChatRequest, source: ChatDataSource, requestSignal: AbortS
           onStage: (stage) => emit({ stage }),
         });
         emit({ stage: "done", result: answer });
+        if (refused) console.info("[chat] 근거 없음 → 거절 문구로 대체"); // 질문·답 내용은 남기지 않는다
         log({
           ok: true,
           regenerated,

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHAT_ERRORS, type ChatEvent } from "@/lib/chat/protocol";
-import { CHECK_CARDS_TEXT, NOT_FOUND_TEXT, OFF_TOPIC_TEXT, type ItemLite } from "@/lib/core/chat";
+import { CHECK_CARDS_TEXT, NOT_FOUND_HINT, NOT_FOUND_TEXT, OFF_TOPIC_TEXT, type ItemLite } from "@/lib/core/chat";
 import { POST } from "./route";
 
 const create = vi.hoisted(() => vi.fn());
@@ -294,11 +294,11 @@ describe("'참고' 카드 검사 (D40)", () => {
   });
   it("가장 가까운 마감이 아니면 카드와 '참고' 문장을 뺀다", async () => {
     create.mockResolvedValueOnce(withReference(TEXT, ["d1"], "period", "d1"));
-    expect(done(await ask({ question: "다음 달 뭐 있어?" }))).toEqual({ text: "이번 주 항목은 없어요.", item_ids: [], citations: [] });
+    expect(done(await ask({ question: "다음 달 뭐 있어?" }))).toEqual({ text: `${NOT_FOUND_TEXT}. ${NOT_FOUND_HINT}`, item_ids: [], citations: [] }); // D55: 카드가 0개가 되면 문장도 거절 문구로
   });
   it("주제 질문에는 참고 카드를 붙이지 않는다", async () => {
     create.mockResolvedValueOnce(withReference("시험은 없어요. 참고로 가장 가까운 마감이에요.", ["d2"], "topic", "d2"));
-    expect(done(await ask({ question: "시험 언제야?" }))).toEqual({ text: "시험은 없어요.", item_ids: [], citations: [] });
+    expect(done(await ask({ question: "시험 언제야?" }))).toEqual({ text: `${NOT_FOUND_TEXT}. ${NOT_FOUND_HINT}`, item_ids: [], citations: [] }); // D55
   });
 });
 
@@ -345,5 +345,39 @@ describe("회원 경로 (STEP 10)", () => {
     for (let i = 0; i < 31; i++) statuses.push((await POST(request({}, `10.9.9.${i}`))).status); // IP는 매번 다르다
     expect(statuses.at(-1)).toBe(CHAT_ERRORS.RATE_LIMITED.status);
     expect(statuses.slice(0, 30).every((s) => s === 200)).toBe(true);
+  });
+});
+
+describe("근거 없는 답은 코드가 거절 문구로 바꾼다 (D55)", () => {
+  const REPLACED = "[chat] 근거 없음 → 거절 문구로 대체";
+  const refused = { text: `${NOT_FOUND_TEXT}. ${NOT_FOUND_HINT}`, item_ids: [], citations: [] };
+
+  it("카드 0개 + 단정 문장 → 정해진 거절 문구와 안내 한 줄, 로그에 대체 기록(질문·답 내용 없음)", async () => {
+    create.mockResolvedValueOnce(search({ keyword: "시험" }));
+    create.mockResolvedValueOnce(answer("추가한 공지에서 시험 일정은 찾지 못했어요. 다음 달 시험은 없어요."));
+    const result = done(await ask({ question: "비밀 질문 다음 달 시험 언제야?" }));
+    expect(result).toEqual(refused);
+    expect(result.text).not.toMatch(/없어요/);
+    expect(logs).toContain(REPLACED);
+    expect(logs.join("")).not.toMatch(/비밀|시험 일정/);
+  });
+
+  it("카드가 있으면 문장을 그대로 두고 대체 로그도 없다", async () => {
+    create.mockResolvedValueOnce(answer("과제는 12/11 23:59까지예요", ["d1"]));
+    const result = done(await ask());
+    expect(result).toEqual({ text: "과제는 12/11 23:59까지예요", item_ids: ["d1"], citations: [] });
+    expect(logs).not.toContain(REPLACED);
+  });
+
+  it("카드를 냈지만 검증(없는 항목 id)에서 모두 빠져 0개가 되면 거절 문구로 바꾼다", async () => {
+    create.mockResolvedValueOnce(answer("시험은 3층 강당에서 봐요", ["ghost-1", "ghost-2"]));
+    expect(done(await ask())).toEqual(refused);
+    expect(logs).toContain(REPLACED);
+  });
+
+  it("이미 정해진 거절 문구면 그대로 두고 로그도 없다", async () => {
+    create.mockResolvedValueOnce(answer(NOT_FOUND_TEXT));
+    expect(done(await ask())).toEqual({ text: NOT_FOUND_TEXT, item_ids: [], citations: [] });
+    expect(logs).not.toContain(REPLACED);
   });
 });

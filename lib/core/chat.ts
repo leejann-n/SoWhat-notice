@@ -7,6 +7,8 @@ import type { Item, ItemType, Notice } from "./types";
 export const NOT_FOUND_TEXT = "추가한 공지에서 찾지 못했어요";
 export const OFF_TOPIC_TEXT = "저는 추가한 공지에 대해서만 답할 수 있어요";
 export const CHECK_CARDS_TEXT = "아래 카드를 확인해 주세요";
+/** 거절 문구 뒤에 붙이는 안내. 있다/없다를 단정하지 않는다 (D55) */
+export const NOT_FOUND_HINT = "공지에 없는 일정은 원래 일정표나 담당자에게 확인해 주세요.";
 
 /** 챗봇이 보는 항목 요약 (게스트는 브라우저가 보낸다) */
 export interface ItemLite {
@@ -218,6 +220,18 @@ export function settleAnswer(verified: VerifiedAnswer): ChatAnswer {
   const { badDates, ...answer } = verified;
   if (badDates.length === 0) return answer;
   return { ...answer, text: answer.item_ids.length > 0 ? CHECK_CARDS_TEXT : NOT_FOUND_TEXT };
+}
+
+/**
+ * 근거 없는 답 막기 (D55). 검증을 통과한 카드와 인용이 모두 0개인 답은 모델이 쓴 문장을 보여 주지 않는다.
+ * 정해진 거절 문구(그 문구 그대로면 손대지 않는다)로 바꾸고, 못 찾은 경우에는 안내 한 줄을 덧붙인다.
+ * "다음 달 시험은 없어요"처럼 존재를 단정하는 말은 근거가 없으므로 어떤 경우에도 남기지 않는다.
+ */
+export function refuseWithoutEvidence(answer: ChatAnswer): { answer: ChatAnswer; replaced: boolean } {
+  if (answer.item_ids.length > 0 || answer.citations.length > 0) return { answer, replaced: false };
+  if (answer.text === NOT_FOUND_TEXT || answer.text === OFF_TOPIC_TEXT) return { answer, replaced: false };
+  const text = answer.text.startsWith(OFF_TOPIC_TEXT) ? OFF_TOPIC_TEXT : `${NOT_FOUND_TEXT}. ${NOT_FOUND_HINT}`;
+  return { answer: { ...answer, text }, replaced: true };
 }
 
 // ── 화면: 출처 칩 ────────────────────────────────────────────────────────
