@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "eval": "tsx eval/run.ts",
-    "eval:chat": "tsx eval/chat/run.ts"
+    "eval:chat": "tsx eval/chat/run.ts",
+    "screenshots": "tsx scripts/screenshots/capture.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
