@@ -67,9 +67,9 @@
   }
 }
 
-/* Pretendard는 app/layout.tsx에서 next/font/local로 불러온다 (--font-pretendard) */
+/* Pretendard는 app/layout.tsx에서 next/font/local로 불러온다 (--font-pretendard: 앱 문구용 작은 조각, --font-pretendard-rest: 나머지 글자) */
 @theme inline {
-  --font-sans: var(--font-pretendard), "Pretendard Variable", Pretendard, system-ui, -apple-system,
+  --font-sans: var(--font-pretendard), var(--font-pretendard-rest), "Pretendard Variable", Pretendard, system-ui, -apple-system,
     "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 

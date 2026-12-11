@@ -15,7 +15,8 @@
     "eval:chat": "tsx eval/chat/run.ts",
     "eval:ocr": "tsx eval/ocr/run.ts",
     "screenshots": "tsx scripts/screenshots/capture.ts",
-    "brand": "tsx scripts/brand/build.ts"
+    "brand": "tsx scripts/brand/build.ts",
+    "fonts": "python scripts/fonts/subset.py && node scripts/fonts/woff2.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
@@ -52,6 +53,7 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wawoff2": "^2.0.1"
   }
 }

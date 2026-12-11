@@ -35,7 +35,7 @@
 - 유형은 반드시 **색 + 글자 라벨**로 함께 구분한다.
 
 ## 2. 글꼴
-- Pretendard (웹 폰트, `next/font/local` 또는 CDN)
+- Pretendard (웹 폰트, `next/font/local`로 자체 호스팅. 쓰는 글자·굵기만 남긴 서브셋이라 새 글자가 생기면 `npm run fonts`, QUALITY.md 2-1장)
 - 크기: 화면 제목 24/800 · 섹션 18/700 · 카드 문장 15/600 · 본문·원문 15/400(줄 간격 1.8) · 보조 13/400 · D-day·시각 13/700(`tabular-nums`)
 
 ## 3. 모양
