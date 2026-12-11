@@ -7,10 +7,13 @@ import {
   itemForCitation,
   mismatchedDates,
   NOT_FOUND_TEXT,
+  OFF_TOPIC_TEXT,
   searchItems,
   selectRelevantNotices,
   sourceChips,
   settleAnswer,
+  refuseWithoutEvidence,
+  NOT_FOUND_HINT,
   suggestQuestions,
   toItemLites,
   verifyAnswer,
@@ -299,5 +302,38 @@ describe("dropInvalidReference (D40)", () => {
     const v = verifyAnswer(raw({ query_kind: "topic" }), items, [], TODAY);
     expect(v.item_ids).toEqual([]);
     expect(v.text).toBe("이번 주에 낼 건 없어요.");
+  });
+});
+
+describe("refuseWithoutEvidence (D55)", () => {
+  it("카드·인용이 0개인데 모델이 단정 문장을 썼으면 정해진 거절 문구 + 안내 한 줄로 바꾼다(존재를 단정하지 않는다)", () => {
+    const { answer, replaced } = refuseWithoutEvidence({ text: "추가한 공지에서 시험 일정은 찾지 못했어요. 다음 달 시험은 없어요.", item_ids: [], citations: [] });
+    expect(replaced).toBe(true);
+    expect(answer.text).toBe(`${NOT_FOUND_TEXT}. ${NOT_FOUND_HINT}`);
+    expect(answer.text.startsWith(NOT_FOUND_TEXT)).toBe(true);
+    expect(answer.text).not.toMatch(/없어요|없습니다/);
+    expect(answer.item_ids).toEqual([]);
+  });
+  it("완전히 엉뚱한 문장도 같다", () => {
+    expect(refuseWithoutEvidence({ text: "시험은 1월 5일이에요", item_ids: [], citations: [] }).answer.text).toBe(`${NOT_FOUND_TEXT}. ${NOT_FOUND_HINT}`);
+  });
+  it("카드가 있으면 그대로 둔다", () => {
+    const answer = { text: "12/11이에요", item_ids: ["d1"], citations: [] };
+    expect(refuseWithoutEvidence(answer)).toEqual({ answer, replaced: false });
+  });
+  it("인용만 있어도(카드 0개) 그대로 둔다", () => {
+    const answer = { text: "원문에 있어요", item_ids: [], citations: [{ notice_id: "n1", quote: "늦으면 감점입니다" }] };
+    expect(refuseWithoutEvidence(answer)).toEqual({ answer, replaced: false });
+  });
+  it("이미 정해진 거절 문구 그대로면 바꾸지 않는다(대체로 세지 않는다)", () => {
+    for (const text of [NOT_FOUND_TEXT, OFF_TOPIC_TEXT]) {
+      const answer = { text, item_ids: [], citations: [] };
+      expect(refuseWithoutEvidence(answer)).toEqual({ answer, replaced: false });
+    }
+  });
+  it("공지와 무관한 질문의 거절 문구에 말이 붙었으면 그 거절 문구만 남긴다(안내 줄 없음)", () => {
+    const { answer, replaced } = refuseWithoutEvidence({ text: `${OFF_TOPIC_TEXT}. 날씨는 맑아요`, item_ids: [], citations: [] });
+    expect(replaced).toBe(true);
+    expect(answer.text).toBe(OFF_TOPIC_TEXT);
   });
 });
