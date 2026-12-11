@@ -175,3 +175,68 @@ describe("로그인 결과 알림 (FR-25 예외)", () => {
     expect(sessionStorage.getItem("sowhat:flash")).toBe("로그인을 취소했어요. 저장한 공지는 그대로예요");
   });
 });
+
+describe("진단 기록: 로그인 풀림 조사용 (FR-12)", () => {
+  type Handler = (event: string, session: unknown) => void;
+  let emit: Handler;
+  const log = () => JSON.parse(localStorage.getItem("sw-auth-diag:log") ?? "[]") as Record<string, unknown>[];
+
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_BUILD_ID", "abc1234-9fK2xQ");
+    auth.onAuthStateChange.mockImplementation((handler: Handler) => {
+      emit = handler;
+      return { data: { subscription: { unsubscribe: vi.fn() } } };
+    });
+    document.cookie.split(";").forEach((c) => (document.cookie = `${c.split("=")[0].trim()}=; max-age=0; path=/`));
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("onAuthStateChange의 모든 이벤트를 쿠키 수·빌드 id와 함께 남기고, 세션 내용은 남기지 않는다", async () => {
+    document.cookie = "sb-x-auth-token.0=aaa; path=/";
+    document.cookie = "sb-x-auth-token.1=bbb; path=/";
+    render(<AuthProvider><p>화면</p></AuthProvider>);
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalled());
+    const secret = { access_token: "SECRET-TOKEN", user: member };
+    for (const event of ["INITIAL_SESSION", "SIGNED_IN", "TOKEN_REFRESHED", "USER_UPDATED", "SIGNED_OUT"]) emit(event, event === "SIGNED_OUT" ? null : secret);
+    const entries = log().filter((e) => e.kind === "auth_event");
+    expect(entries.map((e) => e.event)).toEqual(["INITIAL_SESSION", "SIGNED_IN", "TOKEN_REFRESHED", "USER_UPDATED", "SIGNED_OUT"]);
+    expect(entries[0]).toMatchObject({ cookies: 2, build: "abc1234-9fK2xQ", hasSession: true });
+    expect(entries[4]).toMatchObject({ hasSession: false });
+    const stored = localStorage.getItem("sw-auth-diag:log")! + localStorage.getItem("sw-auth-diag:last")!;
+    expect(stored).not.toContain("SECRET-TOKEN");
+    expect(stored).not.toContain("kim@example.com");
+    expect(stored).not.toContain("u1");
+  });
+
+  it("이벤트를 남겨도 화면의 로그인 상태 처리는 그대로다", async () => {
+    render(<AuthProvider><AccountMenu /></AuthProvider>);
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalled());
+    emit("SIGNED_IN", { user: member });
+    expect(await screen.findByRole("button", { name: "내 계정 메뉴" })).toBeInTheDocument();
+  });
+
+  it("[로그아웃] 버튼 뒤의 SIGNED_OUT은 사용자가 누른 것으로, 그냥 온 SIGNED_OUT은 아닌 것으로 남긴다", async () => {
+    session(member);
+    auth.signOut.mockImplementation(async () => {
+      emit("SIGNED_OUT", null);
+      return {};
+    });
+    render(<AuthProvider><AccountMenu /></AuthProvider>);
+    await userEvent.click(await screen.findByRole("button", { name: "내 계정 메뉴" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "로그아웃" }));
+    await waitFor(() => expect(log().some((e) => e.event === "SIGNED_OUT")).toBe(true));
+    expect(log().find((e) => e.event === "SIGNED_OUT")).toMatchObject({ userInitiated: true });
+    expect(log().find((e) => e.event === "SIGNED_OUT")).not.toHaveProperty("refresh");
+
+    localStorage.clear();
+    emit("SIGNED_OUT", null);
+    expect(log().find((e) => e.event === "SIGNED_OUT")).toMatchObject({ userInitiated: false });
+  });
+
+  it("페이지를 열 때 직전 방문에는 쿠키가 있었는데 지금 0개면 '쿠키 사라짐'을 남긴다", async () => {
+    localStorage.setItem("sw-auth-diag:last", JSON.stringify({ cookies: 4, at: "2026-12-11T00:21:00.000Z", build: "old1234-aaaaaa" }));
+    render(<AuthProvider><p>화면</p></AuthProvider>);
+    await waitFor(() => expect(log().some((e) => e.kind === "page_load_cookies_lost")).toBe(true));
+    expect(log().find((e) => e.kind === "page_load_cookies_lost")).toMatchObject({ cookies: 0, prev: { cookies: 4, build: "old1234-aaaaaa" } });
+  });
+});

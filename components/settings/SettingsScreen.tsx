@@ -11,6 +11,8 @@ import { Button } from "@/components/ui";
 import { CalendarConnect } from "@/components/settings/CalendarConnect";
 import { CalendarSubscribe } from "@/components/settings/CalendarSubscribe";
 import { focusRing } from "@/components/ui/styles";
+import { AuthDiagnostics } from "@/components/settings/AuthDiagnostics";
+import { markUserSignOut } from "@/lib/client/authDiag";
 import { setFlash } from "@/lib/client/flash";
 import { getLocalRepository, getRepository, setActiveUser } from "@/lib/store";
 import { migrateGuestNotices } from "@/lib/store/migrate";
@@ -104,6 +106,8 @@ export function SettingsScreen() {
         <CalendarSubscribe />
 
         {user && <DeleteAccount />}
+
+        <AuthDiagnostics />
       </main>
       <BottomTabBar current="settings" />
     </>
@@ -133,6 +137,7 @@ function DeleteAccount() {
       return;
     }
     // 계정은 이미 지워졌다. 이 브라우저의 로그인 상태를 정리하고 게스트 화면으로 돌아간다
+    markUserSignOut("delete"); // 진단 기록에서 사용자가 한 일로 구분한다
     await getBrowserClient().auth.signOut({ scope: "local" }).catch(() => {});
     setActiveUser(null);
     setFlash("탈퇴했어요. 계정과 공지를 모두 지웠어요");

@@ -75,6 +75,25 @@ describe("설정 화면", () => {
   });
 });
 
+describe("진단 기록 보기", () => {
+  it("설정 화면 맨 아래(회원 탈퇴보다 뒤)에 접힌 채로 있다", async () => {
+    signedIn = user;
+    renderScreen();
+    await screen.findByText("kim@example.com", { selector: "p" }); // 로그인이 확인되면 화면이 새로 만들어진다
+    const details = screen.getByText("진단 기록 보기").closest("details")!;
+    expect(details.open).toBe(false);
+    const main = screen.getByRole("main");
+    expect(main.lastElementChild).toBe(details);
+    const deleteButton = screen.getByRole("button", { name: "회원 탈퇴" });
+    expect(deleteButton.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("비로그인에서도 보인다", async () => {
+    renderScreen();
+    expect(await screen.findByText("진단 기록 보기")).toBeInTheDocument();
+  });
+});
+
 describe("회원 탈퇴 (FR-28)", () => {
   async function openDialog() {
     signedIn = user;
@@ -95,6 +114,7 @@ describe("회원 탈퇴 (FR-28)", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
     expect(fetchMock).toHaveBeenCalledWith("/api/account/delete", { method: "POST" });
     expect(signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(JSON.parse(localStorage.getItem("sw-auth-diag:signout") ?? "null")).toMatchObject({ source: "delete" }); // 탈퇴로 끊는 것은 사용자가 한 일이다
     expect(sessionStorage.getItem("sowhat:flash")).toBe("탈퇴했어요. 계정과 공지를 모두 지웠어요");
   });
 
