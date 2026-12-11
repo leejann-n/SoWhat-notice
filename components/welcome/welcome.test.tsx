@@ -1,0 +1,95 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getLocalRepository } from "@/lib/store";
+import { makeNotice } from "@/lib/store/fixtures";
+import WelcomePage from "@/app/welcome/page";
+import { WelcomeActions } from "./WelcomeActions";
+import { WelcomeGate } from "./WelcomeGate";
+
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+vi.mock("next/link", () => ({
+  default: ({ href, children, onClick, className }: { href: string; children: React.ReactNode; onClick?: () => void; className?: string }) => (
+    <a href={href} onClick={onClick} className={className}>{children}</a>
+  ),
+}));
+
+const clearCookies = () => document.cookie.split(";").forEach((c) => (document.cookie = `${c.split("=")[0].trim()}=; max-age=0; path=/`));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  clearCookies();
+  vi.unstubAllEnvs();
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abcd1234.supabase.co");
+});
+
+describe("/welcome 페이지", () => {
+  it("h1이 서버가 그린 HTML에 그대로 있다(자바스크립트 없이 읽히는 글자): 한 줄 소개", () => {
+    render(<WelcomePage />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("긴 공지, 쭉이가 해야 할 것만 뽑아 줘요");
+  });
+
+  it("쭉이, 시연 그림, 두 버튼이 있다. main에 skip link 목적지가 있다", () => {
+    const { container } = render(<WelcomePage />);
+    expect(container.querySelector("main#main-content")).not.toBeNull();
+    expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(2); // 쭉이 + 시연
+    expect(screen.getByRole("link", { name: "예시로 바로 해 보기" })).toHaveAttribute("href", "/new?example=b");
+    expect(screen.getByRole("link", { name: "내 공지 던지기" })).toHaveAttribute("href", "/new");
+  });
+
+  it("h1은 애니메이션 대상이 아니다(첫 화면에 바로 그려진다)", () => {
+    const { container } = render(<WelcomePage />);
+    const h1 = container.querySelector("h1")!;
+    expect(h1.closest(".welcome-card, .welcome-paint")).toBeNull();
+    expect(h1.className).not.toMatch(/animate|opacity-0|invisible|hidden/);
+  });
+});
+
+describe("WelcomeActions", () => {
+  it("[예시로 바로 해 보기]를 누르면 sw_seen을 심는다", async () => {
+    render(<WelcomeActions />);
+    const link = screen.getByRole("link", { name: "예시로 바로 해 보기" });
+    link.addEventListener("click", (e) => e.preventDefault()); // jsdom에서 이동하지 않게
+    await userEvent.click(link);
+    expect(document.cookie).toContain("sw_seen=1");
+  });
+  it("[내 공지 던지기]를 눌러도 심는다", async () => {
+    render(<WelcomeActions />);
+    const link = screen.getByRole("link", { name: "내 공지 던지기" });
+    link.addEventListener("click", (e) => e.preventDefault());
+    await userEvent.click(link);
+    expect(document.cookie).toContain("sw_seen=1");
+  });
+  it("버튼 모양이다(주 버튼은 ink, 라임 배경 아님)", () => {
+    render(<WelcomeActions />);
+    expect(screen.getByRole("link", { name: "예시로 바로 해 보기" }).className).toContain("bg-ink");
+    expect(screen.getByRole("link", { name: "예시로 바로 해 보기" }).className).not.toContain("bg-lime");
+  });
+});
+
+describe("WelcomeGate: 처음 온 사람만 소개를 본다", () => {
+  it("처음 온 비로그인 사용자는 그대로 둔다(이동·쿠키 없음)", async () => {
+    render(<WelcomeGate />);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(replace).not.toHaveBeenCalled();
+    expect(document.cookie).not.toContain("sw_seen");
+  });
+  it("로그인 쿠키가 있으면 sw_seen을 심고 바로 홈으로 간다", async () => {
+    document.cookie = "sb-abcd1234-auth-token=base64-x; path=/";
+    render(<WelcomeGate />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    expect(document.cookie).toContain("sw_seen=1");
+  });
+  it("이미 공지를 던져 본 적이 있으면(저장된 공지) 홈으로 간다", async () => {
+    await getLocalRepository().save(makeNotice("a"));
+    render(<WelcomeGate />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    expect(document.cookie).toContain("sw_seen=1");
+  });
+  it("아무것도 그리지 않는다", () => {
+    const { container } = render(<WelcomeGate />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});

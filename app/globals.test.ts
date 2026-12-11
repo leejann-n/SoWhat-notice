@@ -115,4 +115,14 @@ describe("입력 요소는 field 테두리를 쓴다", () => {
     const stale = source.split(/\r?\n/).filter((line) => /(<input|<textarea|type="checkbox"|const FIELD)/.test(line) && line.includes("border-line"));
     expect(stale).toEqual([]);
   });
+
+  it("소개 시연(D52): 카드·형광펜 애니메이션은 끝난 장면이 기본 모양이고(from만 정의), 동작 줄이기에서는 꺼진다", () => {
+    expect(css).toMatch(/@keyframes welcome-split\s*{\s*from\s*{[^}]*opacity: 0/);
+    expect(css).toMatch(/@keyframes welcome-paint\s*{\s*from\s*{\s*transform: scaleX\(0\)/);
+    expect(css).not.toMatch(/@keyframes welcome-(split|paint)\s*{[^@]*\bto\s*{/);
+    expect(css).toMatch(/\.welcome-paint\s*{[^}]*transform-box: fill-box/);
+    expect(css).toMatch(/\.welcome-card\s*{[^}]*backwards/);
+    const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reduced).toMatch(/animation: none !important/);
+  });
 });
