@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { loginResultMessage } from "@/lib/auth/login";
+import { markUserSignOut, recordAuthEvent, startAuthDiagnostics } from "@/lib/client/authDiag";
 import { setFlash } from "@/lib/client/flash";
 import { markAuthReady, setActiveUser } from "@/lib/store";
 import { getBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -58,6 +59,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       markAuthReady(); // 로그인 설정이 없으면 게스트 모드로 바로 시작
       return;
     }
+    const stopDiagnostics = startAuthDiagnostics(); // 로그인 풀림 조사: 페이지를 열 때 쿠키가 사라졌는지 확인
     const client = getBrowserClient();
     const apply = (next: User | null) => {
       setActiveUser(next?.id ?? null); // 저장소를 먼저 바꾸고 나서
@@ -69,11 +71,15 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
       .getSession()
       .then(({ data }) => apply(data.session?.user ?? null))
       .catch(() => apply(null)); // 세션을 못 읽어도 게스트로 시작한다
-    const { data } = client.auth.onAuthStateChange((_event, session) => {
+    const { data } = client.auth.onAuthStateChange((event, session) => {
       // 콜백 안에서 다른 Supabase 호출을 기다리지 않는다. 상태만 바꾼다
+      recordAuthEvent(event, Boolean(session)); // 세션 내용은 넘기지 않는다
       apply(session?.user ?? null);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      data.subscription.unsubscribe();
+      stopDiagnostics();
+    };
   }, [configured]);
 
   // /auth/callback이 돌려보낸 결과(?login=expired|cancelled|failed)를 한 번 보여 주고 주소에서 지운다
@@ -104,6 +110,7 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
         return false;
       },
       signOut: async () => {
+        markUserSignOut("button"); // 진단 기록에서 사용자가 누른 로그아웃을 가려내려고
         await getBrowserClient().auth.signOut(); // 끝나면 onAuthStateChange가 게스트로 되돌린다
       },
     }),

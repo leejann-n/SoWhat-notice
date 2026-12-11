@@ -283,3 +283,13 @@ STEP 14 배포 확인 완료와 보완 (FR-32)
 - 남은 가능성: 서버가 아니라 **브라우저 클라이언트**(`supabase-js`가 갱신 실패로 세션을 버리고 `document.cookie`로 지움)이거나, 실제 Vercel에서만 생기는 일(여러 인스턴스가 같은 갱신 토큰을 동시에 쓰는 경우 등). 서버 로그에는 브라우저 쪽 삭제가 남지 않는다.
 - 다음에 풀렸을 때 볼 것: 그 시각 Vercel 로그의 `[auth]`(`쿠키 삭제 응답`·`세션 없음`이 있으면 서버 원인, `갱신 시도`만 있고 삭제가 없으면 브라우저 쪽, 아무것도 없으면 요청이 proxy까지 오지 않은 것). 배포 직후 첫 요청의 `[auth]` 줄을 특히 본다. 필요하면 브라우저 클라이언트에도 `onAuthStateChange`의 `SIGNED_OUT` 이벤트 진단을 붙이는 것을 제안한다(이번에는 하지 않았다).
 
+로그인 풀림 4차: 브라우저 쪽 진단 기록 (2026-12-11, FR-12)
+- 배경: 로컬 재현이 안 돼서 배포 사이트에서 잡는다. 서버 로그에는 브라우저가 `document.cookie`로 지우는 경우가 남지 않으므로 브라우저에도 기록을 둔다. **동작은 바꾸지 않았다**(기록만 추가).
+- 기록(`lib/core/authDiag.ts` 순수 함수 + `lib/client/authDiag.ts` 저장): `AuthProvider`의 `onAuthStateChange` 모든 이벤트(`INITIAL_SESSION`·`SIGNED_IN`·`TOKEN_REFRESHED`·`SIGNED_OUT` 등)를 시각·세션 유무·그 순간의 `sb-` 쿠키 수·빌드 id와 함께 localStorage(`sw-auth-diag:log`)에 최근 50건만 남긴다. 토큰·이메일·사용자 id는 받지도 않고, 항목은 허용 목록(zod)으로만 만들며 읽을 때도 같은 모양으로 거른다. 키는 `sowhat:`로 시작하지 않아 게스트 데이터 비우기가 지우지 못한다.
+- `SIGNED_OUT` 구분: [로그아웃] 버튼과 회원 탈퇴는 누르기 직전에 표시를 남기고(`markUserSignOut`, 15초, 다른 탭에도 보임), 표시가 없는 `SIGNED_OUT`은 `userInitiated: false`로 남기며 **직전 갱신 요청의 HTTP 상태·오류 코드·몇 초 전인지**를 함께 붙인다. 갱신 요청은 브라우저 Supabase 클라이언트의 `global.fetch`(`diagFetch`)로 가로채 상태와 오류 코드(소문자·숫자·밑줄만 통과)만 기억하고 응답은 그대로 돌려준다. 네트워크 오류는 상태 `null`, 코드 `network_error`.
+- 페이지를 열 때(`startAuthDiagnostics`): 직전에 마지막으로 본 쿠키 수가 1개 이상이었는데 지금 0개면 `page_load_cookies_lost`를 직전 방문 시각·쿠키 수·빌드와 함께 남긴다. 마지막으로 본 값은 이벤트마다, 그리고 페이지를 숨길 때(`visibilitychange`·`pagehide`) 갱신한다. [로그아웃]처럼 이벤트로 이미 설명된 0개는 다시 "사라짐"으로 남기지 않는다.
+- 빌드 id: `next.config.ts`가 `NEXT_PUBLIC_BUILD_ID`를 만든다. Vercel에서는 `커밋 7자리-배포 id 끝 6자리`(같은 커밋을 다시 배포해도 달라짐), 로컬은 `local`. 서버 `proxy.ts`의 `[auth]` 로그 줄 끝에도 ` [빌드 <id>]`를 붙였다(Vercel 로그 검색은 그대로 `[auth]`).
+- 보기: 설정 화면 맨 아래 접힌 "진단 기록 보기"(`AuthDiagnostics`). 열 때마다 최신 기록을 읽고, 한국 시간으로 한 줄씩 보여 주며 [복사] 버튼이 있다.
+- 읽는 법: `SIGNED_OUT · 사용자가 누르지 않음 · 직전 갱신 N초 전: 400 refresh_token_not_found` → 갱신이 거절돼 브라우저가 세션을 버린 것. `직전 갱신 기록 없음`이면 갱신 없이 지워진 것. `쿠키 사라짐(페이지를 열 때 0개)`에 이벤트가 없으면 브라우저 밖(서버 응답이나 브라우저 정리)에서 지워진 것이고, 직전 방문의 빌드와 지금 빌드가 다른지 본다. 한계: 사이트 데이터를 지우면 localStorage 기록도 같이 사라진다.
+- 테스트: 순수 함수 22개, 저장·구분·갱신 결과·페이지 열 때 감지 20개, `AuthProvider` 4개(모든 이벤트, 세션 내용 미저장, 버튼 구분, 쿠키 사라짐), 보기 화면 6개와 설정 화면 배치, `getBrowserClient`의 `diagFetch` 연결, 서버 로그 빌드 id 2개.
+
