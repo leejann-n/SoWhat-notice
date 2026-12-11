@@ -4,12 +4,13 @@
 import type { CSSProperties } from "react";
 
 export const DEMO_CARDS = [
-  { type: "deadline", label: "마감", title: "신청서 내기", evidence: "12월 10일 19시까지 신청서를 내 주세요", text: "fill-deadline-t", bar: "fill-deadline" },
+  { type: "deadline", label: "마감", title: "신청서 내기", evidence: "금요일 19시까지 신청서를 내 주세요", text: "fill-deadline-t", bar: "fill-deadline" },
   { type: "todo", label: "할 일", title: "학생증 챙기기", evidence: "준비물은 학생증이에요", text: "fill-todo-t", bar: "fill-todo" },
   { type: "risk", label: "놓치면", title: "선착순 30명", evidence: "선착순 30명, 늦으면 참여가 어려워요", text: "fill-risk-t", bar: "fill-risk" },
   { type: "dont", label: "금지", title: "교내 주차", evidence: "교내 주차는 할 수 없어요", text: "fill-dont-t", bar: "fill-dont" },
 ] as const;
 
+// 원문에는 날짜를 박지 않는다(날짜가 지나면 낡아 보이므로 요일 표현을 쓴다)
 // 원문 줄 배치: 근거 문장 4개를 흐린 막대(긴 글의 나머지) 사이사이에 둔다
 const ROWS: ({ filler: number } | { evidence: number })[] = [
   { filler: 300 }, { evidence: 0 }, { filler: 260 }, { evidence: 1 }, { filler: 310 }, { evidence: 2 }, { filler: 220 }, { evidence: 3 },
