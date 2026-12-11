@@ -18,7 +18,7 @@ export const eventIdFor = (userId: string, itemId: string) => `sv${sha(`${userId
 export type SyncResult =
   | { status: "not_connected" }
   | { status: "reconnect" }
-  | { status: "error" }
+  | { status: "error"; code: string }
   | { status: "ok"; count: number; created: number; updated: number; removed: number };
 
 export interface SyncDeps {
@@ -121,7 +121,7 @@ export async function syncUser(userId: string, deps: SyncDeps): Promise<SyncResu
 
     if (failed > 0) {
       await record(admin, userId, { sync_state: "error" });
-      return { status: "error" };
+      return { status: "error", code: "event_write_failed" };
     }
     await record(admin, userId, { sync_state: "ok", last_synced_at: new Date().toISOString(), last_synced_count: count });
     return { status: "ok", count, created, updated, removed };
@@ -131,6 +131,7 @@ export async function syncUser(userId: string, deps: SyncDeps): Promise<SyncResu
       return { status: "reconnect" };
     }
     await record(admin, userId, { sync_state: "error" }).catch(() => {});
-    return { status: "error" };
+    // 코드에는 상태 번호만 담는다(메시지·토큰·본문은 담지 않는다)
+    return { status: "error", code: e instanceof GoogleError ? `google_${e.status}` : "internal" };
   }
 }

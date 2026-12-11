@@ -159,9 +159,29 @@ describe("syncUser (FR-30)", () => {
 
   it("일정을 만들다 실패하면 error로 남기고 마지막 성공 시각은 건드리지 않는다", async () => {
     const g = fakeGoogle({ failCreates: true });
-    expect(await syncUser("u1", deps(g.fetcher))).toEqual({ status: "error" });
+    expect(await syncUser("u1", deps(g.fetcher))).toEqual({ status: "error", code: "event_write_failed" });
     expect(tables.calendar_links[0].sync_state).toBe("error");
     expect(tables.calendar_links[0].last_synced_at).toBeUndefined();
+  });
+
+  it("바뀐 게 없어도 성공하면 마지막 동기화 시각을 새로 쓴다", async () => {
+    const g = fakeGoogle();
+    await syncUser("u1", deps(g.fetcher));
+    tables.calendar_links[0].last_synced_at = "2020-01-01T00:00:00.000Z";
+    const again = await syncUser("u1", deps(g.fetcher));
+    expect(again).toMatchObject({ status: "ok", created: 0, updated: 0, removed: 0 });
+    expect(tables.calendar_links[0].last_synced_at).not.toBe("2020-01-01T00:00:00.000Z");
+    expect(Date.now() - new Date(String(tables.calendar_links[0].last_synced_at)).getTime()).toBeLessThan(5_000);
+  });
+
+  it("구글이 오류로 답하면 상태 번호만 코드로 돌려주고 토큰은 담지 않는다", async () => {
+    const fetcher = (async (input: RequestInfo | URL) =>
+      new URL(String(input)).hostname === "oauth2.googleapis.com"
+        ? new Response(JSON.stringify({ access_token: "at-secret" }))
+        : new Response(JSON.stringify({ error: { errors: [{ reason: "rateLimitExceeded" }] } }), { status: 403 })) as typeof fetch;
+    const result = await syncUser("u1", deps(fetcher));
+    expect(result).toEqual({ status: "error", code: "google_403" });
+    expect(JSON.stringify(result)).not.toMatch(/at-secret|rt/);
   });
 });
 

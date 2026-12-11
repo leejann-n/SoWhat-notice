@@ -59,7 +59,7 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
 1. **데이터베이스 만들기**: SQL은 파일 경로가 아니라 **내용**을 붙여 넣어야 실행돼요. 아래 순서로 파일마다 반복해요.
    1. 저장소의 `supabase/migrations/001_init.sql`을 편집기에서 열어 **내용 전체를 복사**해요(`Ctrl+A` → `Ctrl+C`).
    2. Supabase **SQL Editor → New query**에 **붙여 넣고**(`Ctrl+V`) **Run**을 눌러요. 파일 이름이나 경로를 쓰면 안 돼요.
-   3. `Success`가 나오면 다음 파일로 가요: `002_items_unique_id.sql`, `003_calendar_sync.sql`, `004_share_expiry.sql` 순서대로(번호 순서, 여러 번 실행해도 괜찮아요). 004는 공유 링크의 만료 시각 열을 더해요. **이미 001~003을 실행했다면 004만** 파일을 열어 내용 전체를 복사해 SQL Editor에 붙여 넣고 Run을 누르면 돼요. 004를 실행하기 전에는 [공유]가 "공유하지 못했어요"로 실패해요. 003은 구글 캘린더 동기화 상태 열을 더해요.
+   3. `Success`가 나오면 다음 파일로 가요: `002_items_unique_id.sql`, `003_calendar_sync.sql`, `004_share_expiry.sql`, `005_cron_runs.sql` 순서대로(번호 순서, 여러 번 실행해도 괜찮아요). 004는 공유 링크의 만료 시각 열을 더해요. **이미 001~003을 실행했다면 004부터** 파일을 열어 내용 전체를 복사해 SQL Editor에 붙여 넣고 Run을 누르면 돼요. 004를 실행하기 전에는 [공유]가 "공유하지 못했어요"로 실패해요. 003은 구글 캘린더 동기화 상태 열을, 005는 크론 실행 기록 표(`cron_runs`)를 더해요. 005를 실행하기 전에도 동기화는 그대로 돌고, 기록만 안 남아요(Vercel Logs에 `[cron] 실행 기록 … 실패`).
 2. **보안 확인**: `supabase/tests/rls.sql` 파일의 **내용 전체를 복사해** 새 쿼리에 붙여 넣고 **Run**을 눌러요. 결과에 `RLS OK`가 나오면 통과예요(데이터는 남지 않아요). 오류가 나면 그 문구를 알려 주세요.
 3. **로그인 주소 등록**: **Authentication → URL Configuration**에서
    - **Site URL**: `https://sowhat-notice.vercel.app`
@@ -94,6 +94,7 @@ Vercel의 **Environment Variables**에는 위 3개를 하나씩 넣어요(2번 �
 5. 이 클라이언트의 **클라이언트 ID·보안 비밀**을 Vercel 환경 변수 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`에 넣고, `TOKEN_ENCRYPTION_KEY`·`CRON_SECRET`도 넣은 뒤 Redeploy해요.
 6. 앱이 이미 **프로덕션으로 게시**돼 있어도 민감한 범위는 구글의 앱 확인을 받기 전까지 **"Google에서 확인하지 않은 앱"** 경고 화면이 나와요. 연결할 때 **고급 → 이동**을 눌러 진행해요. **확인되지 않은 앱은 새 사용자를 100명까지만 받을 수 있어요. 이 한도는 프로젝트 전체 기간에 걸쳐 적용되고 초기화되지 않아요**(구글 문서로 확인함). 로그인했다 지운 사용자도 이미 센 숫자예요. 한도가 다 차면 새 사용자는 연결할 수 없고 구독 링크를 써야 해요. 구글에 확인을 신청하려면 동의 화면에 범위 사용 이유와 시연 영상이 필요해요.
 7. 크론은 `vercel.json`에 하루 1번(한국 시각 새벽 3시) 설정돼 있어요. Hobby 요금제는 하루 1번만 허용돼요. **Settings → Cron Jobs**에서 등록됐는지 확인해요. 저장·설정 화면을 열 때도 바로 따라잡아요.
+   - **실행 기록**: Hobby는 Vercel 로그를 1시간만 보관하므로 크론은 실행할 때마다 Supabase `cron_runs`에 한 줄을 남겨요. SQL Editor에서 `select started_at, finished_at, outcome, http_status, users_total, ok, error, reconnect, left_over, error_codes from cron_runs order by started_at desc limit 10;`으로 봐요. `outcome`: `ok`(전부 성공) · `partial`(일부 실패·남음; `error_codes`에 코드별 수) · `running`(끝나지 않음, 시간 초과로 끊겼을 수 있어요) · `list_failed`(사용자 목록을 못 읽음) · `not_configured`(구글 설정 없음) · `unauthorized`/`no_secret_configured`(크론이 불렀는데 401; 후자는 서버에 `CRON_SECRET`이 없다는 뜻). 행이 아예 없는 날은 Vercel이 부르지 않은 거예요. 토큰·비밀 값·사용자 id·오류 메시지는 남기지 않아요.
    - **메모(2026-12-10)**: Vercel 화면이 Cron Jobs를 **Legacy**로 표시하고 **Schedules**로 옮기라고 안내해요. 지금은 `vercel.json`의 `crons` 방식 그대로 쓰고(등록은 Active로 확인함), 아직 바꾸지 않았어요. 옮길 때는 Vercel의 Schedules 안내를 따르고, 크론이 부르는 주소(`/api/cron/calendar`)와 `CRON_SECRET` 확인 방식이 그대로 맞는지 다시 확인해요.
 
 ## 3. 주의 사항

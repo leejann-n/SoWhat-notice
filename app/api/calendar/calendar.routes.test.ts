@@ -10,6 +10,8 @@ const sync = vi.fn();
 const exchange = vi.fn();
 const createCal = vi.fn();
 const findCal = vi.fn();
+let listResult: { data: unknown; error: unknown };
+let failRunLog = false;
 
 vi.mock("@/lib/supabase/server", () => ({
   getServerClient: async () => ({
@@ -30,14 +32,18 @@ vi.mock("@/lib/server/supabaseAdmin", () => ({
     from: (table: string) => ({
       select: () => ({
         eq: () => ({ maybeSingle: async () => ({ data: rows.calendar_links[0] ?? null, error: null }) }),
-        not: () => ({ neq: async () => ({ data: [{ user_id: "u1" }, { user_id: "u2" }], error: null }) }),
+        not: () => ({ neq: async () => listResult }),
       }),
-      insert: async (value: unknown) => {
+      insert: (value: unknown) => {
+        if (failRunLog && table === "cron_runs") throw new Error("relation cron_runs does not exist");
         written.push({ op: "insert", table, value });
-        return { error: null };
+        return Object.assign(Promise.resolve({ error: null }), {
+          select: () => ({ single: async () => ({ data: { id: 77 }, error: null }) }),
+        });
       },
       update: (value: unknown) => ({
         eq: async () => {
+          if (failRunLog && table === "cron_runs") throw new Error("relation cron_runs does not exist");
           written.push({ op: "update", table, value });
           return { error: null };
         },
@@ -69,6 +75,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   written.length = 0;
   rows.calendar_links = [];
+  listResult = { data: [{ user_id: "u1" }, { user_id: "u2" }], error: null };
+  failRunLog = false;
   process.env.TOKEN_ENCRYPTION_KEY = KEY;
   process.env.GOOGLE_CLIENT_ID = "cid";
   process.env.GOOGLE_CLIENT_SECRET = "csecret";
@@ -244,7 +252,11 @@ describe("POST /api/calendar/sync · reminders", () => {
 });
 
 describe("GET /api/cron/calendar", () => {
-  const call = (auth?: string) => cron(new Request(`${ORIGIN}/api/cron/calendar`, { headers: auth ? { authorization: auth } : {} }));
+  const call = (auth?: string, ua?: string) =>
+    cron(new Request(`${ORIGIN}/api/cron/calendar`, { headers: { ...(auth ? { authorization: auth } : {}), ...(ua ? { "user-agent": ua } : {}) } }));
+  const runs = () => written.filter((w) => w.table === "cron_runs");
+  const lastRun = () => runs().filter((w) => w.op === "update").at(-1)?.value as Record<string, unknown>;
+
   it("비밀 값이 맞아야 실행한다", async () => {
     expect((await call()).status).toBe(401);
     expect((await call("Bearer wrong")).status).toBe(401);
@@ -257,5 +269,56 @@ describe("GET /api/cron/calendar", () => {
     delete process.env.CRON_SECRET;
     expect((await call("Bearer undefined")).status).toBe(401);
     expect((await call("Bearer ")).status).toBe(401);
+  });
+
+  it("실행하면 시작 행을 먼저 남기고 끝나면 처리한 사용자 수와 결과로 마무리한다", async () => {
+    await call("Bearer cron-secret");
+    const [start] = runs();
+    expect(start).toMatchObject({ op: "insert", value: { job: "calendar", outcome: "running" } });
+    expect(typeof (start.value as { started_at: string }).started_at).toBe("string");
+    expect(lastRun()).toMatchObject({ outcome: "ok", users_total: 2, ok: 2, error: 0, reconnect: 0, left_over: 0, error_codes: {}, http_status: 200 });
+    expect(typeof lastRun().finished_at).toBe("string");
+  });
+  it("일부가 실패하면 partial로 두고 오류 코드를 세어 남긴다(토큰·메시지 없음)", async () => {
+    sync
+      .mockResolvedValueOnce({ status: "error", code: "google_403" })
+      .mockResolvedValueOnce({ status: "error", code: "google_403" })
+      .mockResolvedValueOnce({ status: "reconnect" });
+    listResult = { data: [{ user_id: "u1" }, { user_id: "u2" }, { user_id: "u3" }], error: null };
+    await call("Bearer cron-secret");
+    expect(lastRun()).toMatchObject({ outcome: "partial", users_total: 3, ok: 0, error: 2, reconnect: 1, error_codes: { google_403: 2 } });
+    expect(JSON.stringify(runs())).not.toMatch(/cron-secret|rt-secret|csecret/);
+  });
+  it("사용자 목록을 못 읽으면 list_failed와 DB 오류 코드를 남긴다", async () => {
+    listResult = { data: null, error: { code: "42P01", message: "relation x does not exist" } };
+    expect((await call("Bearer cron-secret")).status).toBe(500);
+    expect(lastRun()).toMatchObject({ outcome: "list_failed", http_status: 500, error_codes: { "42P01": 1 } });
+  });
+  it("구글 설정이 없으면 not_configured로 남긴다", async () => {
+    delete process.env.GOOGLE_CLIENT_ID;
+    await call("Bearer cron-secret");
+    expect(lastRun()).toMatchObject({ outcome: "not_configured", http_status: 200 });
+  });
+  it("크론이 부른 거절(401)만 기록하고, 비밀 값이 서버에 없는지도 구분한다", async () => {
+    await call("Bearer wrong", "vercel-cron/1.0");
+    expect(runs().at(-1)?.value).toMatchObject({ outcome: "unauthorized", http_status: 401 });
+    delete process.env.CRON_SECRET;
+    await call(undefined, "vercel-cron/1.0");
+    expect(runs().at(-1)?.value).toMatchObject({ outcome: "no_secret_configured", http_status: 401 });
+  });
+  it("아무나 부른 거절은 DB에 쓰지 않는다", async () => {
+    await call("Bearer wrong", "curl/8");
+    await call();
+    expect(runs()).toHaveLength(0);
+  });
+  it("기록을 못 남겨도(표가 아직 없어도) 동기화는 그대로 돈다", async () => {
+    failRunLog = true;
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await call("Bearer cron-secret");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: 2, error: 0, reconnect: 0, left: 0 });
+    expect(sync).toHaveBeenCalledTimes(2);
+    expect(logged.mock.calls.flat().join(" ")).toContain("[cron]");
+    logged.mockRestore();
   });
 });
