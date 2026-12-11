@@ -14,6 +14,13 @@ const FAKE_SUPABASE = {
   SUPABASE_SERVICE_ROLE_KEY: "e2e-service-key",
 };
 
+// 홈(`/`)은 sw_seen·로그인 쿠키가 모두 없는 첫 방문만 소개 화면(/welcome)으로 보낸다 (D52).
+// 기존 시험은 "이미 소개를 거친 사람"으로 시작하도록 쿠키를 전역으로 심고, 소개 시험(welcome.spec.ts)만 쿠키 없이 돌린다.
+const SEEN_STATE = {
+  cookies: [{ name: "sw_seen", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" as const }],
+  origins: [],
+};
+
 const desktop = { viewport: { width: 1280, height: 800 } };
 const mobile = { viewport: { width: 390, height: 844 } };
 
@@ -21,6 +28,7 @@ export default defineConfig({
   testDir: "./e2e",
   retries: 1, // 재시도로 통과한 테스트는 flaky로 따로 보고한다
   expect: { timeout: 15_000 }, // 분석·저장 뒤 화면 이동을 기다리는 expect (기본 5초)
+  use: { storageState: SEEN_STATE },
   workers: 1, // 서버 두 대가 막 떴을 때 첫 요청이 몰리면 느려져서 하나씩 돌린다
   projects: [
     // 빌드한 앱
