@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "eval": "tsx eval/run.ts",
     "eval:chat": "tsx eval/chat/run.ts",
+    "eval:ocr": "tsx eval/ocr/run.ts",
     "screenshots": "tsx scripts/screenshots/capture.ts"
   },
   "dependencies": {
