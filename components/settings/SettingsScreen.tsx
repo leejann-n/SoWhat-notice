@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { migrationMessage } from "@/components/auth/MigratePrompt";
 import { Dialog } from "@/components/home/Dialog";
+import { TourLink } from "@/components/TourLink";
 import { BottomTabBar, TopNav } from "@/components/home/TopNav";
 import { Button } from "@/components/ui";
 import { CalendarConnect } from "@/components/settings/CalendarConnect";
@@ -108,6 +109,10 @@ export function SettingsScreen() {
         {user && <DeleteAccount />}
 
         <AuthDiagnostics />
+
+        <footer className="flex justify-center pt-2">
+          <TourLink />
+        </footer>
       </main>
       <BottomTabBar current="settings" />
     </>

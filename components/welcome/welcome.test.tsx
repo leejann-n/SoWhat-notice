@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLocalRepository } from "@/lib/store";
 import { makeNotice } from "@/lib/store/fixtures";
 import WelcomePage from "@/app/welcome/page";
@@ -96,6 +96,67 @@ describe("WelcomeGate: 처음 온 사람만 소개를 본다", () => {
   it("아무것도 그리지 않는다", () => {
     const { container } = render(<WelcomeGate />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("WelcomeGate: 다시 보기(?tour=1) (D56)", () => {
+  const openTour = () => window.history.pushState(null, "", "/welcome?tour=1");
+  afterEach(() => window.history.pushState(null, "", "/"));
+
+  it("로그인 쿠키가 있어도 홈으로 돌려보내지 않는다(쿠키도 건드리지 않는다)", async () => {
+    openTour();
+    document.cookie = "sb-abcd1234-auth-token=base64-x; path=/";
+    render(<WelcomeGate />);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(replace).not.toHaveBeenCalled();
+    expect(document.cookie).not.toContain("sw_seen");
+  });
+  it("저장된 공지가 있어도 돌려보내지 않는다", async () => {
+    openTour();
+    await getLocalRepository().save(makeNotice("a"));
+    render(<WelcomeGate />);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(replace).not.toHaveBeenCalled();
+  });
+  it("이미 로그인한 사람이 열어도(세션이 늦게 도착해도) 돌려보내지 않는다", async () => {
+    openTour();
+    const { rerender } = render(<WelcomeGate />);
+    authUser = { id: "u1" };
+    rerender(<WelcomeGate />);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(replace).not.toHaveBeenCalled();
+  });
+  it("이 화면에서 [로그인]을 눌러 로그인하면 홈으로 보낸다", async () => {
+    openTour();
+    const { rerender } = render(
+      <>
+        <WelcomeLogin />
+        <WelcomeGate />
+      </>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /로그인/ }));
+    authUser = { id: "u1" };
+    rerender(
+      <>
+        <WelcomeLogin />
+        <WelcomeGate />
+      </>,
+    );
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+  });
+  it("tour=1이 아니면(다른 값이면) 예전처럼 돌려보낸다", async () => {
+    window.history.pushState(null, "", "/welcome?tour=0");
+    document.cookie = "sb-abcd1234-auth-token=base64-x; path=/";
+    render(<WelcomeGate />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+  });
+  it("두 버튼과 로그인 링크는 그대로 동작한다", async () => {
+    openTour();
+    render(<WelcomePage />);
+    expect(screen.getByRole("link", { name: "예시로 바로 해 보기" })).toHaveAttribute("href", "/new?example=b");
+    expect(screen.getByRole("link", { name: "내 공지 추가하기" })).toHaveAttribute("href", "/new");
+    await userEvent.click(screen.getByRole("button", { name: /로그인/ }));
+    expect(openLogin).toHaveBeenCalled();
   });
 });
 
