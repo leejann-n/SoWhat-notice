@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { markWelcomeSeen, shouldSkipWelcome } from "@/lib/client/welcomeSeen";
 
 /**
@@ -11,6 +12,13 @@ import { markWelcomeSeen, shouldSkipWelcome } from "@/lib/client/welcomeSeen";
  */
 export function WelcomeGate() {
   const router = useRouter();
+  const { user } = useAuth();
+  // 이 화면에서 로그인이 끝나면(다른 기기에서 쓰던 사람이 [로그인]을 누른 경우) 소개를 거쳤다고 표시하고 홈으로 보낸다
+  useEffect(() => {
+    if (!user) return;
+    markWelcomeSeen();
+    router.replace("/");
+  }, [user, router]);
   useEffect(() => {
     let cancelled = false;
     shouldSkipWelcome()

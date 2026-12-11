@@ -5,9 +5,13 @@ import { getLocalRepository } from "@/lib/store";
 import { makeNotice } from "@/lib/store/fixtures";
 import WelcomePage from "@/app/welcome/page";
 import { WelcomeActions } from "./WelcomeActions";
+import { WelcomeLogin } from "./WelcomeLogin";
 import { WelcomeGate } from "./WelcomeGate";
 
 const replace = vi.fn();
+const openLogin = vi.fn();
+let authUser: { id: string } | null = null;
+vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: authUser, openLogin }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("next/link", () => ({
   default: ({ href, children, onClick, className }: { href: string; children: React.ReactNode; onClick?: () => void; className?: string }) => (
@@ -19,6 +23,7 @@ const clearCookies = () => document.cookie.split(";").forEach((c) => (document.c
 
 beforeEach(() => {
   vi.clearAllMocks();
+  authUser = null;
   localStorage.clear();
   clearCookies();
   vi.unstubAllEnvs();
@@ -91,5 +96,45 @@ describe("WelcomeGate: 처음 온 사람만 소개를 본다", () => {
   it("아무것도 그리지 않는다", () => {
     const { container } = render(<WelcomeGate />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("서비스 이름 워드마크", () => {
+  it("쭉이 위에 '그래서 뭐 해?'가 홈 헤더와 같은 모양(라임 형광펜)으로 있고, h1은 그대로다", () => {
+    const { container } = render(<WelcomePage />);
+    const mark = container.querySelector("mark.marker")!;
+    expect(mark).toHaveTextContent("뭐 해?");
+    expect(mark.parentElement).toHaveTextContent("그래서 뭐 해?");
+    expect(mark).toHaveClass("marker-static"); // 칠해지는 움직임 없이 처음부터 칠해진 모습
+    const mascot = screen.getByRole("img", { name: "쭉이" });
+    expect(mark.compareDocumentPosition(mascot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("긴 공지, 쭉이가 해야 할 것만 뽑아 줘요");
+    expect(screen.getAllByRole("heading")).toHaveLength(1); // 워드마크는 제목이 아니다
+  });
+});
+
+describe("WelcomeLogin: 다른 기기에서 쓰던 사람", () => {
+  it("버튼 아래 작은 글자 버튼 '이미 쓰고 있어요 · 로그인'이 있고, 누르면 기존 로그인 창을 연다", async () => {
+    render(<WelcomeLogin />);
+    await userEvent.click(screen.getByRole("button", { name: "이미 쓰고 있어요 · 로그인" }));
+    expect(openLogin).toHaveBeenCalledTimes(1);
+    expect(typeof openLogin.mock.calls[0][0]).toBe("string"); // 왜 로그인하는지 한 줄
+  });
+
+  it("페이지에서 두 버튼보다 뒤에 놓인다", () => {
+    render(<WelcomePage />);
+    const login = screen.getByRole("button", { name: "이미 쓰고 있어요 · 로그인" });
+    const actions = screen.getByRole("link", { name: "내 공지 던지기" });
+    expect(actions.compareDocumentPosition(login) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("로그인하면(이 화면에서 user가 생기면) sw_seen을 심고 홈으로 보낸다", async () => {
+    const { rerender } = render(<WelcomeGate />);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(replace).not.toHaveBeenCalled();
+    authUser = { id: "u1" };
+    rerender(<WelcomeGate />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    expect(document.cookie).toContain("sw_seen=1");
   });
 });

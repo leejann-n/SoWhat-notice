@@ -25,6 +25,26 @@ test("처음 온 사람은 홈에서 소개 화면으로 간다: h1이 서버 HT
   await expect(page.getByRole("link", { name: "내 공지 던지기" })).toBeVisible();
 });
 
+test("서비스 이름 워드마크가 보이고 h1은 한 줄 소개 하나뿐이다. 시연 원문에는 날짜가 없다", async ({ page }) => {
+  await page.goto("/welcome");
+  await expect(page.locator("main p", { hasText: "그래서 뭐 해?" }).first()).toBeVisible();
+  await expect(page.getByRole("heading")).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("긴 공지, 쭉이가 해야 할 것만 뽑아 줘요");
+  const demo = await page.locator("svg[role=img]").last().textContent();
+  expect(demo).toContain("금요일 19시까지");
+  expect(demo).not.toMatch(/\d+월\s*\d+일/);
+});
+
+test("'이미 쓰고 있어요 · 로그인'을 누르면 기존 로그인 창이 열린다(두 버튼 아래의 작은 글자)", async ({ page }) => {
+  await page.goto("/welcome");
+  const login = page.getByRole("button", { name: "이미 쓰고 있어요 · 로그인" });
+  const second = await page.getByRole("link", { name: "내 공지 던지기" }).boundingBox();
+  const box = await login.boundingBox();
+  expect(box!.y).toBeGreaterThan(second!.y + second!.height - 1);
+  await login.click();
+  await expect(page.getByRole("dialog", { name: "어디서든 이어서 보려면" })).toBeVisible();
+});
+
 test("sw_seen 쿠키가 있으면 홈이 그대로 열린다", async ({ page, context }) => {
   await context.addCookies([{ name: "sw_seen", value: "1", url: APP }]);
   await page.goto("/");

@@ -60,4 +60,10 @@ describe("WelcomeDemo (시연 그림)", () => {
     const { container } = render(<WelcomeDemo />);
     expect(container.innerHTML).not.toMatch(/opacity="0"|visibility|display:\s*none|scaleX\(0\)/);
   });
+
+  it("원문에 날짜가 박혀 있지 않다(날짜가 지나도 낡아 보이지 않게 요일 표현을 쓴다)", () => {
+    const { container } = render(<WelcomeDemo />);
+    expect(container.textContent).toContain("금요일 19시까지 신청서를 내 주세요");
+    expect(container.textContent).not.toMatch(/\d+\s*월\s*\d+\s*일|\d{4}[-./]\d{1,2}/);
+  });
 });
