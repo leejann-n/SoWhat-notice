@@ -103,7 +103,7 @@ test("전체 흐름: 빈 상태 → 예시 체험 → 하이라이트 → 캘린
   await expect(page.getByText("긴 공지는 쭉이한테 맡기고")).toBeVisible();
 });
 
-test("키보드만으로 던지기 → 결과 → 저장", async ({ page }) => {
+test("키보드만으로 새 공지 → 결과 → 저장", async ({ page }) => {
   test.setTimeout(60_000);
   await mockAnalyze(page, exampleB());
   await page.goto("/new?example=b");
@@ -126,7 +126,7 @@ test("키보드만으로 던지기 → 결과 → 저장", async ({ page }) => {
   await expect(page.getByText("저장했어요")).toBeVisible();
 });
 
-test("360px: 홈·던지기·결과가 가로로 넘치지 않고 아이콘 버튼에 이름이 있다", async ({ page }, info) => {
+test("360px: 홈·새 공지·결과가 가로로 넘치지 않고 아이콘 버튼에 이름이 있다", async ({ page }, info) => {
   test.skip(isMobile(info) === false, "좁은 화면 확인은 모바일 프로젝트에서 한 번만 돌린다");
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 360, height: 740 });
@@ -154,7 +154,7 @@ test("360px: 홈·던지기·결과가 가로로 넘치지 않고 아이콘 버�
   await page.goto("/");
   await check("홈(빈 상태)");
   await page.goto("/new?example=b");
-  await check("던지기");
+  await check("새 공지");
   await page.getByRole("button", { name: /쭉 정리하기/ }).click();
   await expect(page).toHaveURL(/\/notice\/[\w-]{10}$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

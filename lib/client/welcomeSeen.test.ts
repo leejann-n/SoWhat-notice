@@ -34,7 +34,7 @@ describe("shouldSkipWelcome", () => {
     document.cookie = "sb-abcd1234-auth-token.0=x; path=/";
     expect(await shouldSkipWelcome()).toBe(true);
   });
-  it("이 브라우저에 저장된 공지가 있으면(이미 던져 봤으면) 건너뛴다", async () => {
+  it("이 브라우저에 저장된 공지가 있으면(이미 추가해 봤으면) 건너뛴다", async () => {
     await getLocalRepository().save(makeNotice("a"));
     expect(await shouldSkipWelcome()).toBe(true);
   });

@@ -158,7 +158,7 @@ describe("입력 오류 (시작 전: 실제 상태 코드)", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
       code: "INVALID_INPUT",
-      message: "스캔된 문서는 5쪽까지 읽을 수 있어요. 필요한 쪽만 저장해서 던져 주세요",
+      message: "스캔된 문서는 5쪽까지 읽을 수 있어요. 필요한 쪽만 저장해서 추가해 주세요",
     });
     expect(create).not.toHaveBeenCalled();
   });
@@ -259,7 +259,7 @@ describe("분석 중 오류 (스트림 마지막 줄)", () => {
       stage: "error",
       status: 504,
       code: "AI_TIMEOUT",
-      message: "시간이 너무 오래 걸렸어요. 공지를 나눠서 던져 보세요",
+      message: "시간이 너무 오래 걸렸어요. 공지를 나눠서 추가해 보세요",
     });
     expect(timeout).toHaveBeenCalledWith(45_000);
     expect(create).toHaveBeenCalledTimes(1);
@@ -271,7 +271,7 @@ describe("분석 중 오류 (스트림 마지막 줄)", () => {
       stage: "error",
       status: 422,
       code: "TOO_MANY_ITEMS",
-      message: "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 던져 보세요",
+      message: "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 추가해 보세요",
     });
     expect(create).toHaveBeenCalledTimes(1);
   });
@@ -284,7 +284,7 @@ describe("분석 중 오류 (스트림 마지막 줄)", () => {
       stage: "error",
       status: 422,
       code: "TEXT_TOO_LONG",
-      message: "이미지에 글자가 너무 많아요. 나눠서 캡처해 던져 보세요",
+      message: "이미지에 글자가 너무 많아요. 나눠서 캡처해 추가해 보세요",
     });
     expect(create).toHaveBeenCalledTimes(1);
   });

@@ -34,7 +34,7 @@ const NOTICE = "🔒 입력한 공지는 분석을 위해 AI에 전송돼요. �
 const RESIZE_FAILED = "이미지를 처리하지 못했어요. 다른 이미지로 다시 시도해 주세요";
 const number = (n: number) => n.toLocaleString("en-US");
 
-/** 던지기(7.3)와 분석 중(7.4) 화면. 입력은 분석 중에도 이 상태에 남아 있어서 오류·취소 뒤에도 보존된다 */
+/** 새 공지(7.3)와 분석 중(7.4) 화면. 입력은 분석 중에도 이 상태에 남아 있어서 오류·취소 뒤에도 보존된다 */
 export function NewNotice({ initialExample = false }: { initialExample?: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("text");

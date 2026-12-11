@@ -28,7 +28,7 @@ interface NoticeListProps {
   onDelete: (notice: Notice) => void;
 }
 
-/** 던진 공지 N (7.1-6 · FR-22): 메모지 카드, 메뉴 [삭제] → 확인 */
+/** 내 공지 N (7.1-6 · FR-22): 메모지 카드, 메뉴 [삭제] → 확인 */
 export function NoticeList({ notices, onDelete }: NoticeListProps) {
   const router = useRouter();
   const [menuId, setMenuId] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export function NoticeList({ notices, onDelete }: NoticeListProps) {
   return (
     <section aria-labelledby="notices-heading" className="space-y-4">
       <h2 id="notices-heading" className="text-[18px] font-bold">
-        던진 공지 <span className="num">{notices.length}</span>
+        내 공지 <span className="num">{notices.length}</span>
       </h2>
       <ul className="space-y-4">
         {notices.map((notice, index) => {

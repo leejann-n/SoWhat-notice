@@ -61,7 +61,7 @@ export default function PrivacyPage() {
           <p>로그인할 때는 구글 캘린더 같은 다른 권한을 요청하지 않아요.</p>
           <p className="pt-2 font-semibold text-ink">로그인한 뒤 저장하는 정보</p>
           <List>
-            <li>던진 공지의 텍스트(원문)</li>
+            <li>추가한 공지의 텍스트(원문)</li>
             <li>쭉이가 찾은 할 일, 마감, 메모와 완료 표시</li>
           </List>
           <p className="pt-2 font-semibold text-ink">구글 캘린더 연결을 선택하면</p>
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
         <Section id="ai" title="3. AI 분석을 위한 전송">
           <p>
             공지를 분석할 때 입력한 글이 AI 분석을 위해 <strong className="text-ink">Anthropic API</strong>로 전송돼요.
-            이미지를 던지면 그 이미지가, 스캔한 PDF는 쪽을 그린 이미지가 함께 전송돼요. 「쭉이에게 묻기」에 질문하면
+            이미지를 추가하면 그 이미지가, 스캔한 PDF는 쪽을 그린 이미지가 함께 전송돼요. 「쭉이에게 묻기」에 질문하면
             질문과 관련된 공지 내용도 전송돼요.
           </p>
           <List>
@@ -118,7 +118,7 @@ export default function PrivacyPage() {
             <li>로그인한 정보는 탈퇴할 때까지 보관해요.</li>
             <li>탈퇴하면 계정과 저장한 공지·할 일을 바로 삭제해요. 설정에서 [회원 탈퇴]를 누르면 돼요.</li>
             <li>구글 캘린더 연결을 해제하면 저장한 토큰을 지우고 구글 쪽 권한도 철회해요. 전용 캘린더와 일정을 함께 지울지는 해제할 때 고를 수 있어요. 탈퇴하면 전용 캘린더도 함께 지워요.</li>
-            <li>공지 하나만 지우고 싶으면 던진 공지 목록에서 삭제할 수 있어요.</li>
+            <li>공지 하나만 지우고 싶으면 내 공지 목록에서 삭제할 수 있어요.</li>
           </List>
         </Section>
 

@@ -79,7 +79,7 @@ test("새 브라우저: 빈 상태 → 예시 체험 → 결과 → 저장 → �
 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByText("저장했어요")).toBeVisible(); // 홈에서도 토스트가 그대로 보인다
-  await expect(page.getByRole("heading", { name: /던진 공지\s*1/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /내 공지\s*1/ })).toBeVisible();
   await expect(page.locator("[data-notice-id]").getByText("12월 오프라인 특강 안내")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("오늘 끝낼 일이 1개 남았어요");
 });

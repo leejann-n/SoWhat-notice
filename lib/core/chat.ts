@@ -4,8 +4,8 @@ import { dueKey, todayInSeoul, weekdayOf } from "./dates";
 import { findEvidence } from "./evidence";
 import type { Item, ItemType, Notice } from "./types";
 
-export const NOT_FOUND_TEXT = "던진 공지에서 찾지 못했어요";
-export const OFF_TOPIC_TEXT = "저는 던진 공지에 대해서만 답할 수 있어요";
+export const NOT_FOUND_TEXT = "추가한 공지에서 찾지 못했어요";
+export const OFF_TOPIC_TEXT = "저는 추가한 공지에 대해서만 답할 수 있어요";
 export const CHECK_CARDS_TEXT = "아래 카드를 확인해 주세요";
 
 /** 챗봇이 보는 항목 요약 (게스트는 브라우저가 보낸다) */

@@ -22,23 +22,44 @@ test("처음 온 사람은 홈에서 소개 화면으로 간다: h1이 서버 HT
   await expect(page).toHaveURL(/\/welcome$/);
   await expect(page.getByRole("heading", { level: 1, name: "긴 공지, 쭉이가 해야 할 것만 뽑아 줘요" })).toBeVisible();
   await expect(page.getByRole("link", { name: "예시로 바로 해 보기" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "내 공지 던지기" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "내 공지 추가하기" })).toBeVisible();
 });
 
-test("서비스 이름 워드마크가 보이고 h1은 한 줄 소개 하나뿐이다. 시연 원문에는 날짜가 없다", async ({ page }) => {
+test("두 줄 로고(SoWhat? / 그래서 뭐 해?)가 하나의 라벨로 읽히고, h1은 한 줄 소개 하나뿐이다. 시연 원문에는 날짜가 없다", async ({ page }) => {
   await page.goto("/welcome");
-  await expect(page.locator("main p", { hasText: "그래서 뭐 해?" }).first()).toBeVisible();
+  const logo = page.getByRole("img", { name: "SoWhat? 그래서 뭐 해?" });
+  await expect(logo).toBeVisible();
+  await expect(logo.locator("mark")).toHaveText("What?");
   await expect(page.getByRole("heading")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("긴 공지, 쭉이가 해야 할 것만 뽑아 줘요");
-  const demo = await page.locator("svg[role=img]").last().textContent();
+  const demo = await page.getByRole("img", { name: /마감, 할 일, 놓치면, 금지/ }).textContent();
   expect(demo).toContain("금요일 19시까지");
   expect(demo).not.toMatch(/\d+월\s*\d+일/);
+});
+
+test("375px: 로고·쭉이·h1·시연·두 버튼·로그인 링크가 스크롤 없이 한 화면에 들어온다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/welcome");
+  for (const target of [
+    page.getByRole("img", { name: "SoWhat? 그래서 뭐 해?" }),
+    page.getByRole("img", { name: "쭉이" }),
+    page.getByRole("heading", { level: 1 }),
+    page.getByRole("link", { name: "내 공지 추가하기" }),
+    page.getByRole("button", { name: "이미 쓰고 있어요 · 로그인" }),
+  ]) {
+    const box = (await target.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(812);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(812);
 });
 
 test("'이미 쓰고 있어요 · 로그인'을 누르면 기존 로그인 창이 열린다(두 버튼 아래의 작은 글자)", async ({ page }) => {
   await page.goto("/welcome");
   const login = page.getByRole("button", { name: "이미 쓰고 있어요 · 로그인" });
-  const second = await page.getByRole("link", { name: "내 공지 던지기" }).boundingBox();
+  const second = await page.getByRole("link", { name: "내 공지 추가하기" }).boundingBox();
   const box = await login.boundingBox();
   expect(box!.y).toBeGreaterThan(second!.y + second!.height - 1);
   await login.click();
@@ -63,7 +84,7 @@ test("로그인 쿠키(sb-<ref>-auth-token, 조각 .0 포함)가 있으면 소�
   expect(await cookieNames(page)).not.toContain("sw_seen"); // 소개 화면을 지나지 않았다
 });
 
-test("이미 공지를 던져 본 적이 있으면(쿠키는 아직 없음) 소개가 보였다가 홈으로 돌아가고 sw_seen이 심긴다", async ({ page }) => {
+test("이미 공지를 추가해 본 적이 있으면(쿠키는 아직 없음) 소개가 보였다가 홈으로 돌아가고 sw_seen이 심긴다", async ({ page }) => {
   await page.addInitScript((data) => {
     if (sessionStorage.getItem("e2e:seeded")) return;
     sessionStorage.setItem("e2e:seeded", "1");
@@ -76,14 +97,14 @@ test("이미 공지를 던져 본 적이 있으면(쿠키는 아직 없음) 소�
   await expect(page).toHaveURL(/localhost:3000\/$/);
 });
 
-test("[예시로 바로 해 보기]는 예시가 채워진 던지기로, [내 공지 던지기]는 빈 던지기로 간다. 둘 다 sw_seen을 심는다", async ({ page }) => {
+test("[예시로 바로 해 보기]는 예시가 채워진 새 공지로, [내 공지 추가하기]는 빈 새 공지로 간다. 둘 다 sw_seen을 심는다", async ({ page }) => {
   await page.goto("/welcome");
   await page.getByRole("link", { name: "예시로 바로 해 보기" }).click();
   await expect(page).toHaveURL(/\/new\?example=b$/);
   expect(await cookieNames(page)).toContain("sw_seen");
   await page.context().clearCookies();
   await page.goto("/welcome");
-  await page.getByRole("link", { name: "내 공지 던지기" }).click();
+  await page.getByRole("link", { name: "내 공지 추가하기" }).click();
   await expect(page).toHaveURL(/\/new$/);
   expect(await cookieNames(page)).toContain("sw_seen");
   await page.goto("/"); // 소개를 거친 뒤에는 홈이 열린다

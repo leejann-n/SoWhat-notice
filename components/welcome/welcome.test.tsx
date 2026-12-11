@@ -14,8 +14,8 @@ let authUser: { id: string } | null = null;
 vi.mock("@/components/auth/AuthProvider", () => ({ useAuth: () => ({ user: authUser, openLogin }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("next/link", () => ({
-  default: ({ href, children, onClick, className }: { href: string; children: React.ReactNode; onClick?: () => void; className?: string }) => (
-    <a href={href} onClick={onClick} className={className}>{children}</a>
+  default: ({ href, children, prefetch, ...rest }: { href: string; children: React.ReactNode; prefetch?: boolean } & React.ComponentProps<"a">) => (
+    <a href={href} data-prefetch={String(prefetch)} {...rest}>{children}</a>
   ),
 }));
 
@@ -41,7 +41,7 @@ describe("/welcome 페이지", () => {
     expect(container.querySelector("main#main-content")).not.toBeNull();
     expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(2); // 쭉이 + 시연
     expect(screen.getByRole("link", { name: "예시로 바로 해 보기" })).toHaveAttribute("href", "/new?example=b");
-    expect(screen.getByRole("link", { name: "내 공지 던지기" })).toHaveAttribute("href", "/new");
+    expect(screen.getByRole("link", { name: "내 공지 추가하기" })).toHaveAttribute("href", "/new");
   });
 
   it("h1은 애니메이션 대상이 아니다(첫 화면에 바로 그려진다)", () => {
@@ -60,9 +60,9 @@ describe("WelcomeActions", () => {
     await userEvent.click(link);
     expect(document.cookie).toContain("sw_seen=1");
   });
-  it("[내 공지 던지기]를 눌러도 심는다", async () => {
+  it("[내 공지 추가하기]를 눌러도 심는다", async () => {
     render(<WelcomeActions />);
-    const link = screen.getByRole("link", { name: "내 공지 던지기" });
+    const link = screen.getByRole("link", { name: "내 공지 추가하기" });
     link.addEventListener("click", (e) => e.preventDefault());
     await userEvent.click(link);
     expect(document.cookie).toContain("sw_seen=1");
@@ -87,7 +87,7 @@ describe("WelcomeGate: 처음 온 사람만 소개를 본다", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
     expect(document.cookie).toContain("sw_seen=1");
   });
-  it("이미 공지를 던져 본 적이 있으면(저장된 공지) 홈으로 간다", async () => {
+  it("이미 공지를 추가해 본 적이 있으면(저장된 공지) 홈으로 간다", async () => {
     await getLocalRepository().save(makeNotice("a"));
     render(<WelcomeGate />);
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
@@ -99,17 +99,46 @@ describe("WelcomeGate: 처음 온 사람만 소개를 본다", () => {
   });
 });
 
-describe("서비스 이름 워드마크", () => {
-  it("쭉이 위에 '그래서 뭐 해?'가 홈 헤더와 같은 모양(라임 형광펜)으로 있고, h1은 그대로다", () => {
-    const { container } = render(<WelcomePage />);
-    const mark = container.querySelector("mark.marker")!;
-    expect(mark).toHaveTextContent("뭐 해?");
-    expect(mark.parentElement).toHaveTextContent("그래서 뭐 해?");
-    expect(mark).toHaveClass("marker-static"); // 칠해지는 움직임 없이 처음부터 칠해진 모습
+describe("소개 화면 로고 (D54)", () => {
+  it("두 줄 로고가 하나의 라벨(SoWhat? 그래서 뭐 해?)로 읽히고, 쭉이 위에 있다", () => {
+    render(<WelcomePage />);
+    const logo = screen.getByRole("img", { name: "SoWhat? 그래서 뭐 해?" });
     const mascot = screen.getByRole("img", { name: "쭉이" });
-    expect(mark.compareDocumentPosition(mascot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(logo.compareDocumentPosition(mascot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("윗줄은 크게 'SoWhat?'에서 'What?'만 라임 형광펜, 아랫줄은 작게 회색 '그래서 뭐 해?'", () => {
+    const { container } = render(<WelcomePage />);
+    const logo = screen.getByRole("img", { name: "SoWhat? 그래서 뭐 해?" });
+    const mark = logo.querySelector("mark.marker")!;
+    expect(mark).toHaveTextContent("What?");
+    expect(mark).toHaveClass("marker-static"); // 칠해지는 움직임 없이 처음부터 칠해진 모습
+    expect(mark.parentElement).toHaveTextContent("SoWhat?");
+    expect(mark.parentElement!.textContent).toBe("SoWhat?");
+    const lines = [...logo.children];
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toHaveTextContent("그래서 뭐 해?");
+    expect(lines[1].className).toMatch(/text-muted/);
+    const size = (el: Element) => Number(/text-\[(\d+)px\]/.exec(el.className)![1]);
+    expect(size(lines[0])).toBeGreaterThan(size(lines[1]));
+    // 글자 쪽은 스크린 리더가 따로 읽지 않는다(라벨 하나로 읽힌다)
+    expect(lines.every((line) => line.getAttribute("aria-hidden") === "true")).toBe(true);
+    expect(container.querySelectorAll("mark")).toHaveLength(1);
+  });
+
+  it("로고는 제목이 아니다: h1은 한 줄 소개 하나 그대로", () => {
+    render(<WelcomePage />);
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("긴 공지, 쭉이가 해야 할 것만 뽑아 줘요");
-    expect(screen.getAllByRole("heading")).toHaveLength(1); // 워드마크는 제목이 아니다
+  });
+
+  it("앱 안 헤더의 한글 워드마크는 그대로다", async () => {
+    vi.doMock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ replace }) }));
+    const { TopNav } = await import("@/components/home/TopNav");
+    render(<TopNav />);
+    const home = screen.getByRole("link", { name: "그래서 뭐 해? 홈" });
+    expect(home).toHaveTextContent("그래서 뭐 해?");
+    expect(home.querySelector("mark")).toHaveTextContent("뭐 해?");
   });
 });
 
@@ -124,7 +153,7 @@ describe("WelcomeLogin: 다른 기기에서 쓰던 사람", () => {
   it("페이지에서 두 버튼보다 뒤에 놓인다", () => {
     render(<WelcomePage />);
     const login = screen.getByRole("button", { name: "이미 쓰고 있어요 · 로그인" });
-    const actions = screen.getByRole("link", { name: "내 공지 던지기" });
+    const actions = screen.getByRole("link", { name: "내 공지 추가하기" });
     expect(actions.compareDocumentPosition(login) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

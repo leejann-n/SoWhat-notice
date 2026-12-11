@@ -12,7 +12,7 @@ export function WelcomeActions() {
         예시로 바로 해 보기
       </Link>
       <Link href="/new" prefetch={false} onClick={markWelcomeSeen} className={buttonStyles("line")}>
-        내 공지 던지기
+        내 공지 추가하기
       </Link>
     </div>
   );

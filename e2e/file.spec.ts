@@ -120,7 +120,7 @@ test("Word: 표는 '칸 | 칸'으로 읽어 text로 보낸다", async ({ page })
 
 test("스캔본이 6쪽이면 5쪽 안내가 뜨고 실행할 수 없다", async ({ page }) => {
   await pick(page, "스캔6.pdf", scanPdf(6), "application/pdf");
-  await expect(page.getByText("스캔된 문서는 5쪽까지 읽을 수 있어요. 필요한 쪽만 저장해서 던져 주세요")).toBeVisible();
+  await expect(page.getByText("스캔된 문서는 5쪽까지 읽을 수 있어요. 필요한 쪽만 저장해서 추가해 주세요")).toBeVisible();
   await expect(page.getByTestId("file-card")).toHaveCount(0);
   await expect(submit(page)).toBeDisabled();
 });

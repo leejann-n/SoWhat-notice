@@ -7,7 +7,7 @@ import { exampleA, exampleB, longNotice } from "./fixtures/results";
 const ndjson = (events: AnalyzeEvent[]) => events.map((e) => JSON.stringify(e)).join("\n") + "\n";
 const isMobile = (info: TestInfo) => info.project.name === "mobile";
 
-/** 던지기 화면에서 글을 넣고 쭉 정리하기 → 결과 화면까지 간다 */
+/** 새 공지 화면에서 글을 넣고 쭉 정리하기 → 결과 화면까지 간다 */
 async function throwNotice(page: Page, result: AnalyzeResult) {
   await page.route("**/api/analyze", (route) =>
     route.fulfill({

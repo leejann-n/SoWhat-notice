@@ -5,9 +5,9 @@ import { NoteCard } from "./NoteCard";
 
 describe("NoteCard", () => {
   it("제목, 진행률 막대, 라임 테이프", () => {
-    const { container } = render(<NoteCard title="12월 과제 안내" done={2} total={4} meta="12/9 던짐" />);
+    const { container } = render(<NoteCard title="12월 과제 안내" done={2} total={4} meta="12/9 추가" />);
     expect(screen.getByRole("heading", { name: "12월 과제 안내" })).toBeInTheDocument();
-    expect(screen.getByText("12/9 던짐")).toBeInTheDocument();
+    expect(screen.getByText("12/9 추가")).toBeInTheDocument();
     expect(screen.getByText("2/4")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "12월 과제 안내 진행률" })).toHaveAttribute(
       "aria-valuenow",

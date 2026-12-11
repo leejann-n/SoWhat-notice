@@ -20,7 +20,7 @@ const tabLink = (active: boolean, bar: boolean) =>
     focusRing,
   );
 
-/** 상단: 로고 · 탭 [홈 · 쭉이에게 묻기 · 설정] · [＋ 던지기]. 오른쪽 끝에 로그인/계정 메뉴 */
+/** 상단: 로고 · 탭 [홈 · 쭉이에게 묻기 · 설정] · [＋ 새 공지]. 오른쪽 끝에 로그인/계정 메뉴 */
 export function TopNav({ current = "home" }: { current?: NavTab }) {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-surface/95 backdrop-blur">
@@ -60,7 +60,7 @@ export function TopNav({ current = "home" }: { current?: NavTab }) {
             )}
           >
             <Plus aria-hidden="true" className="size-4" />
-            던지기
+            새 공지
           </Link>
           <AccountMenu />
         </div>
@@ -69,7 +69,7 @@ export function TopNav({ current = "home" }: { current?: NavTab }) {
   );
 }
 
-/** 모바일 하단 탭바 [홈 · 던지기 · 묻기 · 설정] */
+/** 모바일 하단 탭바 [홈 · 새 공지 · 묻기 · 설정] */
 export function BottomTabBar({ current = "home" }: { current?: NavTab }) {
   return (
     <nav
@@ -84,7 +84,7 @@ export function BottomTabBar({ current = "home" }: { current?: NavTab }) {
         className={clsx("flex flex-1 flex-col items-center gap-0.5 py-2 text-[12px] font-bold text-ink", focusRing)}
       >
         <SquarePen aria-hidden="true" className="size-5" />
-        던지기
+        새 공지
       </Link>
       <Link href="/ask" aria-current={current === "ask" ? "page" : undefined} className={tabLink(current === "ask", true)}>
         <MessageCircle aria-hidden="true" className="size-5" />

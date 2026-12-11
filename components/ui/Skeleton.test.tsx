@@ -18,14 +18,14 @@ describe("EmptyState", () => {
     const onClick = vi.fn();
     render(
       <EmptyState
-        title="던진 공지가 없어요"
-        description="공지를 던지면 쭉이가 정리해 줘요"
-        action={<Button onClick={onClick}>＋ 던지기</Button>}
+        title="추가한 공지가 없어요"
+        description="공지를 추가하면 쭉이가 정리해 줘요"
+        action={<Button onClick={onClick}>＋ 새 공지</Button>}
       />,
     );
-    expect(screen.getByRole("heading", { name: "던진 공지가 없어요" })).toBeInTheDocument();
-    expect(screen.getByText("공지를 던지면 쭉이가 정리해 줘요")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "＋ 던지기" }));
+    expect(screen.getByRole("heading", { name: "추가한 공지가 없어요" })).toBeInTheDocument();
+    expect(screen.getByText("공지를 추가하면 쭉이가 정리해 줘요")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "＋ 새 공지" }));
     expect(onClick).toHaveBeenCalled();
   });
 });
