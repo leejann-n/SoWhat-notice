@@ -180,7 +180,9 @@ describe("텍스트 입력 (FR-01)", () => {
 
     it("글을 5,000자 이하로 줄이면 안내가 사라진다", async () => {
       await paste(5200);
-      await userEvent.type(textbox(), "{Backspace>200/}");
+      expect(screen.getByText(/까지만 읽어요/)).toBeInTheDocument();
+      // 글자를 200번 지우는 키 입력은 5천 자짜리 입력칸을 200번 다시 그려 느리다(시간 초과의 원인). 줄어든 값 한 번으로 바꾼다
+      fireEvent.change(textbox(), { target: { value: "가".repeat(5000) } });
       expect(screen.queryByText(/까지만 읽어요/)).toBeNull();
     });
   });
