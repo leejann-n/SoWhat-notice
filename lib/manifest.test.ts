@@ -14,4 +14,12 @@ describe("웹 앱 manifest", () => {
       ["/brand/icon-512.png", "512x512"],
     ]);
   });
+
+  it("다른 앱의 [공유]를 받는다: GET /new 로 text·title·url이 온다 (D57). 파일(이미지) 공유는 받지 않는다", () => {
+    const target = manifest().share_target;
+    expect(target?.action).toBe("/new");
+    expect(String(target?.method).toUpperCase()).toBe("GET");
+    expect(target?.params).toEqual({ title: "title", text: "text", url: "url" });
+    expect(target?.params).not.toHaveProperty("files");
+  });
 });

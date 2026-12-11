@@ -648,3 +648,65 @@ describe("예시 체험 (FR-23)", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+describe("다른 앱에서 공유로 받은 글 (D57)", () => {
+  const open = (query: string) => window.history.pushState({ keep: 1 }, "", `/new${query}`);
+  afterEach(() => window.history.pushState(null, "", "/"));
+
+  it("text·title·url이 입력칸에 채워지고 '공유로 받은 내용이에요'가 보인다. 자동으로 분석하지 않는다", async () => {
+    open("?" + new URLSearchParams({ title: "특강 안내", text: "금요일 19시까지 신청해 주세요", url: "https://example.com/a" }));
+    render(<NewNotice />);
+    await waitFor(() =>
+      expect(textbox()).toHaveValue("특강 안내\n금요일 19시까지 신청해 주세요\nhttps://example.com/a"),
+    );
+    expect(screen.getByText("공유로 받은 내용이에요")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+    expect(submit()).toBeEnabled(); // 사용자가 [쭉 정리하기]를 눌러야 시작한다
+  });
+
+  it("채운 뒤 주소창에서 공유 내용을 지운다(history.replaceState). 다른 쿼리와 history state는 남긴다", async () => {
+    const replace = vi.spyOn(window.history, "replaceState");
+    open("?" + new URLSearchParams({ text: "비밀 공지 내용 ".repeat(5), example: "x" }));
+    render(<NewNotice />);
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(window.location.search).toBe("?example=x");
+    expect(window.location.href).not.toContain("text=");
+    expect(window.history.state).toEqual({ keep: 1 });
+    replace.mockRestore();
+  });
+
+  it("5,000자가 넘는 글도 채우고, 기존 규칙(글자 수 경고)을 그대로 쓴다", async () => {
+    open("?" + new URLSearchParams({ text: "가".repeat(5200) }));
+    render(<NewNotice />);
+    await waitFor(() => expect((textbox() as HTMLTextAreaElement).value).toHaveLength(5200));
+    expect(screen.getByText("5,000자까지만 읽어요. 나머지 200자는 빠져요")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("url만 오면 입력칸은 비어 있고 안내를 보여 준다(링크는 열지 않는다)", async () => {
+    open("?" + new URLSearchParams({ url: "https://example.com/a" }));
+    render(<NewNotice />);
+    expect(
+      await screen.findByText("링크만 받았어요. 공지를 캡처해서 [+ 새 공지]에 올리거나 내용을 붙여 넣어 주세요"),
+    ).toBeInTheDocument();
+    expect(textbox()).toHaveValue("");
+    expect(screen.queryByText("공유로 받은 내용이에요")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(window.location.search).toBe("");
+  });
+
+  it("공유로 온 게 아니면 아무것도 보이지 않는다", () => {
+    render(<NewNotice />);
+    expect(screen.queryByText("공유로 받은 내용이에요")).toBeNull();
+    expect(screen.queryByText(/링크만 받았어요/)).toBeNull();
+  });
+
+  it("사용자가 글을 고치면 계속 고칠 수 있다(채운 값이 다시 덮어쓰지 않는다)", async () => {
+    open("?" + new URLSearchParams({ text: "받은 글 ".repeat(8) }));
+    render(<NewNotice />);
+    await waitFor(() => expect(textbox()).not.toHaveValue(""));
+    fireEvent.change(textbox(), { target: { value: "고친 글 ".repeat(8) } });
+    expect(textbox()).toHaveValue("고친 글 ".repeat(8));
+  });
+});
