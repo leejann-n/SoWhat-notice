@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { FlashToast } from "@/components/FlashToast";
 import { SkipLink } from "@/components/SkipLink";
+import { siteMetadata } from "@/lib/siteMeta";
 import "./globals.css";
 
 // 가변 폰트 파일을 npm 패키지(pretendard)에서 가져와 자체 호스팅한다 (D31)
@@ -14,10 +15,7 @@ const pretendard = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "그래서 뭐 해?",
-  description: "긴 공지에서 마감과 할 일을 원문 근거와 함께 정리해요.",
-};
+export const metadata: Metadata = siteMetadata();
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
