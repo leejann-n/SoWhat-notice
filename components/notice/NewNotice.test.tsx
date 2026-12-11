@@ -547,10 +547,10 @@ describe("분석 중 (FR-13)", () => {
 
 describe("오류 처리 (FR-12 · D18)", () => {
   it.each([
-    ["TOO_MANY_ITEMS", 422, "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 던져 보세요"],
-    ["TEXT_TOO_LONG", 422, "이미지에 글자가 너무 많아요. 나눠서 캡처해 던져 보세요"],
+    ["TOO_MANY_ITEMS", 422, "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 추가해 보세요"],
+    ["TEXT_TOO_LONG", 422, "이미지에 글자가 너무 많아요. 나눠서 캡처해 추가해 보세요"],
     ["AI_FAILED", 502, "AI가 잠시 응답하지 않아요. 다시 시도해 주세요"],
-    ["AI_TIMEOUT", 504, "시간이 너무 오래 걸렸어요. 공지를 나눠서 던져 보세요"],
+    ["AI_TIMEOUT", 504, "시간이 너무 오래 걸렸어요. 공지를 나눠서 추가해 보세요"],
   ] as const)("스트림 오류 %s는 message를 그대로 보여 주고 입력을 보존한다", async (code, status, message) => {
     fetchMock.mockResolvedValue(streamOf([{ stage: "read" }, { stage: "error", status, code, message }]));
     render(<NewNotice />);

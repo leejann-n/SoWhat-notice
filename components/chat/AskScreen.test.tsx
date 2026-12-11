@@ -61,10 +61,10 @@ async function renderWithNotice() {
 const box = () => screen.getByRole("textbox", { name: "쭉이에게 질문" });
 
 describe("공지가 없을 때", () => {
-  it("'아직 던진 공지가 없어요'와 [＋ 던지기], 입력은 막혀 있다", async () => {
+  it("'아직 추가한 공지가 없어요'와 [＋ 새 공지], 입력은 막혀 있다", async () => {
     render(<AskScreen />);
-    expect(await screen.findByText("아직 던진 공지가 없어요")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "＋ 던지기" })).toHaveAttribute("href", "/new");
+    expect(await screen.findByText("아직 추가한 공지가 없어요")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "＋ 새 공지" })).toHaveAttribute("href", "/new");
     expect(box()).toBeDisabled();
     expect(screen.queryByText("이렇게 물어볼 수 있어요")).toBeNull();
   });
@@ -78,7 +78,7 @@ describe("첫 화면", () => {
     const buttons = within(list).getAllByRole("button").map((b) => b.textContent);
     expect(buttons).toEqual(["오늘 끝내야 할 거 뭐야?", "이번 주 마감 알려줘", "놓치면 안 되는 거 있어?", "과제 공지에서 뭘 해야 해?"]);
     expect(box()).toHaveAttribute("placeholder", "쭉이에게 물어봐 주세요 · 예) 다음 주 화요일에 뭐 있어?");
-    expect(screen.getByText("쭉이는 내가 던진 공지 안에서만 답해요. 중요한 내용은 출처를 눌러 확인해 주세요.")).toBeInTheDocument();
+    expect(screen.getByText("쭉이는 내가 추가한 공지 안에서만 답해요. 중요한 내용은 출처를 눌러 확인해 주세요.")).toBeInTheDocument();
   });
 
   it("[묻기] 탭이 현재 페이지로 표시된다", async () => {
@@ -161,11 +161,11 @@ describe("질문과 답", () => {
   });
 
   it("카드도 출처도 없는 답(찾지 못했어요)은 말풍선만", async () => {
-    fetchMock.mockResolvedValue(reply(done("던진 공지에서 찾지 못했어요")));
+    fetchMock.mockResolvedValue(reply(done("추가한 공지에서 찾지 못했어요")));
     const user = userEvent.setup();
     await renderWithNotice();
     await user.type(box(), "다음 달 시험 언제야?{Enter}");
-    await screen.findByText("던진 공지에서 찾지 못했어요");
+    await screen.findByText("추가한 공지에서 찾지 못했어요");
     expect(screen.queryByRole("list", { name: "관련 할 일" })).toBeNull();
     expect(screen.queryByRole("list", { name: "출처" })).toBeNull();
   });

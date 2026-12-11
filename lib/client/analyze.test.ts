@@ -72,8 +72,8 @@ describe("analyze", () => {
 
   it("스트림의 error 줄은 message를 그대로 오류로 낸다 (D18)", async () => {
     for (const [code, status, message] of [
-      ["TOO_MANY_ITEMS", 422, "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 던져 보세요"],
-      ["TEXT_TOO_LONG", 422, "이미지에 글자가 너무 많아요. 나눠서 캡처해 던져 보세요"],
+      ["TOO_MANY_ITEMS", 422, "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 추가해 보세요"],
+      ["TEXT_TOO_LONG", 422, "이미지에 글자가 너무 많아요. 나눠서 캡처해 추가해 보세요"],
       ["AI_FAILED", 502, "AI가 잠시 응답하지 않아요. 다시 시도해 주세요"],
     ] as const) {
       fetchMock.mockResolvedValueOnce(streamed([lines([{ stage: "read" }, { stage: "error", status, code, message }])]));

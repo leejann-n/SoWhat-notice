@@ -84,7 +84,7 @@ test("예시 공지 넣기 → 쭉 정리하기 → 분석 중 → 결과 화면
 });
 
 test("오류는 서버 문구 그대로 보이고, 입력은 남고, 다시 시도하면 이동한다", async ({ page }, info) => {
-  const message = "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 던져 보세요";
+  const message = "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 추가해 보세요";
   const failed = ndjson([{ stage: "read" }, { stage: "error", status: 422, code: "TOO_MANY_ITEMS", message }]);
   await mockAnalyze(page, [failed, ok]);
 

@@ -226,13 +226,13 @@ export function AskScreen() {
 
             {empty && (
               <div className="grid place-items-center gap-3 py-10 text-center">
-                <p className="text-[18px] font-bold">아직 던진 공지가 없어요</p>
-                <p className="text-[15px] text-ink-2">공지를 던지면 쭉이가 그 안에서 답해 줘요</p>
+                <p className="text-[18px] font-bold">아직 추가한 공지가 없어요</p>
+                <p className="text-[15px] text-ink-2">공지를 추가하면 쭉이가 그 안에서 답해 줘요</p>
                 <Link
                   href="/new"
                   className={`inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-white hover:bg-ink-2 ${focusRing}`}
                 >
-                  ＋ 던지기
+                  ＋ 새 공지
                 </Link>
               </div>
             )}
@@ -291,7 +291,7 @@ export function AskScreen() {
               onSubmit={() => void send(draft)}
             />
             <p className="text-center text-[12px] break-keep text-muted">
-              쭉이는 내가 던진 공지 안에서만 답해요. 중요한 내용은 출처를 눌러 확인해 주세요.
+              쭉이는 내가 추가한 공지 안에서만 답해요. 중요한 내용은 출처를 눌러 확인해 주세요.
             </p>
           </div>
         </div>

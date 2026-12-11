@@ -22,15 +22,15 @@ export const ANALYZE_ERRORS = {
   },
   TOO_MANY_ITEMS: {
     status: 422,
-    message: "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 던져 보세요",
+    message: "공지가 길어서 한 번에 정리하지 못했어요. 나눠서 추가해 보세요",
   },
   TEXT_TOO_LONG: {
     status: 422,
-    message: "이미지에 글자가 너무 많아요. 나눠서 캡처해 던져 보세요",
+    message: "이미지에 글자가 너무 많아요. 나눠서 캡처해 추가해 보세요",
   },
   RATE_LIMITED: { status: 429, message: "잠시 후 다시 시도해 주세요" },
   AI_FAILED: { status: 502, message: "AI가 잠시 응답하지 않아요. 다시 시도해 주세요" },
-  AI_TIMEOUT: { status: 504, message: "시간이 너무 오래 걸렸어요. 공지를 나눠서 던져 보세요" },
+  AI_TIMEOUT: { status: 504, message: "시간이 너무 오래 걸렸어요. 공지를 나눠서 추가해 보세요" },
 } as const;
 
 export type AnalyzeErrorCode = keyof typeof ANALYZE_ERRORS;

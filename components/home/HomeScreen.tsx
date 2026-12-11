@@ -45,7 +45,7 @@ interface ToastState {
   undo: () => void;
 }
 
-/** 홈 (7.1·7.2 · FR-18~23): 인사 · 요약 · 목록/달력 · 던진 공지 */
+/** 홈 (7.1·7.2 · FR-18~23): 인사 · 요약 · 목록/달력 · 내 공지 */
 export function HomeScreen({ name }: { name?: string }) {
   const router = useRouter();
   const { notices, loading, recovered, error, update, remove, undoRemove, toggleDone, acknowledgeRecovery } =

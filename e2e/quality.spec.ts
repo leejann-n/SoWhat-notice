@@ -6,7 +6,7 @@ import { exampleB } from "./fixtures/results";
 const ndjson = (events: AnalyzeEvent[]) => events.map((e) => JSON.stringify(e)).join("\n") + "\n";
 
 test("건너뛰기 링크: 첫 Tab에 보이고 Enter로 본문에 포커스가 간다", async ({ page }) => {
-  await page.goto("/privacy"); // 던지기 화면은 입력란에 먼저 포커스가 가서 첫 Tab이 달라진다
+  await page.goto("/privacy"); // 새 공지 화면은 입력란에 먼저 포커스가 가서 첫 Tab이 달라진다
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "본문으로 건너뛰기" });
   await expect(skip).toBeFocused();

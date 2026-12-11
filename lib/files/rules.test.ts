@@ -68,7 +68,7 @@ describe("decidePdf", () => {
     expect(decidePdf(["", "", "", "", ""])).toEqual({ mode: "scan", pages: 5 });
     expect(decidePdf(["", "", "", "", "", ""])).toEqual({ mode: "error", message: FILE_MESSAGES.scanPages });
     expect(FILE_MESSAGES.scanPages).toBe(
-      "스캔된 문서는 5쪽까지 읽을 수 있어요. 필요한 쪽만 저장해서 던져 주세요",
+      "스캔된 문서는 5쪽까지 읽을 수 있어요. 필요한 쪽만 저장해서 추가해 주세요",
     );
   });
 

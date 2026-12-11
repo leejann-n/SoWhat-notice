@@ -141,7 +141,7 @@ export function Showcase() {
 
         <Section id="button" title="Button · Chip · SegmentedControl">
           <div className="flex flex-wrap items-center gap-2">
-            <Button>＋ 던지기</Button>
+            <Button>＋ 새 공지</Button>
             <Button variant="line">취소</Button>
             <Button variant="text">나중에</Button>
             <Button size="sm">작은 버튼</Button>
@@ -222,8 +222,8 @@ export function Showcase() {
 
         <Section id="notecard" title="NoteCard">
           <div className="grid gap-5 px-1 pt-2 sm:grid-cols-2">
-            <NoteCard title="프로젝트 문서 제출 안내" meta="12/9 던짐" done={2} total={6} tilt={1} onOpen={() => {}} />
-            <NoteCard title="12월 동아리 일정" meta="12/7 던짐" done={5} total={5} tilt={-1} />
+            <NoteCard title="프로젝트 문서 제출 안내" meta="12/9 추가" done={2} total={6} tilt={1} onOpen={() => {}} />
+            <NoteCard title="12월 동아리 일정" meta="12/7 추가" done={5} total={5} tilt={-1} />
           </div>
         </Section>
 
@@ -261,9 +261,9 @@ export function Showcase() {
           </div>
           <div className="mt-3 rounded-[10px] border border-line bg-surface">
             <EmptyState
-              title="던진 공지가 없어요"
-              description="공지를 던지면 쭉이가 정리해 줘요"
-              action={<Button>＋ 던지기</Button>}
+              title="추가한 공지가 없어요"
+              description="공지를 추가하면 쭉이가 정리해 줘요"
+              action={<Button>＋ 새 공지</Button>}
             />
           </div>
         </Section>

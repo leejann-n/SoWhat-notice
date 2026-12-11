@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }) => {
 
 test("공지가 없으면 빈 상태를 보여 주고, 탭으로 오갈 수 있다", async ({ page }) => {
   await page.goto("/ask");
-  await expect(page.getByText("아직 던진 공지가 없어요")).toBeVisible();
+  await expect(page.getByText("아직 추가한 공지가 없어요")).toBeVisible();
   await page.goto("/");
   await page.getByRole("link", { name: /묻기/ }).first().click();
   await expect(page).toHaveURL(/\/ask$/);

@@ -62,13 +62,13 @@ describe("빈 상태 (FR-23)", () => {
   it("공지가 없으면 쭉이와 두 버튼만 보이고, 예시 체험은 예시 B가 채워진 /new로 간다", async () => {
     render(<HomeScreen />);
     expect(await screen.findByText("긴 공지는 쭉이한테 맡기고, 해야 할 것만 보세요")).toBeInTheDocument();
-    expect(screen.queryByText(/던진 공지/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /^내 공지\s*\d/ })).not.toBeInTheDocument(); // 목록 제목은 공지가 있을 때만
 
     await userEvent.setup({ advanceTimers: vi.advanceTimersByTime }).click(
       screen.getByRole("button", { name: "예시 공지로 체험하기" }),
     );
     expect(push).toHaveBeenCalledWith("/new?example=b");
-    await userEvent.click(screen.getByRole("button", { name: "＋ 내 공지 던지기" }));
+    await userEvent.click(screen.getByRole("button", { name: "＋ 내 공지 추가하기" }));
     expect(push).toHaveBeenCalledWith("/new");
   });
 });
@@ -198,7 +198,7 @@ describe("공지 삭제 (FR-22)", () => {
     );
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<HomeScreen />);
-    expect(await screen.findByRole("heading", { name: /던진 공지\s*2/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /내 공지\s*2/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "과제 공지 메뉴" }));
     await user.click(screen.getByRole("menuitem", { name: "삭제" }));
@@ -206,7 +206,7 @@ describe("공지 삭제 (FR-22)", () => {
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "삭제" }));
 
     await waitFor(() => expect(screen.queryByText("과제 제출")).not.toBeInTheDocument());
-    expect(screen.getByRole("heading", { name: /던진 공지\s*1/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /내 공지\s*1/ })).toBeInTheDocument();
     expect(await repository.get("n1")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "되돌리기" }));
