@@ -21,9 +21,9 @@ export function siteMetadata(): Metadata {
       images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "SoWhat? 그래서 뭐 해? — 긴 공지, 쭉이가 해야 할 것만 뽑아 줘요" }],
     },
     twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE] },
+    // favicon.ico는 app/favicon.ico를 Next가 자동으로 넣는다(여기에 또 적으면 링크가 두 번 나온다)
     icons: {
       icon: [
-        { url: "/favicon.ico", sizes: "32x32 16x16" },
         { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
         { url: "/brand/favicon-16.png", sizes: "16x16", type: "image/png" },
       ],

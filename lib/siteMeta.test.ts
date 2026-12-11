@@ -43,7 +43,8 @@ describe("기본 메타데이터 (OG·트위터·아이콘)", () => {
       expect(await size(path), path).toEqual(dims);
     }
     const icons = meta.icons as { icon: { url: string; sizes: string }[]; apple: { url: string }[] };
-    for (const { url } of [...icons.icon, ...icons.apple]) expect(existsSync(`public${url}`) || existsSync(`app${url}`), url).toBe(true);
+    for (const { url } of [...icons.icon, ...icons.apple]) expect(existsSync(`public${url}`), url).toBe(true);
+    expect(icons.icon.map((i) => i.url)).not.toContain("/favicon.ico"); // app/favicon.ico를 Next가 자동으로 넣으므로 중복 금지
     expect(icons.apple[0].url).toBe("/brand/apple-touch-icon.png");
   });
 
