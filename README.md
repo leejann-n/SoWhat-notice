@@ -85,12 +85,12 @@ flowchart LR
 | 놓친 마감 정답 | **0개** | 2026-12-09 | [EVAL.md 6회차](docs/EVAL.md) |
 | 챗봇 정답률 (목표 90%) | **95%** (19/20) | 2026-12-10 | [EVAL.md 챗봇 평가](docs/EVAL.md) |
 | 챗봇 근거 없는 답 (목표 0건) | **0건** | 2026-12-10 | [EVAL.md 챗봇 평가](docs/EVAL.md) |
-| 단위·통합 테스트 | **1,341개** (120개 파일) 통과 | 2026-12-11 | [PROGRESS.md](docs/PROGRESS.md) |
+| 단위·통합 테스트 | **1,348개** (121개 파일) 통과 | 2026-12-11 | [PROGRESS.md](docs/PROGRESS.md) |
 | E2E (Playwright) | **164개** 통과, 1개 건너뜀, flaky 0 | 2026-12-11 | [PROGRESS.md](docs/PROGRESS.md) |
 | 접근성 axe | 9개 화면 × 375·1280px **위반 0건** (조치 후) | 2026-12-10 | [QUALITY.md 7-1](docs/QUALITY.md) |
 | Lighthouse (배포, 모바일) | 결과 화면 성능 100 · 접근성 98(이후 제목 단계 수정) | 2026-12-10 | [QUALITY.md 2장](docs/QUALITY.md) |
 | Lighthouse (첫 방문 소개 화면, 로컬 빌드) | 성능 91–95 · LCP 2.2–2.4초 (실제 throttling) | 2026-12-11 | [PROGRESS.md](docs/PROGRESS.md) |
-| 이미지 글자 읽기(FR-06 OCR) 정확도 95% | **측정 예정** | — | [QUALITY.md 요약 1번](docs/QUALITY.md) |
+| 이미지 글자 읽기(FR-06 OCR, 목표 95%) | **98.9%** (편집 거리 16 / 정답 1,478자), 핵심 정보 32/32 일치. **깨끗한 화면 캡처 5장**만 측정, 사진 촬영 이미지는 없음 | 2026-12-11 | [EVAL.md 글자 읽기 평가](docs/EVAL.md) |
 
 **읽을 때 주의**
 - 추출 평가는 **개발자가 쓴 가상 공지 20건**이라 실제 공지보다 깔끔해요. 모델마다 한 번씩 잰 값이에요.
@@ -175,7 +175,7 @@ npm run dev                  # http://localhost:3000
 | `npm test` | 단위·통합 테스트 (Vitest) |
 | `npm run test:e2e` | E2E (빌드한 앱 + 가짜 Supabase) |
 | `npm run build` | 빌드 |
-| `npm run eval` · `npm run eval:chat` | 정확도 평가 (**실제 AI 호출, 비용 발생**) |
+| `npm run eval` · `npm run eval:chat` · `npm run eval:ocr` | 정확도 평가 (**실제 AI 호출, 비용 발생**) |
 | `npm run screenshots` | README 스크린샷·데모 GIF 다시 만들기 (ffmpeg 필요, AI 호출 없음) |
 
 환경 변수의 이름과 설명은 [`.env.example`](.env.example)이, 배포 절차(Supabase·구글 OAuth·Vercel)는 [DEPLOY.md](docs/DEPLOY.md)가 설명해요. 로그인·캘린더 없이 게스트 모드로 쓰려면 `ANTHROPIC_API_KEY`만 있으면 돼요.
@@ -186,5 +186,5 @@ npm run dev                  # http://localhost:3000
 - **Vercel Hobby 제약**: 크론은 하루 1번만 허용되고 로그는 1시간만 보관돼요. 그래서 크론 기록을 DB에 남겨요. ([DEPLOY.md](docs/DEPLOY.md))
 - **로그인 풀림 조사 중**: 배포 직후 로그인이 풀리는 현상의 원인을 아직 확정하지 못했어요. 로컬 재현은 안 됐고, 배포에서 원인을 잡으려고 브라우저 진단 기록을 넣어 두었어요. ([PROGRESS.md](docs/PROGRESS.md), [QUALITY.md](docs/QUALITY.md))
 - **Safari 실기기 미확인**: Playwright WebKit(Windows 빌드)로 핵심 흐름만 확인했어요. iOS Safari·Samsung Internet 실기기는 아직이에요. ([QUALITY.md 7-3](docs/QUALITY.md))
-- **이미지 글자 읽기(OCR) 정확도**는 측정 예정이고, 홈 화면 LCP(실제 throttling 약 4초, 소개 화면 도입 전 측정)는 PRD 목표 2초에 못 미쳐요.
+- **이미지 글자 읽기(OCR)** 98.9%는 화면 캡처 5장에서 잰 값이에요. 사진으로 찍은 종이·기울어진 이미지는 아직 측정하지 못했어요(실제로는 더 낮을 수 있어요). 홈 화면 LCP(실제 throttling 약 4초, 소개 화면 도입 전 측정)는 PRD 목표 2초에 못 미쳐요.
 - **챗봇 평가는 D41 이후 재측정 전**이고, 정답 파일은 사람이 검토하기 전 초안이에요.
